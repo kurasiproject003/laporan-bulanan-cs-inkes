@@ -388,7 +388,7 @@
 
     @media print {
       body { background: #ffffff; padding: 0; }
-      .topbar, .upload-zone, .toolbar-flex, .filter-pills, #sec-upload, #sec-export .no-print, .live-process-banner { display: none !important; }
+      .topbar, .upload-zone, .toolbar-flex, .filter-pills, #sec-upload, #sec-export .no-print, #sec-bottom-reset, .live-process-banner { display: none !important; }
       .card, .group-section { border: 1px solid #cbd5e1; break-inside: avoid; }
     }
 
@@ -447,19 +447,18 @@
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
     }
-
   </style>
 </head>
 <body>
-    <div class="container">
+  <div class="container">
 
-  <div class="cs-toast-popup" id="csToastPopup" role="alert" aria-live="assertive">
-    <div class="cs-toast-head">
-      <span id="csToastTitle">Notifikasi Sistem</span>
-      <button type="button" class="cs-toast-close" aria-label="Tutup notifikasi" onclick="hideToastPopup()">&times;</button>
+    <div class="cs-toast-popup" id="csToastPopup" role="alert" aria-live="assertive">
+      <div class="cs-toast-head">
+        <span id="csToastTitle">Notifikasi Sistem</span>
+        <button type="button" class="cs-toast-close" aria-label="Tutup notifikasi" onclick="hideToastPopup()">&times;</button>
+      </div>
+      <div class="cs-toast-body" id="csToastMsg"></div>
     </div>
-    <div class="cs-toast-body" id="csToastMsg"></div>
-  </div>
 
     <div class="live-process-banner" id="liveProcessBanner" role="status" aria-live="assertive">
       <div class="lpb-row">
@@ -469,57 +468,42 @@
       <div class="lpb-sub" id="lpbDetail">Menyiapkan daftar file...</div>
       <div class="lpb-bar"><div class="lpb-fill" id="lpbFill"></div></div>
     </div>
+
     <header class="topbar">
       <div class="brand-wrap">
         <svg class="brand-logo" viewBox="0 0 220 220" width="54" height="54" role="img" aria-label="Logo CS-INKES" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <clipPath id="emblemClip">
-      <path d="M110 12 C122 24, 134 26, 146 20 C150 38, 162 48, 182 48 C178 66, 186 80, 204 88 C192 104, 194 120, 206 134 C190 144, 184 158, 188 176 C170 176, 156 184, 148 202 C132 192, 116 192, 110 206 C104 192, 88 192, 72 202 C64 184, 50 176, 32 176 C36 158, 30 144, 14 134 C26 120, 28 104, 16 88 C34 80, 42 66, 38 48 C58 48, 70 38, 74 20 C86 26, 98 24, 110 12 Z" />
-    </clipPath>
-  </defs>
-
-  <g clip-path="url(#emblemClip)">
-    <!-- Top sector: Maroon / Crimson -->
-    <polygon points="110,115 0,0 220,0" fill="#8B1522" />
-    <!-- Bottom-left sector: Deep Navy Blue -->
-    <polygon points="110,115 0,0 0,220 110,220" fill="#102C57" />
-    <!-- Bottom-right sector: Warm Golden Yellow -->
-    <polygon points="110,115 220,0 220,220 110,220" fill="#F2B705" />
-
-    <!-- White divider lines meeting at center -->
-    <line x1="110" y1="115" x2="110" y2="8" stroke="#FFFFFF" stroke-width="5" />
-    <line x1="110" y1="115" x2="18" y2="172" stroke="#FFFFFF" stroke-width="5" />
-    <line x1="110" y1="115" x2="202" y2="172" stroke="#FFFFFF" stroke-width="5" />
-
-    <!-- Top spray bottle icon (white) -->
-    <path d="M101 50 L118 50 L118 57 L101 57 Z" fill="#FFFFFF" />
-    <path d="M105 50 L105 43 C105 40, 108 38, 113 38 L124 38 L124 44 L115 44 L115 50 Z" fill="#FFFFFF" />
-    <path d="M126 39 L136 33 M127 42 L138 40 M126 45 L136 48" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" />
-    <path d="M101 59 L118 59 L126 82 C128 88, 125 95, 118 96 L101 96 C94 95, 91 88, 93 82 Z" fill="#FFFFFF" />
-
-    <!-- Bottom-left broom icon (white) -->
-    <path d="M55 112 L74 152 L68 155 L49 115 Z" fill="#FFFFFF" />
-    <path d="M62 153 L86 144 L98 172 C92 174, 87 172, 84 166 L80 175 C75 175, 72 172, 71 167 L66 177 C61 176, 59 172, 60 166 Z" fill="#FFFFFF" />
-
-    <!-- Bottom-right window squeegee / wiper icon (white) -->
-    <g transform="translate(148, 138) rotate(-32)">
-      <rect x="-24" y="-12" width="48" height="6" rx="2" fill="#FFFFFF" />
-      <rect x="-18" y="-6" width="36" height="4" rx="1" fill="#FFFFFF" />
-      <rect x="-3" y="-2" width="6" height="28" rx="2" fill="#FFFFFF" />
-    </g>
-
-    <!-- Sparkle stars -->
-    <path d="M84 68 L86 73 L91 75 L86 77 L84 82 L82 77 L77 75 L82 73 Z" fill="#FFFFFF" />
-    <path d="M136 66 L138 71 L143 73 L138 75 L136 80 L134 75 L129 73 L134 71 Z" fill="#FFFFFF" />
-    <path d="M137 87 L138.5 91 L142.5 92.5 L138.5 94 L137 98 L135.5 94 L131.5 92.5 L135.5 91 Z" fill="#FFFFFF" />
-    <path d="M88 122 L90 127 L95 129 L90 131 L88 136 L86 131 L81 129 L86 127 Z" fill="#FFFFFF" />
-    <path d="M95 140 L96.5 144 L100.5 145.5 L96.5 147 L95 151 L93.5 147 L89.5 145.5 L93.5 144 Z" fill="#FFFFFF" />
-    <path d="M136 122 L138 127 L143 129 L138 131 L136 136 L134 131 L129 129 L134 127 Z" fill="#FFFFFF" />
-
-    <!-- Outer white circle ring -->
-    <circle cx="110" cy="112" r="66" fill="none" stroke="#FFFFFF" stroke-width="5.5" />
-  </g>
-</svg>
+          <defs>
+            <clipPath id="emblemClip">
+              <path d="M110 12 C122 24, 134 26, 146 20 C150 38, 162 48, 182 48 C178 66, 186 80, 204 88 C192 104, 194 120, 206 134 C190 144, 184 158, 188 176 C170 176, 156 184, 148 202 C132 192, 116 192, 110 206 C104 192, 88 192, 72 202 C64 184, 50 176, 32 176 C36 158, 30 144, 14 134 C26 120, 28 104, 16 88 C34 80, 42 66, 38 48 C58 48, 70 38, 74 20 C86 26, 98 24, 110 12 Z" />
+            </clipPath>
+          </defs>
+          <g clip-path="url(#emblemClip)">
+            <polygon points="110,115 0,0 220,0" fill="#8B1522" />
+            <polygon points="110,115 0,0 0,220 110,220" fill="#102C57" />
+            <polygon points="110,115 220,0 220,220 110,220" fill="#F2B705" />
+            <line x1="110" y1="115" x2="110" y2="8" stroke="#FFFFFF" stroke-width="5" />
+            <line x1="110" y1="115" x2="18" y2="172" stroke="#FFFFFF" stroke-width="5" />
+            <line x1="110" y1="115" x2="202" y2="172" stroke="#FFFFFF" stroke-width="5" />
+            <path d="M101 50 L118 50 L118 57 L101 57 Z" fill="#FFFFFF" />
+            <path d="M105 50 L105 43 C105 40, 108 38, 113 38 L124 38 L124 44 L115 44 L115 50 Z" fill="#FFFFFF" />
+            <path d="M126 39 L136 33 M127 42 L138 40 M126 45 L136 48" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" />
+            <path d="M101 59 L118 59 L126 82 C128 88, 125 95, 118 96 L101 96 C94 95, 91 88, 93 82 Z" fill="#FFFFFF" />
+            <path d="M55 112 L74 152 L68 155 L49 115 Z" fill="#FFFFFF" />
+            <path d="M62 153 L86 144 L98 172 C92 174, 87 172, 84 166 L80 175 C75 175, 72 172, 71 167 L66 177 C61 176, 59 172, 60 166 Z" fill="#FFFFFF" />
+            <g transform="translate(148, 138) rotate(-32)">
+              <rect x="-24" y="-12" width="48" height="6" rx="2" fill="#FFFFFF" />
+              <rect x="-18" y="-6" width="36" height="4" rx="1" fill="#FFFFFF" />
+              <rect x="-3" y="-2" width="6" height="28" rx="2" fill="#FFFFFF" />
+            </g>
+            <path d="M84 68 L86 73 L91 75 L86 77 L84 82 L82 77 L77 75 L82 73 Z" fill="#FFFFFF" />
+            <path d="M136 66 L138 71 L143 73 L138 75 L136 80 L134 75 L129 73 L134 71 Z" fill="#FFFFFF" />
+            <path d="M137 87 L138.5 91 L142.5 92.5 L138.5 94 L137 98 L135.5 94 L131.5 92.5 L135.5 91 Z" fill="#FFFFFF" />
+            <path d="M88 122 L90 127 L95 129 L90 131 L88 136 L86 131 L81 129 L86 127 Z" fill="#FFFFFF" />
+            <path d="M95 140 L96.5 144 L100.5 145.5 L96.5 147 L95 151 L93.5 147 L89.5 145.5 L93.5 144 Z" fill="#FFFFFF" />
+            <path d="M136 122 L138 127 L143 129 L138 131 L136 136 L134 131 L129 129 L134 127 Z" fill="#FFFFFF" />
+            <circle cx="110" cy="112" r="66" fill="none" stroke="#FFFFFF" stroke-width="5.5" />
+          </g>
+        </svg>
         <div>
           <h1>Web Pemfilteran Visual Fleksibel CS-INKES</h1>
           <p>Deteksi visual otomatis (tangga, koridor, ruangan kelas/dosen, toilet, area umum) + kategori fleksibel &amp; pindah manual</p>
@@ -615,6 +599,14 @@
       </div>
       <div class="status-box" id="statusBox"></div>
     </section>
+
+    <section class="card no-print" id="sec-bottom-reset" style="margin-top: 8px; background: #f8fafc;">
+      <div class="btn-row" style="justify-content: space-between; align-items: center; margin: 0;">
+        <span class="hint">Tindakan paling bawah: bersihkan seluruh foto, kategori, dan data tersimpan di browser.</span>
+        <button type="button" id="btnResetBottom">Reset Semua Foto &amp; Data</button>
+      </div>
+    </section>
+
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
@@ -633,7 +625,7 @@
     let activeFilterId = "ALL";
     let searchQuery = "";
 
-        function syncProgress(pct, title, detail, show) {
+    function syncProgress(pct, title, detail, show) {
       const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
       const banner = document.getElementById("liveProcessBanner");
       const lpbTitle = document.getElementById("lpbTitle");
@@ -774,10 +766,10 @@
         }
       }
 
-      if (/ TANGGA /.test(upper)) {
+      if (/\bTANGGA\b/.test(upper)) {
         return { categoryId: "TANGGA", reason: "Terdeteksi area/aktivitas tangga" };
       }
-      if (/ KORIDOR | KOLIDOR | LORONG /.test(upper)) {
+      if (/\bKORIDOR\b|\bKOLIDOR\b|\bLORONG\b/.test(upper)) {
         return { categoryId: "KORIDOR", reason: "Terdeteksi area/aktivitas koridor" };
       }
       if (/\bSAMPAH\b|\bTPS\b|\bBAK\s*SAMPAH\b|\bBUANG\s*SAMPAH\b|\bBASEMENT\b|\bB2\b/.test(upper)) {
@@ -818,11 +810,6 @@
 
     async function processBatch(fileList) {
       const box = document.getElementById("progressBox");
-      const bar = document.getElementById("progressBar");
-      const pctEl = document.getElementById("progressPct");
-      const titleEl = document.getElementById("progressTitle");
-      const label = document.getElementById("progressLabel");
-
       syncProgress(5, "Memeriksa File Terpilih...", "Membaca daftar foto/folder yang dipilih...", true);
       appendLiveLog(`Menerima ${fileList ? fileList.length : 0} item input.`);
       box.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -893,6 +880,7 @@
           });
           appendLiveLog(`-> Masuk ke: ${classified.reason}`);
           render();
+          await saveStateToStorage();
         } catch (err) {
           skipped++;
           appendLiveLog(`-> Dilewati (${f.name}): ${err && err.message ? err.message : "gagal baca"}`);
@@ -983,18 +971,19 @@
       });
     }
 
-    window.setFilter = (id) => { activeFilterId = id; render(); };
+    window.setFilter = (id) => { activeFilterId = id; render(); saveStateToStorage(); };
     window.movePhoto = (pid, newCat) => {
       const target = photos.find((p) => p.id === pid);
-      if (target) { target.categoryId = newCat; render(); }
+      if (target) { target.categoryId = newCat; render(); saveStateToStorage(); }
     };
     window.editNote = (pid, val) => {
       const target = photos.find((p) => p.id === pid);
-      if (target) target.note = val;
+      if (target) { target.note = val; saveStateToStorage(); }
     };
     window.deletePhoto = (pid) => {
       photos = photos.filter((p) => p.id !== pid);
       render();
+      saveStateToStorage();
     };
     window.deleteCategory = (cid) => {
       if (categories.length <= 1) {
@@ -1012,6 +1001,7 @@
       });
       if (activeFilterId === cid) activeFilterId = "ALL";
       render();
+      saveStateToStorage();
       if (targetCat) {
         setStatus(`Kategori "${targetCat.name}" telah dihapus.`);
         showToastPopup("Kategori Dihapus", `Kategori "${targetCat.name}" berhasil dihapus.`, "success");
@@ -1026,6 +1016,7 @@
       categories.push({ id: "CUSTOM_" + Date.now(), name, custom: true });
       inp.value = "";
       render();
+      saveStateToStorage();
       setStatus(`Kategori fleksibel "${name}" ditambahkan.`);
     });
 
@@ -1039,6 +1030,7 @@
       searchQuery = "";
       document.getElementById("searchInput").value = "";
       render();
+      saveStateToStorage();
     });
 
     document.getElementById("multiFiles").addEventListener("change", (e) => {
@@ -1196,7 +1188,7 @@
       }
       const periode = document.getElementById("metaPeriode").value.trim() || "November 2026";
       const wordHtml = buildReportHtml(true);
-      const blob = new Blob(["﻿", wordHtml], { type: "application/msword;charset=utf-8" });
+      const blob = new Blob(["\ufeff", wordHtml], { type: "application/msword;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -1209,30 +1201,175 @@
       showToastPopup("Download Word Berhasil", "File laporan Word (.doc) beserta foto berhasil diunduh.", "success");
     });
 
+    let csToastTimer = null;
+    function showToastPopup(title, message, type = "info") {
+      const el = document.getElementById("csToastPopup");
+      const tEl = document.getElementById("csToastTitle");
+      const mEl = document.getElementById("csToastMsg");
+      if (!el || !tEl || !mEl) return;
+      tEl.textContent = title || "Notifikasi";
+      mEl.textContent = message || "";
+      el.classList.remove("error", "success", "show");
+      if (type === "error") el.classList.add("error");
+      if (type === "success") el.classList.add("success");
+      el.classList.add("show");
+      if (csToastTimer) clearTimeout(csToastTimer);
+      csToastTimer = setTimeout(() => {
+        el.classList.remove("show");
+      }, 5000);
+    }
+    function hideToastPopup() {
+      const el = document.getElementById("csToastPopup");
+      if (el) el.classList.remove("show");
+    }
 
-  let csToastTimer = null;
-  function showToastPopup(title, message, type = "info") {
-    const el = document.getElementById("csToastPopup");
-    const tEl = document.getElementById("csToastTitle");
-    const mEl = document.getElementById("csToastMsg");
-    if (!el || !tEl || !mEl) return;
-    tEl.textContent = title || "Notifikasi";
-    mEl.textContent = message || "";
-    el.classList.remove("error", "success", "show");
-    if (type === "error") el.classList.add("error");
-    if (type === "success") el.classList.add("success");
-    el.classList.add("show");
-    if (csToastTimer) clearTimeout(csToastTimer);
-    csToastTimer = setTimeout(() => {
-      el.classList.remove("show");
-    }, 5000);
-  }
-  function hideToastPopup() {
-    const el = document.getElementById("csToastPopup");
-    if (el) el.classList.remove("show");
-  }
+    const DB_NAME = "cs_inkes_filter_db";
+    const DB_STORE = "app_state";
 
-    render();
+    function openStateDb() {
+      return new Promise((resolve, reject) => {
+        if (!("indexedDB" in window)) {
+          reject(new Error("IndexedDB tidak didukung browser"));
+          return;
+        }
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(DB_STORE)) {
+            db.createObjectStore(DB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveStateToStorage() {
+      try {
+        const db = await openStateDb();
+        const tx = db.transaction(DB_STORE, "readwrite");
+        const store = tx.objectStore(DB_STORE);
+        const periodeEl = document.getElementById("metaPeriode");
+        const spvEl = document.getElementById("metaSpv");
+        const pimpinanEl = document.getElementById("metaPimpinan");
+        store.put({
+          categories,
+          photos,
+          activeFilterId,
+          searchQuery,
+          metaPeriode: periodeEl ? periodeEl.value : "November 2026",
+          metaSpv: spvEl ? spvEl.value : "",
+          metaPimpinan: pimpinanEl ? pimpinanEl.value : ""
+        }, "main");
+        await new Promise((resolve, reject) => {
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+        });
+        db.close();
+      } catch (err) {
+        console.warn("Gagal menyimpan ke IndexedDB:", err);
+      }
+    }
+
+    async function loadStateFromStorage() {
+      try {
+        const db = await openStateDb();
+        const tx = db.transaction(DB_STORE, "readonly");
+        const store = tx.objectStore(DB_STORE);
+        const req = store.get("main");
+        const saved = await new Promise((resolve, reject) => {
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+        db.close();
+
+        if (saved) {
+          if (Array.isArray(saved.categories) && saved.categories.length) {
+            categories = saved.categories;
+          }
+          if (Array.isArray(saved.photos)) {
+            photos = saved.photos;
+          }
+          if (saved.activeFilterId) {
+            activeFilterId = saved.activeFilterId;
+          }
+          if (typeof saved.searchQuery === "string") {
+            searchQuery = saved.searchQuery;
+            const sInput = document.getElementById("searchInput");
+            if (sInput) sInput.value = searchQuery;
+          }
+          if (typeof saved.metaPeriode === "string") {
+            const pEl = document.getElementById("metaPeriode");
+            if (pEl) pEl.value = saved.metaPeriode;
+          }
+          if (typeof saved.metaSpv === "string") {
+            const sEl = document.getElementById("metaSpv");
+            if (sEl) sEl.value = saved.metaSpv;
+          }
+          if (typeof saved.metaPimpinan === "string") {
+            const pimEl = document.getElementById("metaPimpinan");
+            if (pimEl) pimEl.value = saved.metaPimpinan;
+          }
+        }
+      } catch (err) {
+        console.warn("Gagal memuat data tersimpan:", err);
+      }
+    }
+
+    async function resetAllPhotosAndStorage() {
+      photos = [];
+      categories = DEFAULT_CATEGORIES.map((c) => ({ ...c }));
+      activeFilterId = "ALL";
+      searchQuery = "";
+      const sInput = document.getElementById("searchInput");
+      if (sInput) sInput.value = "";
+
+      const pb = document.getElementById("progressBox");
+      if (pb) {
+        pb.classList.remove("active");
+        pb.style.display = "none";
+      }
+      const banner = document.getElementById("liveProcessBanner");
+      if (banner) {
+        banner.classList.remove("active");
+        banner.style.display = "none";
+      }
+
+      try {
+        const db = await openStateDb();
+        const tx = db.transaction(DB_STORE, "readwrite");
+        tx.objectStore(DB_STORE).delete("main");
+        await new Promise((resolve, reject) => {
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+        });
+        db.close();
+      } catch (err) {
+        console.warn("Gagal menghapus data IndexedDB:", err);
+      }
+
+      render();
+      setStatus("Semua foto, kategori tambahan, dan data tersimpan telah direset.");
+      showToastPopup("Data Direset", "Seluruh foto dan data tersimpan di browser telah dibersihkan.", "success");
+    }
+
+    (async function initApp() {
+      await loadStateFromStorage();
+      render();
+      if (photos.length > 0) {
+        setStatus(`Memuat ${photos.length} foto tersimpan dari sesi sebelumnya.`);
+      }
+    })();
+
+    const btnResetBottom = document.getElementById("btnResetBottom");
+    if (btnResetBottom) {
+      btnResetBottom.addEventListener("click", resetAllPhotosAndStorage);
+    }
+
+    ["metaPeriode", "metaSpv", "metaPimpinan"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("change", saveStateToStorage);
+    });
   </script>
 
   <script>
@@ -1252,4 +1389,3 @@
   </script>
 </body>
 </html>
-
