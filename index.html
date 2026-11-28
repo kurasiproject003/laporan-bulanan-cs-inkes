@@ -141,6 +141,12 @@
       color: #ffffff;
     }
     button.primary:hover { background: var(--cs-maroon-dark); }
+    button.btn-word {
+      background: #1D4ED8;
+      border-color: #1E40AF;
+      color: #ffffff;
+    }
+    button.btn-word:hover { background: #1E3A8A; }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
     button.sm { padding: 4px 9px; font-size: 0.76rem; }
 
@@ -380,6 +386,12 @@
       transition: width 0.2s ease;
     }
 
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .topbar, .upload-zone, .toolbar-flex, .filter-pills, #sec-upload, #sec-export .no-print, .live-process-banner { display: none !important; }
+      .card, .group-section { border: 1px solid #cbd5e1; break-inside: avoid; }
+    }
+
     .cs-toast-popup {
       position: fixed;
       right: 16px;
@@ -436,22 +448,18 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    @media print {
-      body { background: #ffffff; padding: 0; }
-      .topbar, .upload-zone, .toolbar-flex, .filter-pills, #sec-upload, #sec-export .no-print, .live-process-banner, .cs-toast-popup { display: none !important; }
-      .card, .group-section { border: 1px solid #cbd5e1; break-inside: avoid; }
-    }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="cs-toast-popup" id="csToastPopup" role="alert" aria-live="assertive">
-      <div class="cs-toast-head">
-        <span id="csToastTitle">Notifikasi Sistem</span>
-        <button type="button" class="cs-toast-close" aria-label="Tutup notifikasi" onclick="hideToastPopup()">&times;</button>
-      </div>
-      <div class="cs-toast-body" id="csToastMsg"></div>
+
+  <div class="cs-toast-popup" id="csToastPopup" role="alert" aria-live="assertive">
+    <div class="cs-toast-head">
+      <span id="csToastTitle">Notifikasi Sistem</span>
+      <button type="button" class="cs-toast-close" aria-label="Tutup notifikasi" onclick="hideToastPopup()">&times;</button>
     </div>
+    <div class="cs-toast-body" id="csToastMsg"></div>
+  </div>
 
     <div class="live-process-banner" id="liveProcessBanner" role="status" aria-live="assertive">
       <div class="lpb-row">
@@ -461,7 +469,6 @@
       <div class="lpb-sub" id="lpbDetail">Menyiapkan daftar file...</div>
       <div class="lpb-bar"><div class="lpb-fill" id="lpbFill"></div></div>
     </div>
-
     <header class="topbar">
       <div class="brand-wrap">
         <svg class="brand-logo" viewBox="0 0 220 220" width="54" height="54" role="img" aria-label="Logo CS-INKES" xmlns="http://www.w3.org/2000/svg">
@@ -470,6 +477,7 @@
               <path d="M110 12 C122 24, 134 26, 146 20 C150 38, 162 48, 182 48 C178 66, 186 80, 204 88 C192 104, 194 120, 206 134 C190 144, 184 158, 188 176 C170 176, 156 184, 148 202 C132 192, 116 192, 110 206 C104 192, 88 192, 72 202 C64 184, 50 176, 32 176 C36 158, 30 144, 14 134 C26 120, 28 104, 16 88 C34 80, 42 66, 38 48 C58 48, 70 38, 74 20 C86 26, 98 24, 110 12 Z" />
             </clipPath>
           </defs>
+
           <g clip-path="url(#emblemClip)">
             <polygon points="110,115 0,0 220,0" fill="#8B1522" />
             <polygon points="110,115 0,0 0,220 110,220" fill="#102C57" />
@@ -505,7 +513,7 @@
         </svg>
         <div>
           <h1>Web Pemfilteran Visual Fleksibel CS-INKES</h1>
-          <p>Deteksi visual otomatis (tangga, koridor, ruangan kelas/dosen, toilet, area umum) + kategori fleksibel &amp; pindah manual</p>
+          <p>Deteksi visual otomatis (tangga, koridor, RUANGAN KELAS/DOSEN/LAB, MEMBUANG SAMPAH KE BASEMENT 2, toilet, area umum) + kategori fleksibel &amp; pindah manual</p>
         </div>
       </div>
       <span class="topbar-badge">CS-INKES Visual Filter</span>
@@ -527,12 +535,12 @@
           <span>Visual lorong/selasar memanjang atau mengepel area koridor.</span>
         </div>
         <div class="rule-item">
-          <strong>Pembersihan Ruangan Kelas/Dosen</strong>
-          <span>Visual orang di ruangan kelas, ruang dosen, atau ruang kerja.</span>
+          <strong>RUANGAN KELAS/DOSEN/LAB</strong>
+          <span>Visual orang di ruangan kelas, ruang dosen, atau laboratorium.</span>
         </div>
         <div class="rule-item">
-          <strong>Pembersihan Toilet &amp; Area Umum</strong>
-          <span>Visual kamar mandi/toilet, lobi, perpustakaan, parkiran, atau kategori kustom.</span>
+          <strong>MEMBUANG SAMPAH KE BASEMENT 2 &amp; Area Lain</strong>
+          <span>Visual membuang sampah ke bak TPS (Basement 2), toilet, area umum, atau kategori kustom.</span>
         </div>
       </div>
 
@@ -564,7 +572,7 @@
       </div>
 
       <div class="toolbar-flex">
-        <input type="text" id="customCatInput" placeholder="Tambah kategori visual fleksibel baru (misal: Pembersihan Lift, Pembersihan Taman, Pembersihan Lab)..." />
+        <input type="text" id="customCatInput" placeholder="Tambah kategori visual fleksibel baru (misal: Pembersihan Lift, Pembersihan Taman)..." />
         <button type="button" id="btnAddCat">+ Tambah Kategori</button>
       </div>
 
@@ -585,7 +593,7 @@
     <section class="card" id="sec-export">
       <div class="card-title">
         <h2>3. Rekap &amp; Ekspor Laporan</h2>
-        <span class="hint">Simpan rekap CSV, cetak/simpan PDF lewat browser, atau reset sesi</span>
+        <span class="hint">Unduh laporan lengkap beserta foto dalam format PDF atau Microsoft Word (.doc)</span>
       </div>
       <div class="meta-inputs no-print">
         <label>Periode Bulan <input type="text" id="metaPeriode" value="November 2026" /></label>
@@ -593,9 +601,8 @@
         <label>Pimpinan <input type="text" id="metaPimpinan" placeholder="Nama Pimpinan" /></label>
       </div>
       <div class="btn-row no-print" style="justify-content:flex-start;">
-        <button type="button" class="primary" id="btnExportCsv">Unduh Rekap CSV</button>
-        <button type="button" onclick="window.print()">Cetak / Simpan PDF</button>
-        <button type="button" id="btnResetAll">Reset Semua Foto</button>
+        <button type="button" class="primary" id="btnExportPdf">Download PDF</button>
+        <button type="button" class="btn-word" id="btnExportWord">Download Word</button>
       </div>
       <div class="status-box" id="statusBox"></div>
     </section>
@@ -606,7 +613,8 @@
     const DEFAULT_CATEGORIES = [
       { id: "TANGGA", name: "Pembersihan Tangga", custom: false },
       { id: "KORIDOR", name: "Pembersihan Koridor", custom: false },
-      { id: "KELAS_DOSEN", name: "Pembersihan Ruangan Kelas/Dosen", custom: false },
+      { id: "KELAS_DOSEN", name: "RUANGAN KELAS/DOSEN/LAB", custom: false },
+      { id: "BUANG_SAMPAH_B2", name: "MEMBUANG SAMPAH KE BASEMENT 2", custom: false },
       { id: "TOILET", name: "Pembersihan Toilet/Kamar Mandi", custom: false },
       { id: "AREA_UMUM", name: "Pembersihan Area Umum/Luar", custom: false }
     ];
@@ -615,29 +623,6 @@
     let photos = [];
     let activeFilterId = "ALL";
     let searchQuery = "";
-    let csToastTimer = null;
-
-    function showToastPopup(title, message, type = "info") {
-      const el = document.getElementById("csToastPopup");
-      const tEl = document.getElementById("csToastTitle");
-      const mEl = document.getElementById("csToastMsg");
-      if (!el || !tEl || !mEl) return;
-      tEl.textContent = title || "Notifikasi";
-      mEl.textContent = message || "";
-      el.classList.remove("error", "success", "show");
-      if (type === "error") el.classList.add("error");
-      if (type === "success") el.classList.add("success");
-      el.classList.add("show");
-      if (csToastTimer) clearTimeout(csToastTimer);
-      csToastTimer = setTimeout(() => {
-        el.classList.remove("show");
-      }, 5000);
-    }
-
-    function hideToastPopup() {
-      const el = document.getElementById("csToastPopup");
-      if (el) el.classList.remove("show");
-    }
 
     function syncProgress(pct, title, detail, show) {
       const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
@@ -786,8 +771,11 @@
       if (/\bKORIDOR\b|\bKOLIDOR\b|\bLORONG\b/.test(upper)) {
         return { categoryId: "KORIDOR", reason: "Terdeteksi area/aktivitas koridor" };
       }
+      if (/\bSAMPAH\b|\bTPS\b|\bBAK\s*SAMPAH\b|\bBUANG\s*SAMPAH\b|\bBASEMENT\b|\bB2\b/.test(upper)) {
+        return { categoryId: "BUANG_SAMPAH_B2", reason: "MEMBUANG SAMPAH KE BASEMENT 2" };
+      }
       if (/\bKELAS\b|\bDOSEN\b|\bRUANG\b|\bRUANGAN\b|\bKANTOR\b|\bLAB\b/.test(upper)) {
-        return { categoryId: "KELAS_DOSEN", reason: "Terdeteksi ruangan kelas/dosen/kerja" };
+        return { categoryId: "KELAS_DOSEN", reason: "RUANGAN KELAS/DOSEN/LAB" };
       }
       if (/\bTOILET\b|\bKAMAR\s*MANDI\b|\bWC\b|\bWASTAFEL\b/.test(upper)) {
         return { categoryId: "TOILET", reason: "Terdeteksi area toilet/kamar mandi" };
@@ -802,12 +790,15 @@
       const roomScore = (features.avgBright > 95 && features.avgBright < 205 ? 3.2 : 1.0) +
         (features.warmRatio * 9) + (features.vertRatio * 6);
       const toiletScore = (features.coolRatio * 11) + (features.avgBright > 145 ? 2.2 : 0);
+      const trashB2Score = (features.avgBright < 115 ? 3.1 : 0.8) +
+        (features.lowerStepRatio * 8) + (features.vertRatio * 5) + (features.coolRatio * 4);
 
       const scores = [
         { id: "TANGGA", val: stairScore, label: "Pola visual undakan/tangga" },
         { id: "KORIDOR", val: corridorScore, label: "Pola visual lorong memanjang/koridor" },
-        { id: "KELAS_DOSEN", val: roomScore, label: "Pola visual ruangan kelas/dosen" },
-        { id: "TOILET", val: toiletScore, label: "Pola visual keramik/sanitasi toilet" }
+        { id: "KELAS_DOSEN", val: roomScore, label: "Pola visual RUANGAN KELAS/DOSEN/LAB" },
+        { id: "TOILET", val: toiletScore, label: "Pola visual keramik/sanitasi toilet" },
+        { id: "BUANG_SAMPAH_B2", val: trashB2Score, label: "Pola visual MEMBUANG SAMPAH KE BASEMENT 2" }
       ].sort((a, b) => b.val - a.val);
 
       if (scores[0] && scores[0].val >= 2.2) {
@@ -890,9 +881,7 @@
           render();
         } catch (err) {
           skipped++;
-          const reasonMsg = err && err.message ? err.message : "gagal dibaca";
-          appendLiveLog(`-> Dilewati (${f.name}): ${reasonMsg}`);
-          showToastPopup("Gagal Memproses Foto", `File "${f.name}" dilewati: ${reasonMsg}`, "error");
+          appendLiveLog(`-> Dilewati (${f.name}): ${err && err.message ? err.message : "gagal baca"}`);
           console.warn("Lewati file:", f.name, err);
         }
       }
@@ -1026,7 +1015,6 @@
 
     document.getElementById("multiFiles").addEventListener("change", (e) => {
       syncProgress(3, "File Foto Dipilih", "Menyiapkan antrean foto...", true);
-      showToastPopup("Menyiapkan Upload", "Menyiapkan antrean foto yang dipilih...", "info");
       appendLiveLog("Tombol 'Pilih Banyak Foto' merespons pilihan file.");
       const selected = Array.from(e.target.files || []);
       e.target.value = "";
@@ -1035,7 +1023,6 @@
 
     document.getElementById("folderFiles").addEventListener("change", (e) => {
       syncProgress(3, "Folder Foto Dipilih", "Membaca isi folder yang dipilih...", true);
-      showToastPopup("Menyiapkan Folder", "Membaca isi folder yang dipilih...", "info");
       appendLiveLog("Tombol 'Pilih Satu Folder' merespons pilihan folder.");
       const selected = Array.from(e.target.files || []);
       e.target.value = "";
@@ -1051,43 +1038,170 @@
       processBatch(e.dataTransfer.files);
     });
 
-    document.getElementById("btnExportCsv").addEventListener("click", () => {
-      const periode = document.getElementById("metaPeriode").value || "November 2026";
-      const rows = [["Periode", "Kategori", "Nama File", "Alasan Deteksi Visual", "Catatan"]];
-      photos.forEach((p) => {
-        const cat = categories.find((c) => c.id === p.categoryId);
-        rows.push([
-          periode,
-          cat ? cat.name : p.categoryId,
-          p.fileName,
-          p.reason || "",
-          p.note || ""
-        ]);
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function buildReportHtml(forWord) {
+      const periode = document.getElementById("metaPeriode").value.trim() || "November 2026";
+      const spv = document.getElementById("metaSpv").value.trim() || "....................................";
+      const pimpinan = document.getElementById("metaPimpinan").value.trim() || "....................................";
+
+      let sectionsHtml = "";
+      categories.forEach((cat) => {
+        const list = photos.filter((p) => p.categoryId === cat.id);
+        if (!list.length) return;
+
+        let rowsHtml = "";
+        for (let i = 0; i < list.length; i += 2) {
+          const p1 = list[i];
+          const p2 = list[i + 1];
+          rowsHtml += `<tr>
+            <td style="width:50%; vertical-align:top; border:1px solid #cbd5e1; padding:8px; text-align:center;">
+              <img src="${p1.dataUrl}" alt="${escapeHtml(p1.fileName)}" style="width:230px; height:160px; object-fit:cover; border:1px solid #94a3b8;" />
+              <div style="font-size:10pt; font-weight:bold; margin-top:5px; color:#102C57;">${escapeHtml(p1.fileName)}</div>
+              <div style="font-size:9pt; color:#334155;">${escapeHtml(p1.reason || "")}</div>
+              ${p1.note ? `<div style="font-size:9pt; color:#8B1522; margin-top:2px;">Catatan: ${escapeHtml(p1.note)}</div>` : ""}
+            </td>
+            <td style="width:50%; vertical-align:top; border:1px solid #cbd5e1; padding:8px; text-align:center;">
+              ${p2 ? `
+                <img src="${p2.dataUrl}" alt="${escapeHtml(p2.fileName)}" style="width:230px; height:160px; object-fit:cover; border:1px solid #94a3b8;" />
+                <div style="font-size:10pt; font-weight:bold; margin-top:5px; color:#102C57;">${escapeHtml(p2.fileName)}</div>
+                <div style="font-size:9pt; color:#334155;">${escapeHtml(p2.reason || "")}</div>
+                ${p2.note ? `<div style="font-size:9pt; color:#8B1522; margin-top:2px;">Catatan: ${escapeHtml(p2.note)}</div>` : ""}
+              ` : ""}
+            </td>
+          </tr>`;
+        }
+
+        sectionsHtml += `
+          <div style="margin-top:16px; page-break-inside:avoid;">
+            <div style="background:#102C57; color:#ffffff; padding:6px 10px; font-weight:bold; font-size:11pt; border-left:5px solid #F2B705;">
+              ${escapeHtml(cat.name)} (${list.length} Foto)
+            </div>
+            <table style="width:100%; border-collapse:collapse; margin-top:4px;">
+              ${rowsHtml}
+            </table>
+          </div>
+        `;
       });
-      const csv = rows.map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+
+      if (!sectionsHtml) {
+        sectionsHtml = `<p style="margin-top:14px; color:#475569;">Belum ada foto yang dikelompokkan.</p>`;
+      }
+
+      const xmlnsAttr = forWord
+        ? `xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"`
+        : "";
+
+      return `<!DOCTYPE html>
+<html ${xmlnsAttr} lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Laporan Kebersihan CS INKES - ${escapeHtml(periode)}</title>
+  <style>
+    body { font-family: Calibri, Arial, sans-serif; color: #0f172a; margin: 18px; }
+    .kop { border-bottom: 3px solid #8B1522; padding-bottom: 10px; margin-bottom: 14px; }
+    .kop h1 { margin: 0; font-size: 15pt; color: #102C57; }
+    .kop p { margin: 3px 0 0; font-size: 10pt; color: #475569; }
+    .meta-tbl { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 10pt; }
+    .meta-tbl td { padding: 3px 4px; }
+    .ttd-tbl { width: 100%; border-collapse: collapse; margin-top: 28px; font-size: 10pt; page-break-inside: avoid; }
+    .ttd-tbl td { width: 50%; text-align: center; vertical-align: top; }
+    @media print {
+      body { margin: 10mm; }
+    }
+  </style>
+</head>
+<body>
+  <div class="kop">
+    <h1>LAPORAN DOKUMENTASI KEBERSIHAN GEDUNG (CS-INKES)</h1>
+    <p>Institut Kesehatan Widya Dharma Husada Tangerang</p>
+  </div>
+  <table class="meta-tbl">
+    <tr><td style="width:150px;"><strong>Periode Bulan</strong></td><td>: ${escapeHtml(periode)}</td></tr>
+    <tr><td><strong>Total Dokumentasi</strong></td><td>: ${photos.length} Foto</td></tr>
+  </table>
+  ${sectionsHtml}
+  <table class="ttd-tbl">
+    <tr>
+      <td>Mengetahui,<br/><strong>Pimpinan</strong><br/><br/><br/><br/><u>${escapeHtml(pimpinan)}</u></td>
+      <td>Dibuat oleh,<br/><strong>Supervisor CS INKES</strong><br/><br/><br/><br/><u>${escapeHtml(spv)}</u></td>
+    </tr>
+  </table>
+</body>
+</html>`;
+    }
+
+    document.getElementById("btnExportPdf").addEventListener("click", () => {
+      if (!photos.length) {
+        setStatus("Silakan unggah foto terlebih dahulu sebelum mengunduh PDF.");
+        showToastPopup("Belum Ada Foto", "Unggah foto terlebih dahulu sebelum Download PDF.", "error");
+        return;
+      }
+      const periode = document.getElementById("metaPeriode").value.trim() || "November 2026";
+      const reportHtml = buildReportHtml(false);
+      const printWin = window.open("", "_blank");
+      if (printWin) {
+        printWin.document.open();
+        printWin.document.write(reportHtml);
+        printWin.document.close();
+        printWin.focus();
+        setTimeout(() => { printWin.print(); }, 400);
+        setStatus(`Tampilan laporan PDF (${periode}) dibuka. Pilih "Simpan sebagai PDF / Save as PDF".`);
+        showToastPopup("Siap Simpan PDF", "Pilih 'Simpan sebagai PDF' pada dialog cetak browser.", "success");
+      } else {
+        window.print();
+        setStatus("Membuka dialog cetak / simpan PDF browser.");
+      }
+    });
+
+    document.getElementById("btnExportWord").addEventListener("click", () => {
+      if (!photos.length) {
+        setStatus("Silakan unggah foto terlebih dahulu sebelum mengunduh Word.");
+        showToastPopup("Belum Ada Foto", "Unggah foto terlebih dahulu sebelum Download Word.", "error");
+        return;
+      }
+      const periode = document.getElementById("metaPeriode").value.trim() || "November 2026";
+      const wordHtml = buildReportHtml(true);
+      const blob = new Blob(["\ufeff", wordHtml], { type: "application/msword;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `Rekap_Filter_Visual_CS_INKES_${periode.replace(/\s+/g, "_")}.csv`;
+      a.download = `Laporan_CS_INKES_${periode.replace(/\s+/g, "_")}.doc`;
+      document.body.appendChild(a);
       a.click();
+      document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      setStatus("Rekap CSV berhasil diunduh.");
-      showToastPopup("Ekspor Berhasil", "Rekap CSV berhasil diunduh.", "success");
+      setStatus(`File Word (Laporan_CS_INKES_${periode.replace(/\s+/g, "_")}.doc) berhasil diunduh.`);
+      showToastPopup("Download Word Berhasil", "File laporan Word (.doc) beserta foto berhasil diunduh.", "success");
     });
 
-    document.getElementById("btnResetAll").addEventListener("click", () => {
-      photos = [];
-      activeFilterId = "ALL";
-      const pb = document.getElementById("progressBox");
-      pb.classList.remove("active");
-      pb.style.display = "none";
-      const lpb = document.getElementById("liveProcessBanner");
-      if (lpb) { lpb.classList.remove("active"); lpb.style.display = "none"; }
-      render();
-      setStatus("Semua foto telah direset.");
-      showToastPopup("Sesi Direset", "Semua foto telah dihapus dari daftar.", "info");
-    });
+    let csToastTimer = null;
+    function showToastPopup(title, message, type = "info") {
+      const el = document.getElementById("csToastPopup");
+      const tEl = document.getElementById("csToastTitle");
+      const mEl = document.getElementById("csToastMsg");
+      if (!el || !tEl || !mEl) return;
+      tEl.textContent = title || "Notifikasi";
+      mEl.textContent = message || "";
+      el.classList.remove("error", "success", "show");
+      if (type === "error") el.classList.add("error");
+      if (type === "success") el.classList.add("success");
+      el.classList.add("show");
+      if (csToastTimer) clearTimeout(csToastTimer);
+      csToastTimer = setTimeout(() => {
+        el.classList.remove("show");
+      }, 5000);
+    }
+    function hideToastPopup() {
+      const el = document.getElementById("csToastPopup");
+      if (el) el.classList.remove("show");
+    }
 
     render();
   </script>
