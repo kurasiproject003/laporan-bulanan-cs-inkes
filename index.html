@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Auto-Filter & Laporan Bulanan CS INKES (B2 - 8)</title>
+  <title>Auto-Filter & Laporan Bulanan CS INKES (v3.5)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -185,7 +185,7 @@
 
     .photo-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
       gap: 10px;
       margin-top: 8px;
     }
@@ -214,14 +214,13 @@
       border-radius: 3px;
     }
     .ocr-tag {
-      font-size: 0.74rem;
-      color: #333333;
+      font-size: 0.72rem;
+      color: #222222;
       border: 1px solid #888888;
-      padding: 2px 5px;
+      padding: 3px 5px;
       border-radius: 3px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      background: #fafafa;
+      word-break: break-word;
     }
     .photo-card-foot {
       display: flex;
@@ -287,8 +286,8 @@
     <header class="app-header">
       <img id="logoPreview" src="LOGO INKES PNG.png" alt="Logo INKES" onerror="this.style.display='none'" />
       <div>
-        <h1>Auto-Filter &amp; Laporan Bulanan CS INKES (v3.0)</h1>
-        <p>Institut Kesehatan Widya Dharma Husada Tangerang — Upload Sekaligus &amp; Filter Otomatis Lantai B2 - 8</p>
+        <h1>Auto-Filter &amp; Laporan Bulanan CS INKES (v3.5)</h1>
+        <p>Institut Kesehatan Widya Dharma Husada Tangerang — Multi-Pass OCR Timemark &amp; Filter Lantai B2 - 8</p>
       </div>
     </header>
 
@@ -327,7 +326,7 @@
     <section class="card">
       <div class="card-header">
         <h2>2. Upload Sekaligus &amp; Filter Otomatis Lantai (B2 s.d. 8 + Tambahan)</h2>
-        <span class="hint">Otomatis membaca teks Timemark pada foto &amp; nama file</span>
+        <span class="hint">Membaca blok catatan Timemark &amp; nama file dengan threshold kontras</span>
       </div>
 
       <div class="upload-box">
@@ -437,7 +436,7 @@
           const img = new Image();
           img.onerror = reject;
           img.onload = () => {
-            const maxW = shouldCompress ? 960 : img.width;
+            const maxW = shouldCompress ? 1024 : img.width;
             const scale = img.width > maxW ? maxW / img.width : 1;
             const w = Math.round(img.width * scale);
             const h = Math.round(img.height * scale);
@@ -448,7 +447,7 @@
             const ctx = canvas.getContext("2d");
             ctx.drawImage(img, 0, 0, w, h);
 
-            const quality = shouldCompress ? 0.72 : 0.92;
+            const quality = shouldCompress ? 0.75 : 0.92;
             const previewUrl = canvas.toDataURL("image/jpeg", quality);
             canvas.toBlob(async (blob) => {
               const buffer = await blob.arrayBuffer();
@@ -461,59 +460,102 @@
       });
     }
 
-    function createOcrCropDataUrl(previewUrl) {
+    function createOcrCropDataUrl(previewUrl, mode = "colorBoost") {
       return new Promise((resolve) => {
         const img = new Image();
         img.onload = () => {
           const w = img.width;
           const h = img.height;
-          const stripH = Math.max(60, Math.round(h * 0.28));
+
+          const leftBottomX = 0;
+          const leftBottomY = Math.round(h * 0.35);
+          const leftBottomW = Math.round(w * 0.72);
+          const leftBottomH = Math.round(h * 0.50);
+
+          const bottomBandY = Math.round(h * 0.55);
+          const bottomBandH = Math.round(h * 0.42);
+
+          const scaleUp = 2.0;
+          const outW = Math.round(leftBottomW * scaleUp);
+          const outH = Math.round((leftBottomH + bottomBandH * 0.55) * scaleUp);
+
           const canvas = document.createElement("canvas");
-          canvas.width = w;
-          canvas.height = stripH * 2;
+          canvas.width = outW;
+          canvas.height = outH;
           const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, w, stripH, 0, 0, w, stripH);
-          ctx.drawImage(img, 0, h - stripH, w, stripH, 0, stripH, w, stripH);
-          resolve(canvas.toDataURL("image/jpeg", 0.85));
+          ctx.imageSmoothingEnabled = true;
+          ctx.filter = mode === "highContrast"
+            ? "grayscale(1) contrast(1.9) brightness(1.15)"
+            : "contrast(1.5) brightness(1.1)";
+
+          const h1 = Math.round(leftBottomH * scaleUp);
+          ctx.drawImage(img, leftBottomX, leftBottomY, leftBottomW, leftBottomH, 0, 0, outW, h1);
+
+          const src2H = Math.round(bottomBandH * 0.55);
+          ctx.drawImage(img, 0, bottomBandY, w, src2H, 0, h1, outW, outH - h1);
+
+          resolve(canvas.toDataURL("image/jpeg", 0.92));
         };
         img.src = previewUrl;
       });
     }
 
+    function normalizeOcrText(rawText) {
+      return (rawText || "")
+        .toUpperCase()
+        .replace(/[|]/g, "I")
+        .replace(/ B\s*[-_.]?\s*[I1L] /g, "B1")
+        .replace(/ 8\s*[-_.]?\s*1 /g, "B1")
+        .replace(/ B\s*[-_.]?\s*[2Z] /g, "B2")
+        .replace(/ 8\s*[-_.]?\s*2 /g, "B2")
+        .replace(/ (?:LANTAI|LT|L|FLOOR|FL)\s*[:\-_.]?\s*[I1L] /g, "LT1")
+        .replace(/ (?:LANTAI|LT|L|FLOOR|FL)\s*[:\-_.]?\s*[2Z] /g, "LT2")
+        .replace(/ (?:LANTAI|LT|L|FLOOR|FL)\s*[:\-_.]?\s*[3E] /g, "LT3")
+        .replace(/ (?:LANTAI|LT|L|FLOOR|FL)\s*[:\-_.]?\s*[4A] /g, "LT4")
+        .replace(/ (?:LANTAI|LT|L|FLOOR|FL)\s*[:\-_.]?\s*[5S] /g, "LT5")
+        .replace(/ (?:LANTAI|LT|L|FLOOR|FL)\s*[:\-_.]?\s*[6G] /g, "LT6")
+        .replace(/ (?:LANTAI|LT|L|FLOOR|FL)\s*[:\-_.]?\s*[7T?] /g, "LT7")
+        .replace(/ (?:LANTAI|LT|L|FLOOR|FL)\s*[:\-_.]?\s*[8B] /g, "LT8")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
     function detectAreaFromText(rawText) {
-      const text = (rawText || "").toUpperCase().replace(/\s+/g, " ").trim();
-      if (!text) return { areaId: UNASSIGNED_ID, detectedLabel: "Tidak terdeteksi", detectedTime: "" };
+      const text = normalizeOcrText(rawText);
+      if (!text) return { areaId: UNASSIGNED_ID, detectedLabel: "Tidak terdeteksi", detectedTime: "", snippet: "" };
 
       const timeMatch = text.match(/(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}(?:\s+\d{1,2}[:.]\d{2})?|\d{1,2}[:.]\d{2})/);
       const detectedTime = timeMatch ? timeMatch[0] : "";
+      const snippet = text.replace(/\s+/g, " ").slice(0, 65);
 
       const extraAreas = areasMeta.filter((a) => a.isExtra);
       for (const ext of extraAreas) {
-        const kw = ext.name.toUpperCase();
+        const kw = normalizeOcrText(ext.name);
         if (kw && text.includes(kw)) {
-          return { areaId: ext.id, detectedLabel: ext.name, detectedTime };
+          return { areaId: ext.id, detectedLabel: ext.name, detectedTime, snippet };
         }
       }
 
-      if (/ B\s*[-_.]?\s*2 |BASEMENT\s*2/.test(text)) {
-        return { areaId: "B2", detectedLabel: "Lantai B2", detectedTime };
+      if (/ B\s*[-_.]?\s*2 |BASEMENT\s*2|LT\s*B2/.test(text)) {
+        return { areaId: "B2", detectedLabel: "Lantai B2", detectedTime, snippet };
       }
-      if (/ B\s*[-_.]?\s*1 |BASEMENT\s*1/.test(text)) {
-        return { areaId: "B1", detectedLabel: "Lantai B1", detectedTime };
+      if (/ B\s*[-_.]?\s*1 |BASEMENT\s*1|LT\s*B1/.test(text)) {
+        return { areaId: "B1", detectedLabel: "Lantai B1", detectedTime, snippet };
       }
 
       for (let floorNum = 1; floorNum <= 8; floorNum++) {
-        const regex = new RegExp(`\b(?:LANTAI|LT|L)\s*[-_.]?\s*${floorNum}\b`);
+        const regex = new RegExp(`(?:\bLANTAI|\bLT|\bFLOOR|\bFL|\bL)\s*[:\-_./]?\s*${floorNum}(?:\b|[^0-9])`);
         if (regex.test(text)) {
           return {
             areaId: `LT${floorNum}`,
             detectedLabel: `Lantai ${floorNum}`,
-            detectedTime
+            detectedTime,
+            snippet
           };
         }
       }
 
-      return { areaId: UNASSIGNED_ID, detectedLabel: "Perlu Cek Manual", detectedTime };
+      return { areaId: UNASSIGNED_ID, detectedLabel: "Perlu Cek Manual", detectedTime, snippet };
     }
 
     document.getElementById("logoFileInput").addEventListener("change", async (e) => {
@@ -542,9 +584,9 @@
       areasMeta.push(newArea);
       input.value = "";
 
-      const kw = name.toUpperCase();
+      const kw = normalizeOcrText(name);
       allPhotos.forEach((p) => {
-        if (p.areaId === UNASSIGNED_ID && p.combinedText.toUpperCase().includes(kw)) {
+        if (p.areaId === UNASSIGNED_ID && normalizeOcrText(p.combinedText).includes(kw)) {
           p.areaId = newArea.id;
           p.detectedLabel = newArea.name;
         }
@@ -617,18 +659,29 @@
 
         const processed = await processImageFile(file, shouldCompress);
         let ocrText = "";
+        let finalResult = detectAreaFromText(file.name);
 
-        const initialCheck = detectAreaFromText(file.name);
-        if (initialCheck.areaId === UNASSIGNED_ID && ocrWorker) {
+        if (finalResult.areaId === UNASSIGNED_ID && ocrWorker) {
           try {
-            const cropUrl = await createOcrCropDataUrl(processed.previewUrl);
-            const res = await ocrWorker.recognize(cropUrl);
-            ocrText = (res && res.data && res.data.text) ? res.data.text : "";
+            const crop1 = await createOcrCropDataUrl(processed.previewUrl, "colorBoost");
+            const res1 = await ocrWorker.recognize(crop1);
+            ocrText = (res1 && res1.data && res1.data.text) ? res1.data.text : "";
+            finalResult = detectAreaFromText(`${file.name} ${ocrText}`);
+
+            if (finalResult.areaId === UNASSIGNED_ID) {
+              const crop2 = await createOcrCropDataUrl(processed.previewUrl, "highContrast");
+              const res2 = await ocrWorker.recognize(crop2);
+              const ocrText2 = (res2 && res2.data && res2.data.text) ? res2.data.text : "";
+              ocrText = `${ocrText} ${ocrText2}`.trim();
+              finalResult = detectAreaFromText(`${file.name} ${ocrText}`);
+            }
           } catch (_) {}
         }
 
         const combinedText = `${file.name} ${ocrText}`;
-        const finalResult = detectAreaFromText(combinedText);
+        if (!finalResult.snippet && combinedText.trim()) {
+          finalResult.snippet = normalizeOcrText(combinedText).slice(0, 65);
+        }
 
         allPhotos.push({
           id: `${Date.now()}_${i}_${Math.random().toString(36).slice(2, 6)}`,
@@ -637,6 +690,7 @@
           buffer: processed.buffer,
           areaId: finalResult.areaId,
           detectedLabel: finalResult.detectedLabel,
+          detectedSnippet: finalResult.snippet,
           tanggal: finalResult.detectedTime,
           caption: "",
           combinedText
@@ -695,6 +749,7 @@
 
       renderSections.forEach((sec) => {
         const photos = allPhotos.filter((p) => p.areaId === sec.id);
+        if (!sec.isUnassigned && photos.length === 0 && sec.id !== "B2") return;
         if (sec.isUnassigned && photos.length === 0) return;
 
         const block = document.createElement("div");
@@ -715,7 +770,9 @@
               ${photos.map((p, idx) => `
                 <div class="photo-card">
                   <img src="${p.previewUrl}" alt="${p.fileName}" />
-                  <div class="ocr-tag" title="${p.fileName}">Deteksi: ${p.detectedLabel}</div>
+                  <div class="ocr-tag" title="${p.detectedSnippet || p.fileName}">
+                    Deteksi: ${p.detectedLabel}${p.detectedSnippet ? ` (${p.detectedSnippet})` : ""}
+                  </div>
                   <select onchange="changePhotoArea('${p.id}', this.value)">
                     ${buildAreaOptionsHtml(p.areaId)}
                   </select>
