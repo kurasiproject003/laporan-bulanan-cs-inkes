@@ -551,9 +551,17 @@
       box.style.display = "block";
 
       let worker = null;
-      if (useOcr) {
-        label.textContent = "Menyiapkan pembaca teks pendukung...";
-        try { worker = await Tesseract.createWorker("ind+eng"); } catch (_) {}
+      let skipped = 0;
+      if (useOcr && typeof Tesseract !== "undefined" && Tesseract.createWorker) {
+        label.textContent = "Menyiapkan pembaca teks pendukung (opsional)...";
+        try {
+          worker = await Promise.race([
+            Tesseract.createWorker("ind+eng"),
+            new Promise((_, reject) => setTimeout(() => reject(new Error("OCR timeout")), 7000))
+          ]);
+        } catch (_) {
+          worker = null;
+        }
       }
 
       for (let i = 0; i < files.length; i++) {
@@ -568,7 +576,10 @@
           let ocrText = "";
           if (worker) {
             try {
-              const res = await worker.recognize(dataUrl);
+              const res = await Promise.race([
+                worker.recognize(dataUrl),
+                new Promise((_, reject) => setTimeout(() => reject(new Error("OCR item timeout")), 5000))
+              ]);
               ocrText = (res && res.data && res.data.text) ? res.data.text : "";
             } catch (_) {}
           }
@@ -583,6 +594,7 @@
           });
           render();
         } catch (err) {
+          skipped++;
           console.warn("Lewati file:", f.name, err);
         }
       }
@@ -590,8 +602,11 @@
       if (worker) {
         try { await worker.terminate(); } catch (_) {}
       }
-      label.textContent = `Selesai memfilter ${photos.length} foto.`;
-      setStatus(`Berhasil mengelompokkan ${photos.length} foto secara otomatis.`);
+      label.textContent = `Selesai memproses ${files.length} foto (berhasil: ${photos.length - skipped}, dilewati: ${skipped}).`;
+      setStatus(skipped > 0
+        ? `Selesai: ${photos.length - skipped} foto dikelompokkan, ${skipped} foto dilewati (misalnya format tidak didukung browser).`
+        : `Berhasil mengelompokkan ${photos.length} foto secara otomatis.`
+      );
     }
 
     function render() {
@@ -758,6 +773,17 @@
     });
 
     render();
+  </script>
+
+  <script>
+    window.addEventListener("error", function(e) {
+      const sb = document.getElementById("statusBox");
+      if (sb) sb.textContent = "Terjadi kendala skrip: " + (e.message || "kesalahan tidak diketahui");
+    });
+    window.addEventListener("unhandledrejection", function(e) {
+      const sb = document.getElementById("statusBox");
+      if (sb) sb.textContent = "Proses tertunda/gagal: " + (e.reason && e.reason.message ? e.reason.message : e.reason || "cek koneksi/format file");
+    });
   </script>
 </body>
 </html>
