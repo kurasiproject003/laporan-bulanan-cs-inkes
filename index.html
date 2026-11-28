@@ -451,7 +451,7 @@
   </style>
 </head>
 <body>
-  <div class="container">
+    <div class="container">
 
   <div class="cs-toast-popup" id="csToastPopup" role="alert" aria-live="assertive">
     <div class="cs-toast-head">
@@ -472,48 +472,57 @@
     <header class="topbar">
       <div class="brand-wrap">
         <svg class="brand-logo" viewBox="0 0 220 220" width="54" height="54" role="img" aria-label="Logo CS-INKES" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <clipPath id="emblemClip">
-              <path d="M110 12 C122 24, 134 26, 146 20 C150 38, 162 48, 182 48 C178 66, 186 80, 204 88 C192 104, 194 120, 206 134 C190 144, 184 158, 188 176 C170 176, 156 184, 148 202 C132 192, 116 192, 110 206 C104 192, 88 192, 72 202 C64 184, 50 176, 32 176 C36 158, 30 144, 14 134 C26 120, 28 104, 16 88 C34 80, 42 66, 38 48 C58 48, 70 38, 74 20 C86 26, 98 24, 110 12 Z" />
-            </clipPath>
-          </defs>
+  <defs>
+    <clipPath id="emblemClip">
+      <path d="M110 12 C122 24, 134 26, 146 20 C150 38, 162 48, 182 48 C178 66, 186 80, 204 88 C192 104, 194 120, 206 134 C190 144, 184 158, 188 176 C170 176, 156 184, 148 202 C132 192, 116 192, 110 206 C104 192, 88 192, 72 202 C64 184, 50 176, 32 176 C36 158, 30 144, 14 134 C26 120, 28 104, 16 88 C34 80, 42 66, 38 48 C58 48, 70 38, 74 20 C86 26, 98 24, 110 12 Z" />
+    </clipPath>
+  </defs>
 
-          <g clip-path="url(#emblemClip)">
-            <polygon points="110,115 0,0 220,0" fill="#8B1522" />
-            <polygon points="110,115 0,0 0,220 110,220" fill="#102C57" />
-            <polygon points="110,115 220,0 220,220 110,220" fill="#F2B705" />
+  <g clip-path="url(#emblemClip)">
+    <!-- Top sector: Maroon / Crimson -->
+    <polygon points="110,115 0,0 220,0" fill="#8B1522" />
+    <!-- Bottom-left sector: Deep Navy Blue -->
+    <polygon points="110,115 0,0 0,220 110,220" fill="#102C57" />
+    <!-- Bottom-right sector: Warm Golden Yellow -->
+    <polygon points="110,115 220,0 220,220 110,220" fill="#F2B705" />
 
-            <line x1="110" y1="115" x2="110" y2="8" stroke="#FFFFFF" stroke-width="5" />
-            <line x1="110" y1="115" x2="18" y2="172" stroke="#FFFFFF" stroke-width="5" />
-            <line x1="110" y1="115" x2="202" y2="172" stroke="#FFFFFF" stroke-width="5" />
+    <!-- White divider lines meeting at center -->
+    <line x1="110" y1="115" x2="110" y2="8" stroke="#FFFFFF" stroke-width="5" />
+    <line x1="110" y1="115" x2="18" y2="172" stroke="#FFFFFF" stroke-width="5" />
+    <line x1="110" y1="115" x2="202" y2="172" stroke="#FFFFFF" stroke-width="5" />
 
-            <path d="M101 50 L118 50 L118 57 L101 57 Z" fill="#FFFFFF" />
-            <path d="M105 50 L105 43 C105 40, 108 38, 113 38 L124 38 L124 44 L115 44 L115 50 Z" fill="#FFFFFF" />
-            <path d="M126 39 L136 33 M127 42 L138 40 M126 45 L136 48" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" />
-            <path d="M101 59 L118 59 L126 82 C128 88, 125 95, 118 96 L101 96 C94 95, 91 88, 93 82 Z" fill="#FFFFFF" />
+    <!-- Top spray bottle icon (white) -->
+    <path d="M101 50 L118 50 L118 57 L101 57 Z" fill="#FFFFFF" />
+    <path d="M105 50 L105 43 C105 40, 108 38, 113 38 L124 38 L124 44 L115 44 L115 50 Z" fill="#FFFFFF" />
+    <path d="M126 39 L136 33 M127 42 L138 40 M126 45 L136 48" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" />
+    <path d="M101 59 L118 59 L126 82 C128 88, 125 95, 118 96 L101 96 C94 95, 91 88, 93 82 Z" fill="#FFFFFF" />
 
-            <path d="M55 112 L74 152 L68 155 L49 115 Z" fill="#FFFFFF" />
-            <path d="M62 153 L86 144 L98 172 C92 174, 87 172, 84 166 L80 175 C75 175, 72 172, 71 167 L66 177 C61 176, 59 172, 60 166 Z" fill="#FFFFFF" />
+    <!-- Bottom-left broom icon (white) -->
+    <path d="M55 112 L74 152 L68 155 L49 115 Z" fill="#FFFFFF" />
+    <path d="M62 153 L86 144 L98 172 C92 174, 87 172, 84 166 L80 175 C75 175, 72 172, 71 167 L66 177 C61 176, 59 172, 60 166 Z" fill="#FFFFFF" />
 
-            <g transform="translate(148, 138) rotate(-32)">
-              <rect x="-24" y="-12" width="48" height="6" rx="2" fill="#FFFFFF" />
-              <rect x="-18" y="-6" width="36" height="4" rx="1" fill="#FFFFFF" />
-              <rect x="-3" y="-2" width="6" height="28" rx="2" fill="#FFFFFF" />
-            </g>
+    <!-- Bottom-right window squeegee / wiper icon (white) -->
+    <g transform="translate(148, 138) rotate(-32)">
+      <rect x="-24" y="-12" width="48" height="6" rx="2" fill="#FFFFFF" />
+      <rect x="-18" y="-6" width="36" height="4" rx="1" fill="#FFFFFF" />
+      <rect x="-3" y="-2" width="6" height="28" rx="2" fill="#FFFFFF" />
+    </g>
 
-            <path d="M84 68 L86 73 L91 75 L86 77 L84 82 L82 77 L77 75 L82 73 Z" fill="#FFFFFF" />
-            <path d="M136 66 L138 71 L143 73 L138 75 L136 80 L134 75 L129 73 L134 71 Z" fill="#FFFFFF" />
-            <path d="M137 87 L138.5 91 L142.5 92.5 L138.5 94 L137 98 L135.5 94 L131.5 92.5 L135.5 91 Z" fill="#FFFFFF" />
-            <path d="M88 122 L90 127 L95 129 L90 131 L88 136 L86 131 L81 129 L86 127 Z" fill="#FFFFFF" />
-            <path d="M95 140 L96.5 144 L100.5 145.5 L96.5 147 L95 151 L93.5 147 L89.5 145.5 L93.5 144 Z" fill="#FFFFFF" />
-            <path d="M136 122 L138 127 L143 129 L138 131 L136 136 L134 131 L129 129 L134 127 Z" fill="#FFFFFF" />
+    <!-- Sparkle stars -->
+    <path d="M84 68 L86 73 L91 75 L86 77 L84 82 L82 77 L77 75 L82 73 Z" fill="#FFFFFF" />
+    <path d="M136 66 L138 71 L143 73 L138 75 L136 80 L134 75 L129 73 L134 71 Z" fill="#FFFFFF" />
+    <path d="M137 87 L138.5 91 L142.5 92.5 L138.5 94 L137 98 L135.5 94 L131.5 92.5 L135.5 91 Z" fill="#FFFFFF" />
+    <path d="M88 122 L90 127 L95 129 L90 131 L88 136 L86 131 L81 129 L86 127 Z" fill="#FFFFFF" />
+    <path d="M95 140 L96.5 144 L100.5 145.5 L96.5 147 L95 151 L93.5 147 L89.5 145.5 L93.5 144 Z" fill="#FFFFFF" />
+    <path d="M136 122 L138 127 L143 129 L138 131 L136 136 L134 131 L129 129 L134 127 Z" fill="#FFFFFF" />
 
-            <circle cx="110" cy="112" r="66" fill="none" stroke="#FFFFFF" stroke-width="5.5" />
-          </g>
-        </svg>
+    <!-- Outer white circle ring -->
+    <circle cx="110" cy="112" r="66" fill="none" stroke="#FFFFFF" stroke-width="5.5" />
+  </g>
+</svg>
         <div>
           <h1>Web Pemfilteran Visual Fleksibel CS-INKES</h1>
-          <p>Deteksi visual otomatis (tangga, koridor, RUANGAN KELAS/DOSEN/LAB, MEMBUANG SAMPAH KE BASEMENT 2, toilet, area umum) + kategori fleksibel &amp; pindah manual</p>
+          <p>Deteksi visual otomatis (tangga, koridor, ruangan kelas/dosen, toilet, area umum) + kategori fleksibel &amp; pindah manual</p>
         </div>
       </div>
       <span class="topbar-badge">CS-INKES Visual Filter</span>
@@ -572,7 +581,7 @@
       </div>
 
       <div class="toolbar-flex">
-        <input type="text" id="customCatInput" placeholder="Tambah kategori visual fleksibel baru (misal: Pembersihan Lift, Pembersihan Taman)..." />
+        <input type="text" id="customCatInput" placeholder="Tambah kategori visual fleksibel baru (misal: Pembersihan Lift, Pembersihan Taman, Pembersihan Lab)..." />
         <button type="button" id="btnAddCat">+ Tambah Kategori</button>
       </div>
 
@@ -624,7 +633,7 @@
     let activeFilterId = "ALL";
     let searchQuery = "";
 
-    function syncProgress(pct, title, detail, show) {
+        function syncProgress(pct, title, detail, show) {
       const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
       const banner = document.getElementById("liveProcessBanner");
       const lpbTitle = document.getElementById("lpbTitle");
@@ -765,17 +774,17 @@
         }
       }
 
-      if (/\bTANGGA\b/.test(upper)) {
+      if (/ TANGGA /.test(upper)) {
         return { categoryId: "TANGGA", reason: "Terdeteksi area/aktivitas tangga" };
       }
-      if (/\bKORIDOR\b|\bKOLIDOR\b|\bLORONG\b/.test(upper)) {
+      if (/ KORIDOR | KOLIDOR | LORONG /.test(upper)) {
         return { categoryId: "KORIDOR", reason: "Terdeteksi area/aktivitas koridor" };
       }
       if (/\bSAMPAH\b|\bTPS\b|\bBAK\s*SAMPAH\b|\bBUANG\s*SAMPAH\b|\bBASEMENT\b|\bB2\b/.test(upper)) {
-        return { categoryId: "BUANG_SAMPAH_B2", reason: "MEMBUANG SAMPAH KE BASEMENT 2" };
+        return { categoryId: "BUANG_SAMPAH_B2", reason: "Terdeteksi aktivitas membuang sampah ke bak TPS / Basement 2" };
       }
       if (/\bKELAS\b|\bDOSEN\b|\bRUANG\b|\bRUANGAN\b|\bKANTOR\b|\bLAB\b/.test(upper)) {
-        return { categoryId: "KELAS_DOSEN", reason: "RUANGAN KELAS/DOSEN/LAB" };
+        return { categoryId: "KELAS_DOSEN", reason: "Terdeteksi RUANGAN KELAS/DOSEN/LAB" };
       }
       if (/\bTOILET\b|\bKAMAR\s*MANDI\b|\bWC\b|\bWASTAFEL\b/.test(upper)) {
         return { categoryId: "TOILET", reason: "Terdeteksi area toilet/kamar mandi" };
@@ -798,7 +807,7 @@
         { id: "KORIDOR", val: corridorScore, label: "Pola visual lorong memanjang/koridor" },
         { id: "KELAS_DOSEN", val: roomScore, label: "Pola visual RUANGAN KELAS/DOSEN/LAB" },
         { id: "TOILET", val: toiletScore, label: "Pola visual keramik/sanitasi toilet" },
-        { id: "BUANG_SAMPAH_B2", val: trashB2Score, label: "Pola visual MEMBUANG SAMPAH KE BASEMENT 2" }
+        { id: "BUANG_SAMPAH_B2", val: trashB2Score, label: "Pola visual aktivitas buang sampah / area TPS Basement 2" }
       ].sort((a, b) => b.val - a.val);
 
       if (scores[0] && scores[0].val >= 2.2) {
@@ -809,6 +818,11 @@
 
     async function processBatch(fileList) {
       const box = document.getElementById("progressBox");
+      const bar = document.getElementById("progressBar");
+      const pctEl = document.getElementById("progressPct");
+      const titleEl = document.getElementById("progressTitle");
+      const label = document.getElementById("progressLabel");
+
       syncProgress(5, "Memeriksa File Terpilih...", "Membaca daftar foto/folder yang dipilih...", true);
       appendLiveLog(`Menerima ${fileList ? fileList.length : 0} item input.`);
       box.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -953,9 +967,7 @@
             `).join("")}</div>`
           : `<p class="hint">Belum ada foto pada kategori ini.</p>`;
 
-        const delCatBtn = cat.custom
-          ? `<button type="button" class="sm" onclick="deleteCustomCat('${cat.id}')">Hapus Kategori</button>`
-          : "";
+        const delCatBtn = `<button type="button" class="sm" onclick="deleteCategory('${cat.id}')">Hapus Kategori</button>`;
 
         sec.innerHTML = `
           <div class="group-head">
@@ -984,12 +996,28 @@
       photos = photos.filter((p) => p.id !== pid);
       render();
     };
-    window.deleteCustomCat = (cid) => {
+    window.deleteCategory = (cid) => {
+      if (categories.length <= 1) {
+        setStatus("Minimal harus tersisa 1 kategori.");
+        showToastPopup("Tidak Bisa Dihapus", "Minimal harus tersisa 1 kategori.", "error");
+        return;
+      }
+      const targetCat = categories.find((c) => c.id === cid);
+      const fallback = categories.find((c) => c.id !== cid);
       categories = categories.filter((c) => c.id !== cid);
-      photos.forEach((p) => { if (p.categoryId === cid) p.categoryId = "AREA_UMUM"; });
+      photos.forEach((p) => {
+        if (p.categoryId === cid) {
+          p.categoryId = fallback ? fallback.id : "AREA_UMUM";
+        }
+      });
       if (activeFilterId === cid) activeFilterId = "ALL";
       render();
+      if (targetCat) {
+        setStatus(`Kategori "${targetCat.name}" telah dihapus.`);
+        showToastPopup("Kategori Dihapus", `Kategori "${targetCat.name}" berhasil dihapus.`, "success");
+      }
     };
+    window.deleteCustomCat = window.deleteCategory;
 
     document.getElementById("btnAddCat").addEventListener("click", () => {
       const inp = document.getElementById("customCatInput");
@@ -1168,7 +1196,7 @@
       }
       const periode = document.getElementById("metaPeriode").value.trim() || "November 2026";
       const wordHtml = buildReportHtml(true);
-      const blob = new Blob(["\ufeff", wordHtml], { type: "application/msword;charset=utf-8" });
+      const blob = new Blob(["﻿", wordHtml], { type: "application/msword;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -1181,27 +1209,28 @@
       showToastPopup("Download Word Berhasil", "File laporan Word (.doc) beserta foto berhasil diunduh.", "success");
     });
 
-    let csToastTimer = null;
-    function showToastPopup(title, message, type = "info") {
-      const el = document.getElementById("csToastPopup");
-      const tEl = document.getElementById("csToastTitle");
-      const mEl = document.getElementById("csToastMsg");
-      if (!el || !tEl || !mEl) return;
-      tEl.textContent = title || "Notifikasi";
-      mEl.textContent = message || "";
-      el.classList.remove("error", "success", "show");
-      if (type === "error") el.classList.add("error");
-      if (type === "success") el.classList.add("success");
-      el.classList.add("show");
-      if (csToastTimer) clearTimeout(csToastTimer);
-      csToastTimer = setTimeout(() => {
-        el.classList.remove("show");
-      }, 5000);
-    }
-    function hideToastPopup() {
-      const el = document.getElementById("csToastPopup");
-      if (el) el.classList.remove("show");
-    }
+
+  let csToastTimer = null;
+  function showToastPopup(title, message, type = "info") {
+    const el = document.getElementById("csToastPopup");
+    const tEl = document.getElementById("csToastTitle");
+    const mEl = document.getElementById("csToastMsg");
+    if (!el || !tEl || !mEl) return;
+    tEl.textContent = title || "Notifikasi";
+    mEl.textContent = message || "";
+    el.classList.remove("error", "success", "show");
+    if (type === "error") el.classList.add("error");
+    if (type === "success") el.classList.add("success");
+    el.classList.add("show");
+    if (csToastTimer) clearTimeout(csToastTimer);
+    csToastTimer = setTimeout(() => {
+      el.classList.remove("show");
+    }, 5000);
+  }
+  function hideToastPopup() {
+    const el = document.getElementById("csToastPopup");
+    if (el) el.classList.remove("show");
+  }
 
     render();
   </script>
@@ -1223,3 +1252,4 @@
   </script>
 </body>
 </html>
+
