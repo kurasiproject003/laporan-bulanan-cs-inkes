@@ -125,10 +125,30 @@
     }
     .options-row label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
 
-    .progress-box { display: none; margin-top: 12px; text-align: left; }
+    .progress-box {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border: 1px solid #94a3b8;
+      border-left: 5px solid #1e3a5f;
+      border-radius: 8px;
+      background: #ffffff;
+      text-align: left;
+    }
+    .progress-box.active { display: block; }
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
     .bar-bg {
       width: 100%;
-      height: 12px;
+      height: 14px;
       background: #e2e8f0;
       border-radius: 999px;
       overflow: hidden;
@@ -139,7 +159,20 @@
       background: #1e3a5f;
       transition: width 0.2s ease;
     }
-    .progress-label { font-size: 0.8rem; font-weight: 600; color: #0f172a; margin-top: 5px; }
+    .progress-label { font-size: 0.82rem; font-weight: 600; color: #1e293b; margin-top: 6px; }
+    .live-log {
+      margin-top: 8px;
+      max-height: 96px;
+      overflow-y: auto;
+      font-family: monospace;
+      font-size: 0.74rem;
+      color: #334155;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 6px 8px;
+      white-space: pre-line;
+    }
 
     .toolbar-flex {
       display: flex;
@@ -332,9 +365,14 @@
           <label><input type="checkbox" id="optCompress" checked /> Kompres otomatis agar ringan</label>
         </div>
 
-        <div class="progress-box" id="progressBox">
+        <div class="progress-box" id="progressBox" aria-live="polite">
+          <div class="progress-head">
+            <span id="progressTitle">Status Pemrosesan Foto</span>
+            <span id="progressPct">0%</span>
+          </div>
           <div class="bar-bg"><div class="bar-fill" id="progressBar"></div></div>
-          <div class="progress-label" id="progressLabel">Memproses...</div>
+          <div class="progress-label" id="progressLabel">Menunggu file foto...</div>
+          <div class="live-log" id="liveLog">Siap memproses foto atau folder.</div>
         </div>
       </div>
 
@@ -393,6 +431,14 @@
 
     function setStatus(msg) {
       document.getElementById("statusBox").textContent = msg;
+    }
+
+    function appendLiveLog(msg) {
+      const logEl = document.getElementById("liveLog");
+      if (!logEl) return;
+      const now = new Date().toLocaleTimeString("id-ID", { hour12: false });
+      logEl.textContent = `[${now}] ${msg}
+` + logEl.textContent.slice(0, 1200);
     }
 
     function compressPhoto(file, compress) {
@@ -533,34 +579,53 @@
     }
 
     async function processBatch(fileList) {
+      const box = document.getElementById("progressBox");
+      const bar = document.getElementById("progressBar");
+      const pctEl = document.getElementById("progressPct");
+      const titleEl = document.getElementById("progressTitle");
+      const label = document.getElementById("progressLabel");
+
+      box.classList.add("active");
+      box.style.display = "block";
+      bar.style.width = "5%";
+      if (pctEl) pctEl.textContent = "5%";
+      if (titleEl) titleEl.textContent = "Memeriksa File Terpilih...";
+      label.textContent = "Membaca daftar foto/folder yang dipilih...";
+      appendLiveLog(`Menerima ${fileList ? fileList.length : 0} item input.`);
+      box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
       const files = Array.from(fileList || []).filter((f) =>
         (f.type && f.type.startsWith("image/")) || /\.(jpe?g|png|webp|bmp|gif)$/i.test(f.name)
       );
       if (!files.length) {
+        if (titleEl) titleEl.textContent = "Tidak Ada Gambar Valid";
+        label.textContent = "Tidak ada file gambar valid yang terdeteksi dari pilihan tersebut.";
+        appendLiveLog("Tidak ada file gambar valid.");
         setStatus("Tidak ada file gambar valid yang dipilih.");
         return;
       }
+
+      if (titleEl) titleEl.textContent = `Memproses ${files.length} Foto`;
+      appendLiveLog(`Ditemukan ${files.length} file gambar siap diproses.`);
 
       const useCv = document.getElementById("optCv").checked;
       const useOcr = document.getElementById("optOcr").checked && Boolean(window.Tesseract);
       const compress = document.getElementById("optCompress").checked;
 
-      const box = document.getElementById("progressBox");
-      const bar = document.getElementById("progressBar");
-      const label = document.getElementById("progressLabel");
-      box.style.display = "block";
-
       let worker = null;
       let skipped = 0;
       if (useOcr && typeof Tesseract !== "undefined" && Tesseract.createWorker) {
         label.textContent = "Menyiapkan pembaca teks pendukung (opsional)...";
+        appendLiveLog("Menyiapkan OCR pendukung (batas waktu 7 detik)...");
         try {
           worker = await Promise.race([
             Tesseract.createWorker("ind+eng"),
             new Promise((_, reject) => setTimeout(() => reject(new Error("OCR timeout")), 7000))
           ]);
+          appendLiveLog("OCR pendukung siap.");
         } catch (_) {
           worker = null;
+          appendLiveLog("OCR dilewati, lanjut analisis visual lokal.");
         }
       }
 
@@ -568,7 +633,9 @@
         const f = files[i];
         const pct = Math.round(((i + 1) / files.length) * 100);
         bar.style.width = pct + "%";
-        label.textContent = `Memproses ${i + 1}/${files.length}: ${f.name}`;
+        if (pctEl) pctEl.textContent = pct + "%";
+        label.textContent = `Memproses ${i + 1} dari ${files.length}: ${f.name}`;
+        appendLiveLog(`[${i + 1}/${files.length}] Menganalisis ${f.name}...`);
 
         try {
           const dataUrl = await compressPhoto(f, compress);
@@ -592,9 +659,11 @@
             reason: classified.reason,
             note: ""
           });
+          appendLiveLog(`-> Masuk ke: ${classified.reason}`);
           render();
         } catch (err) {
           skipped++;
+          appendLiveLog(`-> Dilewati (${f.name}): ${err && err.message ? err.message : "gagal baca"}`);
           console.warn("Lewati file:", f.name, err);
         }
       }
@@ -602,7 +671,11 @@
       if (worker) {
         try { await worker.terminate(); } catch (_) {}
       }
+      bar.style.width = "100%";
+      if (pctEl) pctEl.textContent = "100%";
+      if (titleEl) titleEl.textContent = "Pemfilteran Visual Selesai";
       label.textContent = `Selesai memproses ${files.length} foto (berhasil: ${photos.length - skipped}, dilewati: ${skipped}).`;
+      appendLiveLog(`Selesai! Berhasil: ${photos.length - skipped}, dilewati: ${skipped}.`);
       setStatus(skipped > 0
         ? `Selesai: ${photos.length - skipped} foto dikelompokkan, ${skipped} foto dilewati (misalnya format tidak didukung browser).`
         : `Berhasil mengelompokkan ${photos.length} foto secara otomatis.`
@@ -721,13 +794,21 @@
     });
 
     document.getElementById("multiFiles").addEventListener("change", (e) => {
-      processBatch(e.target.files);
+      const box = document.getElementById("progressBox");
+      if (box) { box.classList.add("active"); box.style.display = "block"; }
+      appendLiveLog("Tombol 'Pilih Banyak Foto' merespons pilihan file.");
+      const selected = Array.from(e.target.files || []);
       e.target.value = "";
+      processBatch(selected);
     });
 
     document.getElementById("folderFiles").addEventListener("change", (e) => {
-      processBatch(e.target.files);
+      const box = document.getElementById("progressBox");
+      if (box) { box.classList.add("active"); box.style.display = "block"; }
+      appendLiveLog("Tombol 'Pilih Satu Folder' merespons pilihan folder.");
+      const selected = Array.from(e.target.files || []);
       e.target.value = "";
+      processBatch(selected);
     });
 
     const dz = document.getElementById("dropZone");
@@ -767,7 +848,9 @@
     document.getElementById("btnResetAll").addEventListener("click", () => {
       photos = [];
       activeFilterId = "ALL";
-      document.getElementById("progressBox").style.display = "none";
+      const pb = document.getElementById("progressBox");
+      pb.classList.remove("active");
+      pb.style.display = "none";
       render();
       setStatus("Semua foto telah direset.");
     });
@@ -779,10 +862,13 @@
     window.addEventListener("error", function(e) {
       const sb = document.getElementById("statusBox");
       if (sb) sb.textContent = "Terjadi kendala skrip: " + (e.message || "kesalahan tidak diketahui");
+      if (typeof appendLiveLog === "function") appendLiveLog("ERROR: " + (e.message || "kesalahan skrip"));
     });
     window.addEventListener("unhandledrejection", function(e) {
+      const msg = e.reason && e.reason.message ? e.reason.message : e.reason || "cek koneksi/format file";
       const sb = document.getElementById("statusBox");
-      if (sb) sb.textContent = "Proses tertunda/gagal: " + (e.reason && e.reason.message ? e.reason.message : e.reason || "cek koneksi/format file");
+      if (sb) sb.textContent = "Proses tertunda/gagal: " + msg;
+      if (typeof appendLiveLog === "function") appendLiveLog("PROMISE GAGAL: " + msg);
     });
   </script>
 </body>
