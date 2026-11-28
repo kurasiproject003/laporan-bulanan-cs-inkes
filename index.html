@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Generator Laporan Bulanan CS INKES (Tabel Polos Putih)</title>
+  <title>Auto-Filter & Laporan Bulanan CS INKES (B2 - 8)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -11,9 +11,9 @@
       background: #ffffff;
       color: #111111;
       line-height: 1.5;
-      padding: 20px 14px 44px;
+      padding: 20px 14px 48px;
     }
-    .container { max-width: 980px; margin: 0 auto; }
+    .container { max-width: 1020px; margin: 0 auto; }
 
     .app-header {
       background: #ffffff;
@@ -66,7 +66,7 @@
 
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
       gap: 12px 16px;
     }
     .field { display: flex; flex-direction: column; gap: 4px; }
@@ -82,11 +82,76 @@
       background: #ffffff;
     }
 
+    .upload-box {
+      border: 2px dashed #000000;
+      border-radius: 6px;
+      padding: 18px;
+      text-align: center;
+      background: #ffffff;
+      margin-bottom: 10px;
+    }
+    .upload-box p { font-size: 0.88rem; margin-bottom: 10px; color: #222222; }
+    .upload-options {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 10px;
+      font-size: 0.85rem;
+    }
+    .upload-options label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .progress-wrap {
+      margin-top: 12px;
+      display: none;
+    }
+    .progress-bar-outer {
+      width: 100%;
+      height: 14px;
+      border: 1px solid #000000;
+      border-radius: 4px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    .progress-bar-inner {
+      height: 100%;
+      width: 0%;
+      background: #000000;
+      transition: width 0.2s ease;
+    }
+    .progress-text {
+      font-size: 0.83rem;
+      font-weight: 600;
+      margin-top: 4px;
+      color: #000000;
+    }
+
+    .summary-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .summary-pill {
+      border: 1px solid #000000;
+      border-radius: 4px;
+      padding: 4px 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: #ffffff;
+      color: #000000;
+    }
+
     .area-block {
       border: 1px solid #000000;
       border-radius: 4px;
       padding: 12px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       background: #ffffff;
     }
     .area-top {
@@ -114,21 +179,13 @@
     }
     .badge-count {
       font-size: 0.82rem;
-      color: #444444;
-    }
-    .area-controls {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 8px;
-    }
-    @media (max-width: 640px) {
-      .area-controls { grid-template-columns: 1fr; }
+      color: #333333;
+      font-weight: 600;
     }
 
     .photo-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
       gap: 10px;
       margin-top: 8px;
     }
@@ -143,24 +200,35 @@
     }
     .photo-card img {
       width: 100%;
-      height: 120px;
+      height: 125px;
       object-fit: cover;
       border: 1px solid #000000;
     }
-    .photo-card input {
+    .photo-card input, .photo-card select {
       width: 100%;
       padding: 5px 7px;
       font-size: 0.8rem;
       border: 1px solid #000000;
       background: #ffffff;
       color: #000000;
+      border-radius: 3px;
+    }
+    .ocr-tag {
+      font-size: 0.74rem;
+      color: #333333;
+      border: 1px solid #888888;
+      padding: 2px 5px;
+      border-radius: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .photo-card-foot {
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-size: 0.78rem;
-      color: #333333;
+      color: #222222;
     }
 
     .add-extra-bar {
@@ -196,10 +264,8 @@
       color: #000000;
     }
     button:hover { background: #f2f2f2; }
-    .btn-danger-sm {
-      padding: 3px 8px;
-      font-size: 0.76rem;
-    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-danger-sm { padding: 3px 8px; font-size: 0.75rem; }
 
     .actions {
       display: flex;
@@ -221,12 +287,12 @@
     <header class="app-header">
       <img id="logoPreview" src="LOGO INKES PNG.png" alt="Logo INKES" onerror="this.style.display='none'" />
       <div>
-        <h1>Generator Laporan Bulanan CS INKES (Tabel Polos Putih)</h1>
-        <p>Institut Kesehatan Widya Dharma Husada Tangerang — Lantai B2 s.d. Lantai 8 &amp; Area Tambahan</p>
+        <h1>Auto-Filter &amp; Laporan Bulanan CS INKES (v3.0)</h1>
+        <p>Institut Kesehatan Widya Dharma Husada Tangerang — Upload Sekaligus &amp; Filter Otomatis Lantai B2 - 8</p>
       </div>
     </header>
 
-    <!-- 1. IDENTITAS LAPORAN BULANAN -->
+    <!-- 1. IDENTITAS LAPORAN -->
     <section class="card">
       <h2>1. Identitas Laporan Bulanan &amp; Pengesahan</h2>
       <div class="grid-2">
@@ -257,46 +323,70 @@
       </div>
     </section>
 
-    <!-- 2. DOKUMENTASI FOTO PER LANTAI (B2 - 8) & AREA TAMBAHAN -->
+    <!-- 2. BATCH UPLOAD & AUTO-FILTER OCR -->
     <section class="card">
       <div class="card-header">
-        <h2>2. Dokumentasi Foto Per Lantai (B2 s.d. Lantai 8)</h2>
-        <span class="hint">Upload foto langsung pada masing-masing bagian lantai</span>
+        <h2>2. Upload Sekaligus &amp; Filter Otomatis Lantai (B2 s.d. 8 + Tambahan)</h2>
+        <span class="hint">Otomatis membaca teks Timemark pada foto &amp; nama file</span>
       </div>
 
-      <div id="floorsContainer"></div>
+      <div class="upload-box">
+        <p><strong>Pilih puluhan/ratusan foto sekaligus</strong> dari folder WhatsApp / Galeri / Google Drive.</p>
+        <input type="file" id="batchPhotoInput" accept="image/*" multiple />
+        <div class="upload-options">
+          <label>
+            <input type="checkbox" id="chkUseOcr" checked />
+            Baca teks Timemark pada gambar (OCR Otomatis)
+          </label>
+          <label>
+            <input type="checkbox" id="chkCompress" checked />
+            Kompres ukuran foto otomatis (agar file .DOCX ringan &amp; tidak crash)
+          </label>
+        </div>
 
-      <!-- TOOLS TAMBAHAN DI LUAR LANTAI B2 - 8 -->
-      <div class="card-header" style="margin-top: 16px;">
-        <h2>3. Area Tambahan (Di Luar Lantai B2 s.d. 8)</h2>
-        <span class="hint">Contoh: Halaman Depan, Pos Security, Taman, Masjid, Parkiran, dll.</span>
+        <div class="progress-wrap" id="progressWrap">
+          <div class="progress-bar-outer">
+            <div class="progress-bar-inner" id="progressBar"></div>
+          </div>
+          <div class="progress-text" id="progressText">Memproses 0 / 0 foto...</div>
+        </div>
       </div>
-
-      <div id="extraAreasContainer"></div>
 
       <div class="add-extra-bar">
-        <input type="text" id="newExtraAreaName" placeholder="Ketik nama area tambahan (misal: Halaman & Parkir Depan)" />
+        <input type="text" id="newExtraAreaName" placeholder="Tambah kata kunci / area luar lantai (misal: Halaman, Parkiran, Taman, Pos)" />
         <button type="button" id="btnAddExtraArea">+ Tambah Area Luar Lantai</button>
       </div>
+
+      <div class="summary-strip" id="summaryStrip"></div>
+    </section>
+
+    <!-- 3. HASIL PENGELOMPOKAN PER LANTAI -->
+    <section class="card">
+      <div class="card-header">
+        <h2>3. Hasil Pengelompokan Foto Per Lantai (Bisa Koreksi Pindah Lantai)</h2>
+        <span class="hint">Jika ada foto yang kurang tepat terdeteksi, ubah dropdown lantainya langsung di kartu foto</span>
+      </div>
+      <div id="groupedContainer"></div>
     </section>
 
     <!-- 4. GENERATE DOCX -->
     <section class="card">
       <h2>4. Buat &amp; Unduh Dokumen Word (.DOCX)</h2>
       <p class="hint">
-        Dokumen otomatis berisi Kop berlogo INKES, Tabel Rekap Polos Putih per Lantai (B2–8 + Area Tambahan), Blok Tanda Tangan Supervisor &amp; Pimpinan, serta Lampiran Foto per lantai.
+        Menghasilkan laporan tabel polos putih dengan Kop berlogo INKES, Tabel Rekap Jumlah Foto per Lantai (B2–8 + Area Tambahan), Blok Tanda Tangan Supervisor &amp; Pimpinan, serta Lampiran Foto per lantai.
       </p>
       <div class="actions">
         <button type="button" id="btnGenerateDocx">Unduh Laporan Bulanan (.DOCX)</button>
-        <button type="button" id="btnReset">Reset Semua Data</button>
+        <button type="button" id="btnReset">Reset Semua Foto</button>
       </div>
       <div id="statusMsg" class="status-msg"></div>
     </section>
   </div>
 
   <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script>
-    const DEFAULT_FLOORS = [
+    const BASE_AREAS = [
       { id: "B2", name: "Lantai B2", isExtra: false },
       { id: "B1", name: "Lantai B1", isExtra: false },
       { id: "LT1", name: "Lantai 1", isExtra: false },
@@ -309,16 +399,16 @@
       { id: "LT8", name: "Lantai 8", isExtra: false }
     ];
 
-    let areasState = [];
+    const UNASSIGNED_ID = "UNASSIGNED";
+
+    let areasMeta = [];
+    let allPhotos = [];
     let customLogoBuffer = null;
 
-    function initAreas() {
-      areasState = DEFAULT_FLOORS.map((f) => ({
-        ...f,
-        note: "",
-        photos: []
-      }));
-      renderAllAreas();
+    function initState() {
+      areasMeta = BASE_AREAS.map((a) => ({ ...a, note: "" }));
+      allPhotos = [];
+      renderAll();
     }
 
     function readFileAsArrayBuffer(file) {
@@ -339,6 +429,93 @@
       });
     }
 
+    function processImageFile(file, shouldCompress) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            const maxW = shouldCompress ? 960 : img.width;
+            const scale = img.width > maxW ? maxW / img.width : 1;
+            const w = Math.round(img.width * scale);
+            const h = Math.round(img.height * scale);
+
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+
+            const quality = shouldCompress ? 0.72 : 0.92;
+            const previewUrl = canvas.toDataURL("image/jpeg", quality);
+            canvas.toBlob(async (blob) => {
+              const buffer = await blob.arrayBuffer();
+              resolve({ previewUrl, buffer, width: w, height: h });
+            }, "image/jpeg", quality);
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function createOcrCropDataUrl(previewUrl) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const w = img.width;
+          const h = img.height;
+          const stripH = Math.max(60, Math.round(h * 0.28));
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = stripH * 2;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, stripH, 0, 0, w, stripH);
+          ctx.drawImage(img, 0, h - stripH, w, stripH, 0, stripH, w, stripH);
+          resolve(canvas.toDataURL("image/jpeg", 0.85));
+        };
+        img.src = previewUrl;
+      });
+    }
+
+    function detectAreaFromText(rawText) {
+      const text = (rawText || "").toUpperCase().replace(/\s+/g, " ").trim();
+      if (!text) return { areaId: UNASSIGNED_ID, detectedLabel: "Tidak terdeteksi", detectedTime: "" };
+
+      const timeMatch = text.match(/(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}(?:\s+\d{1,2}[:.]\d{2})?|\d{1,2}[:.]\d{2})/);
+      const detectedTime = timeMatch ? timeMatch[0] : "";
+
+      const extraAreas = areasMeta.filter((a) => a.isExtra);
+      for (const ext of extraAreas) {
+        const kw = ext.name.toUpperCase();
+        if (kw && text.includes(kw)) {
+          return { areaId: ext.id, detectedLabel: ext.name, detectedTime };
+        }
+      }
+
+      if (/ B\s*[-_.]?\s*2 |BASEMENT\s*2/.test(text)) {
+        return { areaId: "B2", detectedLabel: "Lantai B2", detectedTime };
+      }
+      if (/ B\s*[-_.]?\s*1 |BASEMENT\s*1/.test(text)) {
+        return { areaId: "B1", detectedLabel: "Lantai B1", detectedTime };
+      }
+
+      for (let floorNum = 1; floorNum <= 8; floorNum++) {
+        const regex = new RegExp(`\b(?:LANTAI|LT|L)\s*[-_.]?\s*${floorNum}\b`);
+        if (regex.test(text)) {
+          return {
+            areaId: `LT${floorNum}`,
+            detectedLabel: `Lantai ${floorNum}`,
+            detectedTime
+          };
+        }
+      }
+
+      return { areaId: UNASSIGNED_ID, detectedLabel: "Perlu Cek Manual", detectedTime };
+    }
+
     document.getElementById("logoFileInput").addEventListener("change", async (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -353,131 +530,223 @@
       const input = document.getElementById("newExtraAreaName");
       const name = input.value.trim();
       if (!name) {
-        alert("Masukkan nama area tambahan terlebih dahulu.");
+        alert("Ketik nama area luar lantai terlebih dahulu.");
         return;
       }
-      areasState.push({
+      const newArea = {
         id: "EXTRA_" + Date.now(),
         name,
         isExtra: true,
-        note: "",
-        photos: []
-      });
+        note: ""
+      };
+      areasMeta.push(newArea);
       input.value = "";
-      renderAllAreas();
+
+      const kw = name.toUpperCase();
+      allPhotos.forEach((p) => {
+        if (p.areaId === UNASSIGNED_ID && p.combinedText.toUpperCase().includes(kw)) {
+          p.areaId = newArea.id;
+          p.detectedLabel = newArea.name;
+        }
+      });
+
+      renderAll();
     });
 
     window.removeExtraArea = (areaId) => {
-      areasState = areasState.filter((a) => a.id !== areaId);
-      renderAllAreas();
+      areasMeta = areasMeta.filter((a) => a.id !== areaId);
+      allPhotos.forEach((p) => {
+        if (p.areaId === areaId) p.areaId = UNASSIGNED_ID;
+      });
+      renderAll();
     };
 
     window.updateAreaNote = (areaId, val) => {
-      const area = areasState.find((a) => a.id === areaId);
+      const area = areasMeta.find((a) => a.id === areaId);
       if (area) area.note = val;
     };
 
-    window.handleAreaPhotos = async (areaId, inputEl) => {
-      const area = areasState.find((a) => a.id === areaId);
-      if (!area) return;
-      const files = Array.from(inputEl.files || []);
-      for (const file of files) {
-        const dataUrl = await readFileAsDataUrl(file);
-        const buffer = await readFileAsArrayBuffer(file);
-        area.photos.push({
-          id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    window.changePhotoArea = (photoId, newAreaId) => {
+      const p = allPhotos.find((item) => item.id === photoId);
+      if (p) {
+        p.areaId = newAreaId;
+        renderAll();
+      }
+    };
+
+    window.updatePhotoField = (photoId, key, val) => {
+      const p = allPhotos.find((item) => item.id === photoId);
+      if (p) p[key] = val;
+    };
+
+    window.removePhoto = (photoId) => {
+      allPhotos = allPhotos.filter((item) => item.id !== photoId);
+      renderAll();
+    };
+
+    document.getElementById("batchPhotoInput").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+
+      const useOcr = document.getElementById("chkUseOcr").checked && Boolean(window.Tesseract);
+      const shouldCompress = document.getElementById("chkCompress").checked;
+
+      const progressWrap = document.getElementById("progressWrap");
+      const progressBar = document.getElementById("progressBar");
+      const progressText = document.getElementById("progressText");
+      const btnGen = document.getElementById("btnGenerateDocx");
+
+      progressWrap.style.display = "block";
+      btnGen.disabled = true;
+
+      let ocrWorker = null;
+      if (useOcr) {
+        progressText.textContent = "Menyiapkan mesin pembaca teks Timemark (OCR)...";
+        try {
+          ocrWorker = await Tesseract.createWorker("ind+eng");
+        } catch (err) {
+          console.warn("OCR worker fallback:", err);
+        }
+      }
+
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const pct = Math.round(((i + 1) / files.length) * 100);
+        progressBar.style.width = `${pct}%`;
+        progressText.textContent = `Memfilter foto ${i + 1} dari ${files.length}: ${file.name}`;
+
+        const processed = await processImageFile(file, shouldCompress);
+        let ocrText = "";
+
+        const initialCheck = detectAreaFromText(file.name);
+        if (initialCheck.areaId === UNASSIGNED_ID && ocrWorker) {
+          try {
+            const cropUrl = await createOcrCropDataUrl(processed.previewUrl);
+            const res = await ocrWorker.recognize(cropUrl);
+            ocrText = (res && res.data && res.data.text) ? res.data.text : "";
+          } catch (_) {}
+        }
+
+        const combinedText = `${file.name} ${ocrText}`;
+        const finalResult = detectAreaFromText(combinedText);
+
+        allPhotos.push({
+          id: `${Date.now()}_${i}_${Math.random().toString(36).slice(2, 6)}`,
           fileName: file.name,
-          dataUrl,
-          buffer,
-          tanggal: "",
-          caption: ""
+          previewUrl: processed.previewUrl,
+          buffer: processed.buffer,
+          areaId: finalResult.areaId,
+          detectedLabel: finalResult.detectedLabel,
+          tanggal: finalResult.detectedTime,
+          caption: "",
+          combinedText
         });
       }
-      inputEl.value = "";
-      renderAllAreas();
-    };
 
-    window.updatePhotoMeta = (areaId, photoIdx, key, val) => {
-      const area = areasState.find((a) => a.id === areaId);
-      if (area && area.photos[photoIdx]) {
-        area.photos[photoIdx][key] = val;
+      if (ocrWorker) {
+        await ocrWorker.terminate();
       }
-    };
 
-    window.removeAreaPhoto = (areaId, photoIdx) => {
-      const area = areasState.find((a) => a.id === areaId);
-      if (area) {
-        area.photos.splice(photoIdx, 1);
-        renderAllAreas();
-      }
-    };
+      progressText.textContent = `Selesai memfilter ${files.length} foto!`;
+      btnGen.disabled = false;
+      e.target.value = "";
+      renderAll();
+    });
 
-    function createAreaBlockElement(area) {
-      const div = document.createElement("div");
-      div.className = "area-block";
-
-      const deleteAreaBtn = area.isExtra
-        ? `<button type="button" class="btn-danger-sm" onclick="removeExtraArea('${area.id}')">Hapus Area</button>`
-        : "";
-
-      const photosHtml = area.photos.length
-        ? `<div class="photo-grid">
-            ${area.photos.map((p, idx) => `
-              <div class="photo-card">
-                <img src="${p.dataUrl}" alt="${area.name} #${idx + 1}" />
-                <input type="text" value="${p.tanggal}" placeholder="Tanggal / Jam (opsional)"
-                  onchange="updatePhotoMeta('${area.id}', ${idx}, 'tanggal', this.value)" />
-                <input type="text" value="${p.caption}" placeholder="Keterangan foto (opsional)"
-                  onchange="updatePhotoMeta('${area.id}', ${idx}, 'caption', this.value)" />
-                <div class="photo-card-foot">
-                  <span>Foto #${idx + 1}</span>
-                  <button type="button" class="btn-danger-sm" onclick="removeAreaPhoto('${area.id}', ${idx})">Hapus</button>
-                </div>
-              </div>
-            `).join("")}
-          </div>`
-        : "";
-
-      div.innerHTML = `
-        <div class="area-top">
-          <div class="area-title-wrap">
-            <span class="badge-floor">${area.name}</span>
-            <span class="badge-count">${area.photos.length} foto dokumentasi</span>
-          </div>
-          ${deleteAreaBtn}
-        </div>
-        <div class="area-controls">
-          <div class="field">
-            <label>Upload Foto Dokumentasi (${area.name})</label>
-            <input type="file" accept="image/*" multiple onchange="handleAreaPhotos('${area.id}', this)" />
-          </div>
-          <div class="field">
-            <label>Catatan / Keterangan Rekap (${area.name})</label>
-            <input type="text" value="${area.note}" placeholder="Contoh: Dokumentasi lengkap"
-              onchange="updateAreaNote('${area.id}', this.value)" />
-          </div>
-        </div>
-        ${photosHtml}
-      `;
-      return div;
+    function renderAll() {
+      renderSummaryStrip();
+      renderGroupedAreas();
     }
 
-    function renderAllAreas() {
-      const floorsContainer = document.getElementById("floorsContainer");
-      const extraContainer = document.getElementById("extraAreasContainer");
-      floorsContainer.innerHTML = "";
-      extraContainer.innerHTML = "";
+    function renderSummaryStrip() {
+      const strip = document.getElementById("summaryStrip");
+      const total = allPhotos.length;
+      const unassignedCount = allPhotos.filter((p) => p.areaId === UNASSIGNED_ID).length;
 
-      const mainFloors = areasState.filter((a) => !a.isExtra);
-      const extraAreas = areasState.filter((a) => a.isExtra);
-
-      mainFloors.forEach((a) => floorsContainer.appendChild(createAreaBlockElement(a)));
-
-      if (extraAreas.length === 0) {
-        extraContainer.innerHTML = `<p class="hint" style="margin-bottom:8px;">Belum ada area tambahan di luar lantai B2–8. Gunakan kolom di bawah jika perlu menambahkan.</p>`;
-      } else {
-        extraAreas.forEach((a) => extraContainer.appendChild(createAreaBlockElement(a)));
+      let html = `<span class="summary-pill">Total Foto: ${total}</span>`;
+      areasMeta.forEach((area) => {
+        const cnt = allPhotos.filter((p) => p.areaId === area.id).length;
+        if (cnt > 0) {
+          html += `<span class="summary-pill">${area.name}: ${cnt}</span>`;
+        }
+      });
+      if (unassignedCount > 0) {
+        html += `<span class="summary-pill">Perlu Cek Manual: ${unassignedCount}</span>`;
       }
+      strip.innerHTML = html;
+    }
+
+    function buildAreaOptionsHtml(selectedId) {
+      const opts = areasMeta.map(
+        (a) => `<option value="${a.id}" ${a.id === selectedId ? "selected" : ""}>${a.name}</option>`
+      );
+      opts.push(`<option value="${UNASSIGNED_ID}" ${selectedId === UNASSIGNED_ID ? "selected" : ""}>Perlu Cek Manual (Belum Terdeteksi)</option>`);
+      return opts.join("");
+    }
+
+    function renderGroupedAreas() {
+      const container = document.getElementById("groupedContainer");
+      container.innerHTML = "";
+
+      const renderSections = [
+        ...areasMeta,
+        { id: UNASSIGNED_ID, name: "Perlu Cek Manual (Lantai Belum Terdeteksi)", isExtra: false, isUnassigned: true, note: "" }
+      ];
+
+      renderSections.forEach((sec) => {
+        const photos = allPhotos.filter((p) => p.areaId === sec.id);
+        if (sec.isUnassigned && photos.length === 0) return;
+
+        const block = document.createElement("div");
+        block.className = "area-block";
+
+        const removeBtn = sec.isExtra
+          ? `<button type="button" class="btn-danger-sm" onclick="removeExtraArea('${sec.id}')">Hapus Area</button>`
+          : "";
+
+        const noteInput = !sec.isUnassigned
+          ? `<input type="text" value="${sec.note || ""}" placeholder="Catatan rekap ${sec.name} (opsional)"
+               style="padding: 5px 8px; border: 1px solid #000; border-radius: 4px; font-size: 0.82rem; min-width: 230px;"
+               onchange="updateAreaNote('${sec.id}', this.value)" />`
+          : "";
+
+        const gridHtml = photos.length
+          ? `<div class="photo-grid">
+              ${photos.map((p, idx) => `
+                <div class="photo-card">
+                  <img src="${p.previewUrl}" alt="${p.fileName}" />
+                  <div class="ocr-tag" title="${p.fileName}">Deteksi: ${p.detectedLabel}</div>
+                  <select onchange="changePhotoArea('${p.id}', this.value)">
+                    ${buildAreaOptionsHtml(p.areaId)}
+                  </select>
+                  <input type="text" value="${p.tanggal}" placeholder="Tanggal / Jam"
+                    onchange="updatePhotoField('${p.id}', 'tanggal', this.value)" />
+                  <input type="text" value="${p.caption}" placeholder="Keterangan (opsional)"
+                    onchange="updatePhotoField('${p.id}', 'caption', this.value)" />
+                  <div class="photo-card-foot">
+                    <span>#${idx + 1}</span>
+                    <button type="button" class="btn-danger-sm" onclick="removePhoto('${p.id}')">Hapus</button>
+                  </div>
+                </div>
+              `).join("")}
+            </div>`
+          : `<p class="hint">Belum ada foto untuk ${sec.name}.</p>`;
+
+        block.innerHTML = `
+          <div class="area-top">
+            <div class="area-title-wrap">
+              <span class="badge-floor">${sec.name}</span>
+              <span class="badge-count">${photos.length} foto</span>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              ${noteInput}
+              ${removeBtn}
+            </div>
+          </div>
+          ${gridHtml}
+        `;
+        container.appendChild(block);
+      });
     }
 
     async function getLogoBuffer() {
@@ -509,9 +778,9 @@
       const namaPimpinan = document.getElementById("namaPimpinan").value.trim() || "...........................";
       const jabatanPimpinan = document.getElementById("jabatanPimpinan").value.trim() || "-";
 
-      const totalFoto = areasState.reduce((sum, a) => sum + a.photos.length, 0);
+      const validPhotos = allPhotos.filter((p) => p.areaId !== UNASSIGNED_ID);
+      const totalFoto = validPhotos.length;
 
-      // 1. KOP SURAT POLOS BERLOGO INKES
       const logoBuf = await getLogoBuffer();
       const kopLeftChildren = logoBuf
         ? [
@@ -592,7 +861,6 @@
         ]
       });
 
-      // 2. IDENTITAS LAPORAN
       const infoEntries = [
         ["PERIODE BULAN", periodeBulan],
         ["UNIT / TIM", "CS INKES"],
@@ -627,7 +895,6 @@
         }))
       });
 
-      // 3. TABEL REKAP POLOS PUTIH PER LANTAI (B2 - 8 + AREA TAMBAHAN)
       const rekapHeader = new TableRow({
         cantSplit: true,
         tableHeader: true,
@@ -647,8 +914,9 @@
         }))
       });
 
-      const rekapRows = areasState.map((area, idx) => {
-        const defaultKet = area.photos.length > 0 ? "Terdokumentasi" : "-";
+      const rekapRows = areasMeta.map((area, idx) => {
+        const count = allPhotos.filter((p) => p.areaId === area.id).length;
+        const defaultKet = count > 0 ? "Terdokumentasi" : "-";
         return new TableRow({
           cantSplit: true,
           children: [
@@ -665,12 +933,12 @@
             new TableCell({
               width: { size: 25, type: WidthType.PERCENTAGE },
               shading: { fill: "FFFFFF" },
-              children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `${area.photos.length} Foto`, size: 18, color: "000000" })] })]
+              children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `${count} Foto`, size: 18, color: "000000" })] })]
             }),
             new TableCell({
               width: { size: 35, type: WidthType.PERCENTAGE },
               shading: { fill: "FFFFFF" },
-              children: [new Paragraph({ children: [new TextRun({ text: area.note.trim() || defaultKet, size: 18, color: "000000" })] })]
+              children: [new Paragraph({ children: [new TextRun({ text: (area.note || "").trim() || defaultKet, size: 18, color: "000000" })] })]
             })
           ]
         });
@@ -681,7 +949,6 @@
         rows: [rekapHeader, ...rekapRows]
       });
 
-      // 4. BLOK TANDA TANGAN (Dibuat Supervisor & Mengetahui Pimpinan)
       const signTable = new Table({
         width: { size: 100, type: WidthType.PERCENTAGE },
         rows: [
@@ -728,24 +995,24 @@
         signTable
       ];
 
-      // 5. LAMPIRAN FOTO DIKELOMPOKKAN PER LANTAI / AREA (TABEL POLOS PUTIH)
-      const areasWithPhotos = areasState.filter((a) => a.photos.length > 0);
-      if (areasWithPhotos.length > 0) {
+      const populatedAreas = areasMeta.filter((a) => allPhotos.some((p) => p.areaId === a.id));
+      if (populatedAreas.length > 0) {
         docChildren.push(new Paragraph({ children: [new PageBreak()] }));
         docChildren.push(new Paragraph({
           spacing: { after: 100 },
           children: [new TextRun({ text: `LAMPIRAN DOKUMENTASI FOTO PER LANTAI — PERIODE ${periodeBulan.toUpperCase()}`, bold: true, size: 22, color: "000000" })]
         }));
 
-        areasWithPhotos.forEach((area) => {
+        populatedAreas.forEach((area) => {
+          const areaPhotos = allPhotos.filter((p) => p.areaId === area.id);
           docChildren.push(new Paragraph({
             spacing: { before: 140, after: 60 },
-            children: [new TextRun({ text: `DOKUMENTASI FOTO — ${area.name.toUpperCase()} (${area.photos.length} Foto)`, bold: true, size: 20, color: "000000" })]
+            children: [new TextRun({ text: `DOKUMENTASI FOTO — ${area.name.toUpperCase()} (${areaPhotos.length} Foto)`, bold: true, size: 20, color: "000000" })]
           }));
 
           const rows = [];
-          for (let i = 0; i < area.photos.length; i += 2) {
-            const pair = [area.photos[i], area.photos[i + 1] || null];
+          for (let i = 0; i < areaPhotos.length; i += 2) {
+            const pair = [areaPhotos[i], areaPhotos[i + 1] || null];
             const cells = pair.map((item, offset) => {
               if (!item) {
                 return new TableCell({
@@ -800,18 +1067,19 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `Laporan_Bulanan_Per_Lantai_Polos_CS_INKES_${periodeBulan.replace(/\s+/g, "_")}.docx`;
+      a.download = `Laporan_Bulanan_AutoFilter_CS_INKES_${periodeBulan.replace(/\s+/g, "_")}.docx`;
       a.click();
       URL.revokeObjectURL(url);
-      statusEl.textContent = "Laporan Bulanan (.docx) tabel polos putih berhasil diunduh!";
+      statusEl.textContent = "Laporan Bulanan (.docx) berhasil diunduh!";
     });
 
     document.getElementById("btnReset").addEventListener("click", () => {
-      initAreas();
-      document.getElementById("statusMsg").textContent = "Semua data foto dan area tambahan telah direset.";
+      initState();
+      document.getElementById("progressWrap").style.display = "none";
+      document.getElementById("statusMsg").textContent = "Semua foto dan area tambahan telah direset.";
     });
 
-    initAreas();
+    initState();
   </script>
 </body>
 </html>
