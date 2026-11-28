@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generator Laporan Bulanan CS INKES (Tabel Polos Putih)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", Calibri, Arial, sans-serif;
+      background: #ffffff;
+      color: #111111;
+      line-height: 1.5;
+      padding: 20px 14px 44px;
+    }
+    .container { max-width: 980px; margin: 0 auto; }
+
+    .app-header {
+      background: #ffffff;
+      color: #000000;
+      padding: 14px 18px;
+      border: 1px solid #000000;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .app-header img {
+      width: 58px;
+      height: 58px;
+      object-fit: contain;
+      background: #ffffff;
+      flex-shrink: 0;
+    }
+    .app-header h1 { font-size: 1.15rem; font-weight: 700; color: #000000; }
+    .app-header p { font-size: 0.86rem; color: #333333; margin-top: 2px; }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #000000;
+      border-radius: 6px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #000000;
+    }
+    .card-header h2, .card h2 {
+      font-size: 0.98rem;
+      color: #000000;
+      margin: 0;
+    }
+    .card h2 {
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #000000;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px 16px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 0.85rem; font-weight: 600; color: #111111; }
+    .field input, .field select {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid #000000;
+      border-radius: 4px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      color: #000000;
+      background: #ffffff;
+    }
+
+    .area-block {
+      border: 1px solid #000000;
+      border-radius: 4px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #ffffff;
+    }
+    .area-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .area-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .badge-floor {
+      background: #ffffff;
+      color: #000000;
+      border: 1px solid #000000;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+    .badge-count {
+      font-size: 0.82rem;
+      color: #444444;
+    }
+    .area-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    @media (max-width: 640px) {
+      .area-controls { grid-template-columns: 1fr; }
+    }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .photo-card {
+      background: #ffffff;
+      border: 1px solid #000000;
+      border-radius: 4px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .photo-card img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      border: 1px solid #000000;
+    }
+    .photo-card input {
+      width: 100%;
+      padding: 5px 7px;
+      font-size: 0.8rem;
+      border: 1px solid #000000;
+      background: #ffffff;
+      color: #000000;
+    }
+    .photo-card-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: #333333;
+    }
+
+    .add-extra-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      background: #ffffff;
+      border: 1px solid #000000;
+      padding: 10px 12px;
+      border-radius: 4px;
+      margin-top: 8px;
+    }
+    .add-extra-bar input {
+      flex: 1;
+      min-width: 220px;
+      padding: 7px 10px;
+      border: 1px solid #000000;
+      border-radius: 4px;
+      font-size: 0.88rem;
+      background: #ffffff;
+      color: #000000;
+    }
+
+    button {
+      padding: 8px 14px;
+      border: 1px solid #000000;
+      border-radius: 4px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: #ffffff;
+      color: #000000;
+    }
+    button:hover { background: #f2f2f2; }
+    .btn-danger-sm {
+      padding: 3px 8px;
+      font-size: 0.76rem;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .status-msg {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #000000;
+    }
+    .hint { font-size: 0.8rem; color: #444444; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="app-header">
+      <img id="logoPreview" src="LOGO INKES PNG.png" alt="Logo INKES" onerror="this.style.display='none'" />
+      <div>
+        <h1>Generator Laporan Bulanan CS INKES (Tabel Polos Putih)</h1>
+        <p>Institut Kesehatan Widya Dharma Husada Tangerang — Lantai B2 s.d. Lantai 8 &amp; Area Tambahan</p>
+      </div>
+    </header>
+
+    <!-- 1. IDENTITAS LAPORAN BULANAN -->
+    <section class="card">
+      <h2>1. Identitas Laporan Bulanan &amp; Pengesahan</h2>
+      <div class="grid-2">
+        <div class="field">
+          <label for="periodeBulan">Periode Bulan</label>
+          <input type="text" id="periodeBulan" value="November 2026" />
+        </div>
+        <div class="field">
+          <label for="tanggalLaporan">Tanggal Laporan (Pamulang)</label>
+          <input type="text" id="tanggalLaporan" value="30 November 2026" />
+        </div>
+        <div class="field">
+          <label for="namaSupervisor">Dibuat oleh — Supervisor CS INKES</label>
+          <input type="text" id="namaSupervisor" placeholder="Nama Supervisor CS INKES" />
+        </div>
+        <div class="field">
+          <label for="namaPimpinan">Mengetahui — Pimpinan</label>
+          <input type="text" id="namaPimpinan" placeholder="Nama Pimpinan" />
+        </div>
+        <div class="field">
+          <label for="jabatanPimpinan">NIP / Jabatan Pimpinan</label>
+          <input type="text" id="jabatanPimpinan" placeholder="Contoh: Kepala Bagian Umum" />
+        </div>
+        <div class="field">
+          <label for="logoFileInput">Upload Logo INKES (Agar ikut masuk ke .DOCX)</label>
+          <input type="file" id="logoFileInput" accept="image/*" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. DOKUMENTASI FOTO PER LANTAI (B2 - 8) & AREA TAMBAHAN -->
+    <section class="card">
+      <div class="card-header">
+        <h2>2. Dokumentasi Foto Per Lantai (B2 s.d. Lantai 8)</h2>
+        <span class="hint">Upload foto langsung pada masing-masing bagian lantai</span>
+      </div>
+
+      <div id="floorsContainer"></div>
+
+      <!-- TOOLS TAMBAHAN DI LUAR LANTAI B2 - 8 -->
+      <div class="card-header" style="margin-top: 16px;">
+        <h2>3. Area Tambahan (Di Luar Lantai B2 s.d. 8)</h2>
+        <span class="hint">Contoh: Halaman Depan, Pos Security, Taman, Masjid, Parkiran, dll.</span>
+      </div>
+
+      <div id="extraAreasContainer"></div>
+
+      <div class="add-extra-bar">
+        <input type="text" id="newExtraAreaName" placeholder="Ketik nama area tambahan (misal: Halaman & Parkir Depan)" />
+        <button type="button" id="btnAddExtraArea">+ Tambah Area Luar Lantai</button>
+      </div>
+    </section>
+
+    <!-- 4. GENERATE DOCX -->
+    <section class="card">
+      <h2>4. Buat &amp; Unduh Dokumen Word (.DOCX)</h2>
+      <p class="hint">
+        Dokumen otomatis berisi Kop berlogo INKES, Tabel Rekap Polos Putih per Lantai (B2–8 + Area Tambahan), Blok Tanda Tangan Supervisor &amp; Pimpinan, serta Lampiran Foto per lantai.
+      </p>
+      <div class="actions">
+        <button type="button" id="btnGenerateDocx">Unduh Laporan Bulanan (.DOCX)</button>
+        <button type="button" id="btnReset">Reset Semua Data</button>
+      </div>
+      <div id="statusMsg" class="status-msg"></div>
+    </section>
+  </div>
+
+  <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
+  <script>
+    const DEFAULT_FLOORS = [
+      { id: "B2", name: "Lantai B2", isExtra: false },
+      { id: "B1", name: "Lantai B1", isExtra: false },
+      { id: "LT1", name: "Lantai 1", isExtra: false },
+      { id: "LT2", name: "Lantai 2", isExtra: false },
+      { id: "LT3", name: "Lantai 3", isExtra: false },
+      { id: "LT4", name: "Lantai 4", isExtra: false },
+      { id: "LT5", name: "Lantai 5", isExtra: false },
+      { id: "LT6", name: "Lantai 6", isExtra: false },
+      { id: "LT7", name: "Lantai 7", isExtra: false },
+      { id: "LT8", name: "Lantai 8", isExtra: false }
+    ];
+
+    let areasState = [];
+    let customLogoBuffer = null;
+
+    function initAreas() {
+      areasState = DEFAULT_FLOORS.map((f) => ({
+        ...f,
+        note: "",
+        photos: []
+      }));
+      renderAllAreas();
+    }
+
+    function readFileAsArrayBuffer(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsArrayBuffer(file);
+      });
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById("logoFileInput").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      customLogoBuffer = await readFileAsArrayBuffer(file);
+      const url = await readFileAsDataUrl(file);
+      const preview = document.getElementById("logoPreview");
+      preview.src = url;
+      preview.style.display = "block";
+    });
+
+    document.getElementById("btnAddExtraArea").addEventListener("click", () => {
+      const input = document.getElementById("newExtraAreaName");
+      const name = input.value.trim();
+      if (!name) {
+        alert("Masukkan nama area tambahan terlebih dahulu.");
+        return;
+      }
+      areasState.push({
+        id: "EXTRA_" + Date.now(),
+        name,
+        isExtra: true,
+        note: "",
+        photos: []
+      });
+      input.value = "";
+      renderAllAreas();
+    });
+
+    window.removeExtraArea = (areaId) => {
+      areasState = areasState.filter((a) => a.id !== areaId);
+      renderAllAreas();
+    };
+
+    window.updateAreaNote = (areaId, val) => {
+      const area = areasState.find((a) => a.id === areaId);
+      if (area) area.note = val;
+    };
+
+    window.handleAreaPhotos = async (areaId, inputEl) => {
+      const area = areasState.find((a) => a.id === areaId);
+      if (!area) return;
+      const files = Array.from(inputEl.files || []);
+      for (const file of files) {
+        const dataUrl = await readFileAsDataUrl(file);
+        const buffer = await readFileAsArrayBuffer(file);
+        area.photos.push({
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          fileName: file.name,
+          dataUrl,
+          buffer,
+          tanggal: "",
+          caption: ""
+        });
+      }
+      inputEl.value = "";
+      renderAllAreas();
+    };
+
+    window.updatePhotoMeta = (areaId, photoIdx, key, val) => {
+      const area = areasState.find((a) => a.id === areaId);
+      if (area && area.photos[photoIdx]) {
+        area.photos[photoIdx][key] = val;
+      }
+    };
+
+    window.removeAreaPhoto = (areaId, photoIdx) => {
+      const area = areasState.find((a) => a.id === areaId);
+      if (area) {
+        area.photos.splice(photoIdx, 1);
+        renderAllAreas();
+      }
+    };
+
+    function createAreaBlockElement(area) {
+      const div = document.createElement("div");
+      div.className = "area-block";
+
+      const deleteAreaBtn = area.isExtra
+        ? `<button type="button" class="btn-danger-sm" onclick="removeExtraArea('${area.id}')">Hapus Area</button>`
+        : "";
+
+      const photosHtml = area.photos.length
+        ? `<div class="photo-grid">
+            ${area.photos.map((p, idx) => `
+              <div class="photo-card">
+                <img src="${p.dataUrl}" alt="${area.name} #${idx + 1}" />
+                <input type="text" value="${p.tanggal}" placeholder="Tanggal / Jam (opsional)"
+                  onchange="updatePhotoMeta('${area.id}', ${idx}, 'tanggal', this.value)" />
+                <input type="text" value="${p.caption}" placeholder="Keterangan foto (opsional)"
+                  onchange="updatePhotoMeta('${area.id}', ${idx}, 'caption', this.value)" />
+                <div class="photo-card-foot">
+                  <span>Foto #${idx + 1}</span>
+                  <button type="button" class="btn-danger-sm" onclick="removeAreaPhoto('${area.id}', ${idx})">Hapus</button>
+                </div>
+              </div>
+            `).join("")}
+          </div>`
+        : "";
+
+      div.innerHTML = `
+        <div class="area-top">
+          <div class="area-title-wrap">
+            <span class="badge-floor">${area.name}</span>
+            <span class="badge-count">${area.photos.length} foto dokumentasi</span>
+          </div>
+          ${deleteAreaBtn}
+        </div>
+        <div class="area-controls">
+          <div class="field">
+            <label>Upload Foto Dokumentasi (${area.name})</label>
+            <input type="file" accept="image/*" multiple onchange="handleAreaPhotos('${area.id}', this)" />
+          </div>
+          <div class="field">
+            <label>Catatan / Keterangan Rekap (${area.name})</label>
+            <input type="text" value="${area.note}" placeholder="Contoh: Dokumentasi lengkap"
+              onchange="updateAreaNote('${area.id}', this.value)" />
+          </div>
+        </div>
+        ${photosHtml}
+      `;
+      return div;
+    }
+
+    function renderAllAreas() {
+      const floorsContainer = document.getElementById("floorsContainer");
+      const extraContainer = document.getElementById("extraAreasContainer");
+      floorsContainer.innerHTML = "";
+      extraContainer.innerHTML = "";
+
+      const mainFloors = areasState.filter((a) => !a.isExtra);
+      const extraAreas = areasState.filter((a) => a.isExtra);
+
+      mainFloors.forEach((a) => floorsContainer.appendChild(createAreaBlockElement(a)));
+
+      if (extraAreas.length === 0) {
+        extraContainer.innerHTML = `<p class="hint" style="margin-bottom:8px;">Belum ada area tambahan di luar lantai B2–8. Gunakan kolom di bawah jika perlu menambahkan.</p>`;
+      } else {
+        extraAreas.forEach((a) => extraContainer.appendChild(createAreaBlockElement(a)));
+      }
+    }
+
+    async function getLogoBuffer() {
+      if (customLogoBuffer) return customLogoBuffer;
+      try {
+        const res = await fetch("LOGO INKES PNG.png");
+        if (res.ok) return await res.arrayBuffer();
+      } catch (_) {}
+      return null;
+    }
+
+    document.getElementById("btnGenerateDocx").addEventListener("click", async () => {
+      const statusEl = document.getElementById("statusMsg");
+      if (!window.docx) {
+        statusEl.textContent = "Library docx belum termuat. Periksa koneksi internet.";
+        return;
+      }
+
+      statusEl.textContent = "Sedang menyusun dokumen Word bulanan (.docx)...";
+
+      const {
+        Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
+        WidthType, AlignmentType, VerticalAlign, BorderStyle, ImageRun, PageBreak
+      } = window.docx;
+
+      const periodeBulan = document.getElementById("periodeBulan").value.trim() || "-";
+      const tanggalLaporan = document.getElementById("tanggalLaporan").value.trim() || "-";
+      const namaSupervisor = document.getElementById("namaSupervisor").value.trim() || "...........................";
+      const namaPimpinan = document.getElementById("namaPimpinan").value.trim() || "...........................";
+      const jabatanPimpinan = document.getElementById("jabatanPimpinan").value.trim() || "-";
+
+      const totalFoto = areasState.reduce((sum, a) => sum + a.photos.length, 0);
+
+      // 1. KOP SURAT POLOS BERLOGO INKES
+      const logoBuf = await getLogoBuffer();
+      const kopLeftChildren = logoBuf
+        ? [
+            new Paragraph({
+              alignment: AlignmentType.CENTER,
+              children: [
+                new ImageRun({
+                  data: logoBuf,
+                  transformation: { width: 66, height: 69 }
+                })
+              ]
+            })
+          ]
+        : [new Paragraph({ text: "[LOGO INKES]", alignment: AlignmentType.CENTER })];
+
+      const kopTable = new Table({
+        width: { size: 100, type: WidthType.PERCENTAGE },
+        rows: [
+          new TableRow({
+            cantSplit: true,
+            children: [
+              new TableCell({
+                width: { size: 16, type: WidthType.PERCENTAGE },
+                verticalAlign: VerticalAlign.CENTER,
+                shading: { fill: "FFFFFF" },
+                borders: {
+                  top: { style: BorderStyle.NONE },
+                  left: { style: BorderStyle.NONE },
+                  right: { style: BorderStyle.NONE },
+                  bottom: { style: BorderStyle.SINGLE, size: 12, color: "000000" }
+                },
+                children: kopLeftChildren
+              }),
+              new TableCell({
+                width: { size: 84, type: WidthType.PERCENTAGE },
+                verticalAlign: VerticalAlign.CENTER,
+                shading: { fill: "FFFFFF" },
+                borders: {
+                  top: { style: BorderStyle.NONE },
+                  left: { style: BorderStyle.NONE },
+                  right: { style: BorderStyle.NONE },
+                  bottom: { style: BorderStyle.SINGLE, size: 12, color: "000000" }
+                },
+                children: [
+                  new Paragraph({
+                    alignment: AlignmentType.CENTER,
+                    spacing: { after: 30 },
+                    children: [
+                      new TextRun({
+                        text: "LAPORAN BULANAN DOKUMENTASI AREA CS INKES",
+                        bold: true, size: 26, color: "000000"
+                      })
+                    ]
+                  }),
+                  new Paragraph({
+                    alignment: AlignmentType.CENTER,
+                    spacing: { after: 30 },
+                    children: [
+                      new TextRun({
+                        text: "INSTITUT KESEHATAN WIDYA DHARMA HUSADA TANGERANG",
+                        bold: true, size: 22, color: "000000"
+                      })
+                    ]
+                  }),
+                  new Paragraph({
+                    alignment: AlignmentType.CENTER,
+                    children: [
+                      new TextRun({
+                        text: "Unit Cleaning Service (CS INKES) — Pamulang, Tangerang Selatan",
+                        size: 18, color: "444444"
+                      })
+                    ]
+                  })
+                ]
+              })
+            ]
+          })
+        ]
+      });
+
+      // 2. IDENTITAS LAPORAN
+      const infoEntries = [
+        ["PERIODE BULAN", periodeBulan],
+        ["UNIT / TIM", "CS INKES"],
+        ["AREA CAKUPAN", "Lantai B2 s.d. Lantai 8 & Area Tambahan"],
+        ["TOTAL DOKUMENTASI", `${totalFoto} Foto`]
+      ];
+
+      const infoTable = new Table({
+        width: { size: 100, type: WidthType.PERCENTAGE },
+        rows: infoEntries.map(([k, v]) => new TableRow({
+          cantSplit: true,
+          children: [
+            new TableCell({
+              width: { size: 28, type: WidthType.PERCENTAGE },
+              shading: { fill: "FFFFFF" },
+              borders: { style: BorderStyle.NONE },
+              children: [new Paragraph({ children: [new TextRun({ text: k, bold: true, size: 19, color: "000000" })] })]
+            }),
+            new TableCell({
+              width: { size: 4, type: WidthType.PERCENTAGE },
+              shading: { fill: "FFFFFF" },
+              borders: { style: BorderStyle.NONE },
+              children: [new Paragraph({ children: [new TextRun({ text: ":", bold: true, size: 19, color: "000000" })] })]
+            }),
+            new TableCell({
+              width: { size: 68, type: WidthType.PERCENTAGE },
+              shading: { fill: "FFFFFF" },
+              borders: { style: BorderStyle.NONE },
+              children: [new Paragraph({ children: [new TextRun({ text: v, size: 19, color: "000000" })] })]
+            })
+          ]
+        }))
+      });
+
+      // 3. TABEL REKAP POLOS PUTIH PER LANTAI (B2 - 8 + AREA TAMBAHAN)
+      const rekapHeader = new TableRow({
+        cantSplit: true,
+        tableHeader: true,
+        children: [
+          { text: "NO", w: 8, align: AlignmentType.CENTER },
+          { text: "AREA / LANTAI", w: 32, align: AlignmentType.LEFT },
+          { text: "JUMLAH DOKUMENTASI FOTO", w: 25, align: AlignmentType.CENTER },
+          { text: "KETERANGAN / CATATAN", w: 35, align: AlignmentType.LEFT }
+        ].map((h) => new TableCell({
+          width: { size: h.w, type: WidthType.PERCENTAGE },
+          shading: { fill: "FFFFFF" },
+          verticalAlign: VerticalAlign.CENTER,
+          children: [new Paragraph({
+            alignment: h.align,
+            children: [new TextRun({ text: h.text, bold: true, size: 18, color: "000000" })]
+          })]
+        }))
+      });
+
+      const rekapRows = areasState.map((area, idx) => {
+        const defaultKet = area.photos.length > 0 ? "Terdokumentasi" : "-";
+        return new TableRow({
+          cantSplit: true,
+          children: [
+            new TableCell({
+              width: { size: 8, type: WidthType.PERCENTAGE },
+              shading: { fill: "FFFFFF" },
+              children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `${idx + 1}.`, bold: true, size: 18, color: "000000" })] })]
+            }),
+            new TableCell({
+              width: { size: 32, type: WidthType.PERCENTAGE },
+              shading: { fill: "FFFFFF" },
+              children: [new Paragraph({ children: [new TextRun({ text: area.name, bold: true, size: 18, color: "000000" })] })]
+            }),
+            new TableCell({
+              width: { size: 25, type: WidthType.PERCENTAGE },
+              shading: { fill: "FFFFFF" },
+              children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `${area.photos.length} Foto`, size: 18, color: "000000" })] })]
+            }),
+            new TableCell({
+              width: { size: 35, type: WidthType.PERCENTAGE },
+              shading: { fill: "FFFFFF" },
+              children: [new Paragraph({ children: [new TextRun({ text: area.note.trim() || defaultKet, size: 18, color: "000000" })] })]
+            })
+          ]
+        });
+      });
+
+      const rekapTable = new Table({
+        width: { size: 100, type: WidthType.PERCENTAGE },
+        rows: [rekapHeader, ...rekapRows]
+      });
+
+      // 4. BLOK TANDA TANGAN (Dibuat Supervisor & Mengetahui Pimpinan)
+      const signTable = new Table({
+        width: { size: 100, type: WidthType.PERCENTAGE },
+        rows: [
+          new TableRow({
+            cantSplit: true,
+            children: [
+              new TableCell({
+                width: { size: 50, type: WidthType.PERCENTAGE },
+                shading: { fill: "FFFFFF" },
+                borders: { style: BorderStyle.NONE },
+                children: [
+                  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Dibuat oleh,", bold: true, size: 19, color: "000000" })] }),
+                  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Supervisor CS INKES", bold: true, size: 19, color: "000000" })] }),
+                  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 420, after: 60 }, children: [new TextRun({ text: `( ${namaSupervisor} )`, bold: true, size: 19, color: "000000" })] }),
+                  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Paraf / TTD", size: 18, color: "000000" })] })
+                ]
+              }),
+              new TableCell({
+                width: { size: 50, type: WidthType.PERCENTAGE },
+                shading: { fill: "FFFFFF" },
+                borders: { style: BorderStyle.NONE },
+                children: [
+                  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Mengetahui,", bold: true, size: 19, color: "000000" })] }),
+                  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Pimpinan", bold: true, size: 19, color: "000000" })] }),
+                  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 420, after: 60 }, children: [new TextRun({ text: `( ${namaPimpinan} )`, bold: true, size: 19, color: "000000" })] }),
+                  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `NIP / Jabatan : ${jabatanPimpinan}`, size: 18, color: "000000" })] })
+                ]
+              })
+            ]
+          })
+        ]
+      });
+
+      const docChildren = [
+        kopTable,
+        new Paragraph({ spacing: { before: 120, after: 60 }, children: [] }),
+        infoTable,
+        new Paragraph({ spacing: { before: 120, after: 60 }, children: [] }),
+        rekapTable,
+        new Paragraph({
+          spacing: { before: 180, after: 80 },
+          children: [new TextRun({ text: `Pamulang, ${tanggalLaporan}`, size: 19, color: "000000" })]
+        }),
+        signTable
+      ];
+
+      // 5. LAMPIRAN FOTO DIKELOMPOKKAN PER LANTAI / AREA (TABEL POLOS PUTIH)
+      const areasWithPhotos = areasState.filter((a) => a.photos.length > 0);
+      if (areasWithPhotos.length > 0) {
+        docChildren.push(new Paragraph({ children: [new PageBreak()] }));
+        docChildren.push(new Paragraph({
+          spacing: { after: 100 },
+          children: [new TextRun({ text: `LAMPIRAN DOKUMENTASI FOTO PER LANTAI — PERIODE ${periodeBulan.toUpperCase()}`, bold: true, size: 22, color: "000000" })]
+        }));
+
+        areasWithPhotos.forEach((area) => {
+          docChildren.push(new Paragraph({
+            spacing: { before: 140, after: 60 },
+            children: [new TextRun({ text: `DOKUMENTASI FOTO — ${area.name.toUpperCase()} (${area.photos.length} Foto)`, bold: true, size: 20, color: "000000" })]
+          }));
+
+          const rows = [];
+          for (let i = 0; i < area.photos.length; i += 2) {
+            const pair = [area.photos[i], area.photos[i + 1] || null];
+            const cells = pair.map((item, offset) => {
+              if (!item) {
+                return new TableCell({
+                  width: { size: 50, type: WidthType.PERCENTAGE },
+                  shading: { fill: "FFFFFF" },
+                  children: [new Paragraph({ text: "" })]
+                });
+              }
+              const num = i + offset + 1;
+              const capParts = [`${area.name} — Foto #${num}`];
+              if (item.tanggal.trim()) capParts.push(item.tanggal.trim());
+              if (item.caption.trim()) capParts.push(item.caption.trim());
+
+              return new TableCell({
+                width: { size: 50, type: WidthType.PERCENTAGE },
+                shading: { fill: "FFFFFF" },
+                children: [
+                  new Paragraph({
+                    alignment: AlignmentType.CENTER,
+                    spacing: { after: 60 },
+                    children: [
+                      new ImageRun({
+                        data: item.buffer,
+                        transformation: { width: 220, height: 155 }
+                      })
+                    ]
+                  }),
+                  new Paragraph({
+                    alignment: AlignmentType.CENTER,
+                    children: [
+                      new TextRun({ text: capParts.join(" | "), bold: true, size: 16, color: "000000" })
+                    ]
+                  })
+                ]
+              });
+            });
+            rows.push(new TableRow({ cantSplit: true, children: cells }));
+          }
+
+          docChildren.push(new Table({
+            width: { size: 100, type: WidthType.PERCENTAGE },
+            rows
+          }));
+        });
+      }
+
+      const doc = new Document({
+        sections: [{ children: docChildren }]
+      });
+
+      const blob = await Packer.toBlob(doc);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Laporan_Bulanan_Per_Lantai_Polos_CS_INKES_${periodeBulan.replace(/\s+/g, "_")}.docx`;
+      a.click();
+      URL.revokeObjectURL(url);
+      statusEl.textContent = "Laporan Bulanan (.docx) tabel polos putih berhasil diunduh!";
+    });
+
+    document.getElementById("btnReset").addEventListener("click", () => {
+      initAreas();
+      document.getElementById("statusMsg").textContent = "Semua data foto dan area tambahan telah direset.";
+    });
+
+    initAreas();
+  </script>
+</body>
+</html>
+
