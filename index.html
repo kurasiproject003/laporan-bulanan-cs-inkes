@@ -3,611 +3,399 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Auto-Filter & Laporan Bulanan CS INKES (v3.7)</title>
+  <title>Web Filter Visual Fleksibel &amp; Rekap CS INKES</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: "Segoe UI", Calibri, Arial, sans-serif;
-      background: #ffffff;
-      color: #111111;
+      background: #f1f5f9;
+      color: #0f172a;
       line-height: 1.5;
-      padding: 20px 14px 48px;
+      padding: 20px 14px 56px;
     }
-    .container { max-width: 1020px; margin: 0 auto; }
+    .container { max-width: 1080px; margin: 0 auto; }
 
-    .app-header {
-      background: #ffffff;
-      color: #000000;
-      padding: 14px 18px;
-      border: 1px solid #000000;
-      border-radius: 6px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
+    .topbar {
+      background: #0f172a;
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 16px 20px;
       margin-bottom: 16px;
-    }
-    .app-header img {
-      width: 58px;
-      height: 58px;
-      object-fit: contain;
-      background: #ffffff;
-      flex-shrink: 0;
-    }
-    .app-header h1 { font-size: 1.15rem; font-weight: 700; color: #000000; }
-    .app-header p { font-size: 0.86rem; color: #333333; margin-top: 2px; }
-
-    /* Banner Notifikasi Status (Berhasil / Gagal / Info) */
-    .notif-banner {
-      display: none;
-      border: 1px solid #000000;
-      border-left-width: 5px;
-      border-radius: 5px;
-      padding: 11px 14px;
-      margin-bottom: 14px;
-      background: #ffffff;
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: #000000;
-    }
-    .notif-banner.show { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .notif-banner.notif-success { border-left-color: #15803d; background: #f0fdf4; }
-    .notif-banner.notif-error { border-left-color: #b91c1c; background: #fef2f2; }
-    .notif-banner.notif-info { border-left-color: #1d4ed8; background: #eff6ff; }
-    .notif-close {
-      padding: 2px 8px;
-      font-size: 0.78rem;
-      border-radius: 3px;
-    }
-
-    .card {
-      background: #ffffff;
-      border: 1px solid #000000;
-      border-radius: 6px;
-      padding: 16px 18px;
-      margin-bottom: 14px;
-    }
-    .card-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 12px;
-      padding-bottom: 6px;
-      border-bottom: 1px solid #000000;
+      gap: 12px;
     }
-    .card-header h2, .card h2 {
-      font-size: 0.98rem;
-      color: #000000;
-      margin: 0;
-    }
-    .card h2 {
-      margin-bottom: 12px;
-      padding-bottom: 6px;
-      border-bottom: 1px solid #000000;
+    .topbar h1 { font-size: 1.2rem; font-weight: 700; }
+    .topbar p { font-size: 0.86rem; color: #cbd5e1; margin-top: 2px; }
+    .topbar-badge {
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #e2e8f0;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
     }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 12px 16px;
-    }
-    .field { display: flex; flex-direction: column; gap: 4px; }
-    .field label { font-size: 0.85rem; font-weight: 600; color: #111111; }
-    .field input, .field select {
-      width: 100%;
-      padding: 7px 10px;
-      border: 1px solid #000000;
-      border-radius: 4px;
-      font-size: 0.88rem;
-      font-family: inherit;
-      color: #000000;
+    .card {
       background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
     }
+    .card-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .card-title h2 { font-size: 1rem; color: #0f172a; }
+    .hint { font-size: 0.82rem; color: #475569; }
 
-    .upload-box {
-      border: 2px dashed #000000;
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .rule-item {
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #1e3a5f;
       border-radius: 6px;
+      padding: 10px 12px;
+      background: #f8fafc;
+    }
+    .rule-item strong { display: block; font-size: 0.88rem; color: #0f172a; margin-bottom: 2px; }
+    .rule-item span { font-size: 0.79rem; color: #334155; }
+
+    .upload-zone {
+      border: 2px dashed #64748b;
+      border-radius: 8px;
       padding: 18px;
       text-align: center;
-      background: #ffffff;
-      margin-bottom: 10px;
+      background: #f8fafc;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
-    .upload-box p { font-size: 0.88rem; margin-bottom: 10px; color: #222222; }
-    .upload-options {
+    .upload-zone.dragover {
+      background: #eff6ff;
+      border-color: #1d4ed8;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin: 10px 0;
+    }
+    button {
+      padding: 8px 14px;
+      border: 1px solid #0f172a;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: #f1f5f9; }
+    button.primary {
+      background: #1e3a5f;
+      border-color: #1e3a5f;
+      color: #ffffff;
+    }
+    button.primary:hover { background: #162c47; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.sm { padding: 4px 9px; font-size: 0.76rem; }
+
+    .options-row {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
       gap: 14px;
       margin-top: 10px;
-      font-size: 0.85rem;
+      font-size: 0.83rem;
+      color: #1e293b;
     }
-    .upload-options label {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-    }
+    .options-row label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
 
-    .progress-wrap {
-      margin-top: 12px;
-      display: none;
-    }
-    .progress-bar-outer {
+    .progress-box { display: none; margin-top: 12px; text-align: left; }
+    .bar-bg {
       width: 100%;
-      height: 14px;
-      border: 1px solid #000000;
-      border-radius: 4px;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
       overflow: hidden;
-      background: #ffffff;
     }
-    .progress-bar-inner {
+    .bar-fill {
       height: 100%;
       width: 0%;
-      background: #000000;
+      background: #1e3a5f;
       transition: width 0.2s ease;
     }
-    .progress-text {
-      font-size: 0.83rem;
-      font-weight: 600;
-      margin-top: 4px;
-      color: #000000;
-    }
+    .progress-label { font-size: 0.8rem; font-weight: 600; color: #0f172a; margin-top: 5px; }
 
-    .summary-strip {
+    .toolbar-flex {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 12px;
+    }
+    .toolbar-flex input[type="text"], .toolbar-flex select {
+      padding: 7px 10px;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      background: #ffffff;
+      color: #0f172a;
+    }
+    .toolbar-flex input[type="text"] { flex: 1; min-width: 220px; }
+
+    .filter-pills {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-top: 10px;
+      margin-top: 12px;
     }
-    .summary-pill {
-      border: 1px solid #000000;
-      border-radius: 4px;
-      padding: 4px 10px;
-      font-size: 0.82rem;
-      font-weight: 600;
+    .pill-btn {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      border: 1px solid #94a3b8;
       background: #ffffff;
-      color: #000000;
+      color: #1e293b;
+    }
+    .pill-btn.active {
+      background: #1e3a5f;
+      border-color: #1e3a5f;
+      color: #ffffff;
     }
 
-    .area-block {
-      border: 1px solid #000000;
-      border-radius: 4px;
-      padding: 12px;
-      margin-bottom: 12px;
+    .group-section {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 14px;
       background: #ffffff;
     }
-    .area-top {
+    .group-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 8px;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
     }
-    .area-title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .badge-floor {
-      background: #ffffff;
-      color: #000000;
-      border: 1px solid #000000;
+    .group-title { font-size: 0.96rem; font-weight: 700; color: #0f172a; }
+    .group-count {
+      background: #eef2f6;
+      color: #1e3a5f;
+      font-size: 0.78rem;
       font-weight: 700;
-      font-size: 0.85rem;
-      padding: 2px 8px;
-      border-radius: 4px;
-    }
-    .badge-count {
-      font-size: 0.82rem;
-      color: #333333;
-      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
     }
 
     .photo-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
-      gap: 10px;
-      margin-top: 8px;
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 12px;
     }
     .photo-card {
-      background: #ffffff;
-      border: 1px solid #000000;
-      border-radius: 4px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
       padding: 8px;
+      background: #f8fafc;
       display: flex;
       flex-direction: column;
       gap: 6px;
     }
     .photo-card img {
       width: 100%;
-      height: 125px;
+      height: 135px;
       object-fit: cover;
-      border: 1px solid #000000;
+      border-radius: 4px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
     }
-    .photo-card input, .photo-card select {
+    .fname {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .v-tag {
+      font-size: 0.73rem;
+      color: #1e3a5f;
+      background: #eef2f6;
+      border-radius: 4px;
+      padding: 3px 6px;
+    }
+    .photo-card select, .photo-card input {
       width: 100%;
       padding: 5px 7px;
-      font-size: 0.8rem;
-      border: 1px solid #000000;
+      border: 1px solid #94a3b8;
+      border-radius: 4px;
+      font-size: 0.78rem;
       background: #ffffff;
-      color: #000000;
-      border-radius: 3px;
+      color: #0f172a;
     }
-    .ocr-tag {
-      font-size: 0.72rem;
-      color: #222222;
-      border: 1px solid #888888;
-      padding: 3px 5px;
-      border-radius: 3px;
-      background: #fafafa;
-      word-break: break-word;
-    }
-    .photo-card-foot {
+    .card-foot {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.78rem;
-      color: #222222;
+      font-size: 0.75rem;
+      color: #475569;
     }
 
-    .add-extra-bar {
-      display: flex;
+    .meta-inputs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
-      background: #ffffff;
-      border: 1px solid #000000;
-      padding: 10px 12px;
-      border-radius: 4px;
-      margin-top: 8px;
+      margin-bottom: 12px;
     }
-    .add-extra-bar input {
-      flex: 1;
-      min-width: 220px;
-      padding: 7px 10px;
-      border: 1px solid #000000;
-      border-radius: 4px;
-      font-size: 0.88rem;
-      background: #ffffff;
-      color: #000000;
+    .meta-inputs label { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; font-weight: 600; }
+    .meta-inputs input {
+      padding: 7px 9px;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      font-size: 0.85rem;
     }
+    .status-box { font-size: 0.85rem; font-weight: 600; color: #1e3a5f; margin-top: 8px; }
 
-    button {
-      padding: 8px 14px;
-      border: 1px solid #000000;
-      border-radius: 4px;
-      font-size: 0.86rem;
-      font-weight: 600;
-      cursor: pointer;
-      background: #ffffff;
-      color: #000000;
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .topbar, .upload-zone, .toolbar-flex, .filter-pills, #sec-upload, #sec-export .no-print { display: none !important; }
+      .card, .group-section { border: 1px solid #cbd5e1; break-inside: avoid; }
     }
-    button:hover { background: #f2f2f2; }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-danger-sm { padding: 3px 8px; font-size: 0.75rem; }
-
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 12px;
-    }
-    .status-msg {
-      margin-top: 10px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: #000000;
-    }
-    .hint { font-size: 0.8rem; color: #444444; }
   </style>
 </head>
 <body>
   <div class="container">
-    <header class="app-header">
-      <img id="logoPreview" src="LOGO INKES PNG.png" alt="Logo INKES" onerror="this.style.display='none'" />
+    <header class="topbar">
       <div>
-        <h1>Auto-Filter &amp; Laporan Bulanan CS INKES (v3.7)</h1>
-        <p>Institut Kesehatan Widya Dharma Husada Tangerang — Live Render Per Lantai, Notifikasi Status &amp; Autosave</p>
+        <h1>Web Pemfilteran Visual Fleksibel CS INKES</h1>
+        <p>Deteksi visual otomatis (tangga, koridor, ruangan kelas/dosen, toilet, area umum) + kategori fleksibel &amp; pindah manual</p>
       </div>
+      <span class="topbar-badge">Mode Visual Fleksibel</span>
     </header>
 
-    <!-- NOTIFIKASI STATUS (BERHASIL / GAGAL / INFO) -->
-    <div id="notifBanner" class="notif-banner" role="alert" aria-live="polite">
-      <span id="notifText"></span>
-      <button type="button" class="notif-close" onclick="hideNotif()">Tutup</button>
-    </div>
+    <section class="card" id="sec-upload">
+      <div class="card-title">
+        <h2>1. Aturan Visual Fleksibel &amp; Unggah Foto</h2>
+        <span class="hint">Bisa pilih banyak foto sekaligus, satu folder, atau drag-and-drop</span>
+      </div>
 
-    <!-- 1. IDENTITAS LAPORAN -->
-    <section class="card">
-      <h2>1. Identitas Laporan Bulanan &amp; Pengesahan</h2>
-      <div class="grid-2">
-        <div class="field">
-          <label for="periodeBulan">Periode Bulan</label>
-          <input type="text" id="periodeBulan" value="November 2026" />
+      <div class="rules-grid">
+        <div class="rule-item">
+          <strong>Pembersihan Tangga</strong>
+          <span>Visual anak tangga/undakan, bordes, atau orang menyapu tangga.</span>
         </div>
-        <div class="field">
-          <label for="tanggalLaporan">Tanggal Laporan (Pamulang)</label>
-          <input type="text" id="tanggalLaporan" value="30 November 2026" />
+        <div class="rule-item">
+          <strong>Pembersihan Koridor</strong>
+          <span>Visual lorong/selasar memanjang atau mengepel area koridor.</span>
         </div>
-        <div class="field">
-          <label for="namaSupervisor">Dibuat oleh — Supervisor CS INKES</label>
-          <input type="text" id="namaSupervisor" placeholder="Nama Supervisor CS INKES" />
+        <div class="rule-item">
+          <strong>Pembersihan Ruangan Kelas/Dosen</strong>
+          <span>Visual orang di ruangan kelas, ruang dosen, atau ruang kerja.</span>
         </div>
-        <div class="field">
-          <label for="namaPimpinan">Mengetahui — Pimpinan</label>
-          <input type="text" id="namaPimpinan" placeholder="Nama Pimpinan" />
-        </div>
-        <div class="field">
-          <label for="jabatanPimpinan">NIP / Jabatan Pimpinan</label>
-          <input type="text" id="jabatanPimpinan" placeholder="Contoh: Kepala Bagian Umum" />
-        </div>
-        <div class="field">
-          <label for="logoFileInput">Upload Logo INKES (Agar ikut masuk ke .DOCX)</label>
-          <input type="file" id="logoFileInput" accept="image/*" />
+        <div class="rule-item">
+          <strong>Pembersihan Toilet &amp; Area Umum</strong>
+          <span>Visual kamar mandi/toilet, lobi, perpustakaan, parkiran, atau kategori kustom.</span>
         </div>
       </div>
+
+      <div class="upload-zone" id="dropZone">
+        <p><strong>Tarik &amp; lepas foto ke sini</strong> atau pilih sumber foto di bawah:</p>
+        <input type="file" id="multiFiles" accept="image/*" multiple style="display:none;" />
+        <input type="file" id="folderFiles" accept="image/*" webkitdirectory directory multiple style="display:none;" />
+
+        <div class="btn-row">
+          <button type="button" class="primary" onclick="document.getElementById('multiFiles').click()">Pilih Banyak Foto</button>
+          <button type="button" onclick="document.getElementById('folderFiles').click()">Pilih Satu Folder</button>
+        </div>
+
+        <div class="options-row">
+          <label><input type="checkbox" id="optCv" checked /> Analisis fitur visual piksel (undakan tangga, perspektif koridor, komposisi ruang)</label>
+          <label><input type="checkbox" id="optOcr" checked /> Baca teks/timemark pendukung bila tersedia</label>
+          <label><input type="checkbox" id="optCompress" checked /> Kompres otomatis agar ringan</label>
+        </div>
+
+        <div class="progress-box" id="progressBox">
+          <div class="bar-bg"><div class="bar-fill" id="progressBar"></div></div>
+          <div class="progress-label" id="progressLabel">Memproses...</div>
+        </div>
+      </div>
+
+      <div class="toolbar-flex">
+        <input type="text" id="customCatInput" placeholder="Tambah kategori visual fleksibel baru (misal: Pembersihan Lift, Pembersihan Taman, Pembersihan Lab)..." />
+        <button type="button" id="btnAddCat">+ Tambah Kategori</button>
+      </div>
+
+      <div class="filter-pills" id="filterPills"></div>
     </section>
 
-    <!-- 2. BATCH UPLOAD & AUTO-FILTER OCR -->
-    <section class="card">
-      <div class="card-header">
-        <h2>2. Upload Sekaligus &amp; Filter Otomatis Lantai (B2 s.d. 8 + Tambahan)</h2>
-        <span class="hint">Foto langsung tampil di masing-masing lantai segera setelah lolos filter</span>
-      </div>
-
-      <div class="upload-box">
-        <p><strong>Pilih puluhan/ratusan foto sekaligus</strong> dari folder WhatsApp / Galeri / Google Drive.</p>
-        <input type="file" id="batchPhotoInput" accept="image/*" multiple />
-        <div class="upload-options">
-          <label>
-            <input type="checkbox" id="chkUseOcr" checked />
-            Baca teks Timemark pada gambar (OCR Otomatis)
-          </label>
-          <label>
-            <input type="checkbox" id="chkCompress" checked />
-            Kompres ukuran foto otomatis (agar file .DOCX ringan &amp; tidak crash)
-          </label>
-        </div>
-
-        <div class="progress-wrap" id="progressWrap">
-          <div class="progress-bar-outer">
-            <div class="progress-bar-inner" id="progressBar"></div>
-          </div>
-          <div class="progress-text" id="progressText">Memproses 0 / 0 foto...</div>
+    <section class="card" id="sec-results">
+      <div class="card-title">
+        <h2>2. Hasil Pengelompokan Foto</h2>
+        <div class="toolbar-flex" style="margin-top:0;">
+          <input type="text" id="searchInput" placeholder="Cari nama file, catatan, atau alasan visual..." style="min-width:200px;" />
+          <button type="button" class="sm" id="btnClearFilter">Tampilkan Semua</button>
         </div>
       </div>
-
-      <div class="add-extra-bar">
-        <input type="text" id="newExtraAreaName" placeholder="Tambah kata kunci / area luar lantai (misal: Halaman, Parkiran, Taman, Pos)" />
-        <button type="button" id="btnAddExtraArea">+ Tambah Area Luar Lantai</button>
-      </div>
-
-      <div class="summary-strip" id="summaryStrip"></div>
+      <div id="groupsContainer"></div>
     </section>
 
-    <!-- 3. HASIL PENGELOMPOKAN PER LANTAI -->
-    <section class="card">
-      <div class="card-header">
-        <h2>3. Hasil Pengelompokan Foto Per Lantai (Bisa Koreksi Pindah Lantai)</h2>
-        <span class="hint">Jika ada foto yang kurang tepat terdeteksi, ubah dropdown lantainya langsung di kartu foto</span>
+    <section class="card" id="sec-export">
+      <div class="card-title">
+        <h2>3. Rekap &amp; Ekspor Laporan</h2>
+        <span class="hint">Simpan rekap CSV, cetak/simpan PDF lewat browser, atau reset sesi</span>
       </div>
-      <div id="groupedContainer"></div>
-    </section>
-
-    <!-- 4. GENERATE DOCX -->
-    <section class="card">
-      <h2>4. Buat &amp; Unduh Dokumen Word (.DOCX)</h2>
-      <p class="hint">
-        Menghasilkan laporan tabel polos putih dengan Kop berlogo INKES, Tabel Rekap Jumlah Foto per Lantai (B2–8 + Area Tambahan), Blok Tanda Tangan Supervisor &amp; Pimpinan, serta Lampiran Foto per lantai.
-      </p>
-      <div class="actions">
-        <button type="button" id="btnGenerateDocx">Unduh Laporan Bulanan (.DOCX)</button>
-        <button type="button" id="btnReset">Reset Semua Foto</button>
+      <div class="meta-inputs no-print">
+        <label>Periode Bulan <input type="text" id="metaPeriode" value="November 2026" /></label>
+        <label>Supervisor CS INKES <input type="text" id="metaSpv" placeholder="Nama Supervisor" /></label>
+        <label>Pimpinan <input type="text" id="metaPimpinan" placeholder="Nama Pimpinan" /></label>
       </div>
-      <div id="statusMsg" class="status-msg"></div>
+      <div class="btn-row no-print" style="justify-content:flex-start;">
+        <button type="button" class="primary" id="btnExportCsv">Unduh Rekap CSV</button>
+        <button type="button" onclick="window.print()">Cetak / Simpan PDF</button>
+        <button type="button" id="btnResetAll">Reset Semua Foto</button>
+      </div>
+      <div class="status-box" id="statusBox"></div>
     </section>
   </div>
 
-  <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script>
-    const BASE_AREAS = [
-      { id: "B2", name: "Lantai B2", isExtra: false },
-      { id: "B1", name: "Lantai B1", isExtra: false },
-      { id: "LT1", name: "Lantai 1", isExtra: false },
-      { id: "LT2", name: "Lantai 2", isExtra: false },
-      { id: "LT3", name: "Lantai 3", isExtra: false },
-      { id: "LT4", name: "Lantai 4", isExtra: false },
-      { id: "LT5", name: "Lantai 5", isExtra: false },
-      { id: "LT6", name: "Lantai 6", isExtra: false },
-      { id: "LT7", name: "Lantai 7", isExtra: false },
-      { id: "LT8", name: "Lantai 8", isExtra: false }
+    const DEFAULT_CATEGORIES = [
+      { id: "TANGGA", name: "Pembersihan Tangga", custom: false },
+      { id: "KORIDOR", name: "Pembersihan Koridor", custom: false },
+      { id: "KELAS_DOSEN", name: "Pembersihan Ruangan Kelas/Dosen", custom: false },
+      { id: "TOILET", name: "Pembersihan Toilet/Kamar Mandi", custom: false },
+      { id: "AREA_UMUM", name: "Pembersihan Area Umum/Luar", custom: false }
     ];
 
-    const UNASSIGNED_ID = "UNASSIGNED";
-    const DB_NAME = "cs_inkes_autofilter_db_v37";
-    const STORE_NAME = "session_store";
-    const SESSION_KEY = "active_session";
+    let categories = DEFAULT_CATEGORIES.map((c) => ({ ...c }));
+    let photos = [];
+    let activeFilterId = "ALL";
+    let searchQuery = "";
 
-    let areasMeta = [];
-    let allPhotos = [];
-    let customLogoBuffer = null;
-    let isProcessingBatch = false;
-    let notifTimer = null;
-
-    function showNotif(type, message, autoHideMs = 7000) {
-      const banner = document.getElementById("notifBanner");
-      const textEl = document.getElementById("notifText");
-      banner.className = `notif-banner show notif-${type || "info"}`;
-      textEl.textContent = message;
-
-      if (notifTimer) clearTimeout(notifTimer);
-      if (autoHideMs > 0) {
-        notifTimer = setTimeout(() => {
-          hideNotif();
-        }, autoHideMs);
-      }
+    function setStatus(msg) {
+      document.getElementById("statusBox").textContent = msg;
     }
 
-    window.hideNotif = () => {
-      const banner = document.getElementById("notifBanner");
-      banner.className = "notif-banner";
-      if (notifTimer) clearTimeout(notifTimer);
-    };
-
-    window.addEventListener("beforeunload", (e) => {
-      if (isProcessingBatch) {
-        e.preventDefault();
-        e.returnValue = "";
-      }
-    });
-
-    function openDb() {
-      return new Promise((resolve, reject) => {
-        if (!("indexedDB" in window)) {
-          resolve(null);
-          return;
-        }
-        const req = indexedDB.open(DB_NAME, 1);
-        req.onupgradeneeded = (ev) => {
-          const db = ev.target.result;
-          if (!db.objectStoreNames.contains(STORE_NAME)) {
-            db.createObjectStore(STORE_NAME);
-          }
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    async function saveSessionToDb() {
-      try {
-        const db = await openDb();
-        if (!db) return;
-
-        const payload = {
-          meta: {
-            periodeBulan: document.getElementById("periodeBulan").value,
-            tanggalLaporan: document.getElementById("tanggalLaporan").value,
-            namaSupervisor: document.getElementById("namaSupervisor").value,
-            namaPimpinan: document.getElementById("namaPimpinan").value,
-            jabatanPimpinan: document.getElementById("jabatanPimpinan").value
-          },
-          areasMeta,
-          photos: allPhotos.map((p) => ({
-            id: p.id,
-            fileName: p.fileName,
-            previewUrl: p.previewUrl,
-            buffer: p.buffer,
-            areaId: p.areaId,
-            detectedLabel: p.detectedLabel,
-            detectedSnippet: p.detectedSnippet,
-            tanggal: p.tanggal,
-            caption: p.caption,
-            combinedText: p.combinedText
-          })),
-          customLogoBuffer
-        };
-
-        await new Promise((resolve, reject) => {
-          const tx = db.transaction(STORE_NAME, "readwrite");
-          const store = tx.objectStore(STORE_NAME);
-          store.put(payload, SESSION_KEY);
-          tx.oncomplete = () => resolve();
-          tx.onerror = () => reject(tx.error);
-        });
-      } catch (err) {
-        console.warn("Gagal menyimpan ke IndexedDB:", err);
-      }
-    }
-
-    async function loadSessionFromDb() {
-      try {
-        const db = await openDb();
-        if (!db) return false;
-
-        const saved = await new Promise((resolve, reject) => {
-          const tx = db.transaction(STORE_NAME, "readonly");
-          const store = tx.objectStore(STORE_NAME);
-          const req = store.get(SESSION_KEY);
-          req.onsuccess = () => resolve(req.result || null);
-          req.onerror = () => reject(req.error);
-        });
-
-        if (!saved) return false;
-
-        if (saved.meta) {
-          if (typeof saved.meta.periodeBulan === "string") document.getElementById("periodeBulan").value = saved.meta.periodeBulan;
-          if (typeof saved.meta.tanggalLaporan === "string") document.getElementById("tanggalLaporan").value = saved.meta.tanggalLaporan;
-          if (typeof saved.meta.namaSupervisor === "string") document.getElementById("namaSupervisor").value = saved.meta.namaSupervisor;
-          if (typeof saved.meta.namaPimpinan === "string") document.getElementById("namaPimpinan").value = saved.meta.namaPimpinan;
-          if (typeof saved.meta.jabatanPimpinan === "string") document.getElementById("jabatanPimpinan").value = saved.meta.jabatanPimpinan;
-        }
-
-        areasMeta = Array.isArray(saved.areasMeta) && saved.areasMeta.length
-          ? saved.areasMeta
-          : BASE_AREAS.map((a) => ({ ...a, note: "" }));
-
-        allPhotos = Array.isArray(saved.photos) ? saved.photos : [];
-        customLogoBuffer = saved.customLogoBuffer || null;
-
-        if (customLogoBuffer) {
-          const blob = new Blob([customLogoBuffer]);
-          const logoUrl = URL.createObjectURL(blob);
-          const preview = document.getElementById("logoPreview");
-          preview.src = logoUrl;
-          preview.style.display = "block";
-        }
-
-        return true;
-      } catch (err) {
-        console.warn("Gagal memuat sesi dari IndexedDB:", err);
-        return false;
-      }
-    }
-
-    async function clearSessionDb() {
-      try {
-        const db = await openDb();
-        if (!db) return;
-        await new Promise((resolve, reject) => {
-          const tx = db.transaction(STORE_NAME, "readwrite");
-          const store = tx.objectStore(STORE_NAME);
-          store.delete(SESSION_KEY);
-          tx.oncomplete = () => resolve();
-          tx.onerror = () => reject(tx.error);
-        });
-      } catch (_) {}
-    }
-
-    function initState() {
-      areasMeta = BASE_AREAS.map((a) => ({ ...a, note: "" }));
-      allPhotos = [];
-      renderAll();
-    }
-
-    function readFileAsArrayBuffer(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsArrayBuffer(file);
-      });
-    }
-
-    function readFileAsDataUrl(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function processImageFile(file, shouldCompress) {
+    function compressPhoto(file, compress) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = reject;
@@ -615,27 +403,15 @@
           const img = new Image();
           img.onerror = reject;
           img.onload = () => {
-            const maxW = shouldCompress ? 1024 : img.width;
+            const maxW = compress ? 1024 : img.width;
             const scale = img.width > maxW ? maxW / img.width : 1;
-            const w = Math.round(img.width * scale);
-            const h = Math.round(img.height * scale);
-
+            const w = Math.max(1, Math.round(img.width * scale));
+            const h = Math.max(1, Math.round(img.height * scale));
             const canvas = document.createElement("canvas");
             canvas.width = w;
             canvas.height = h;
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, w, h);
-
-            const quality = shouldCompress ? 0.75 : 0.92;
-            const previewUrl = canvas.toDataURL("image/jpeg", quality);
-            canvas.toBlob(async (blob) => {
-              if (!blob) {
-                reject(new Error("Gagal mengompres gambar."));
-                return;
-              }
-              const buffer = await blob.arrayBuffer();
-              resolve({ previewUrl, buffer, width: w, height: h });
-            }, "image/jpeg", quality);
+            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", compress ? 0.78 : 0.92));
           };
           img.src = ev.target.result;
         };
@@ -643,768 +419,345 @@
       });
     }
 
-    function createOcrCropDataUrl(previewUrl, mode = "colorBoost") {
+    function analyzeImageVisual(dataUrl) {
       return new Promise((resolve) => {
         const img = new Image();
         img.onload = () => {
-          const w = img.width;
-          const h = img.height;
-
-          const leftBottomX = 0;
-          const leftBottomY = Math.round(h * 0.35);
-          const leftBottomW = Math.round(w * 0.72);
-          const leftBottomH = Math.round(h * 0.50);
-
-          const bottomBandY = Math.round(h * 0.55);
-          const bottomBandH = Math.round(h * 0.42);
-
-          const scaleUp = 2.0;
-          const outW = Math.round(leftBottomW * scaleUp);
-          const outH = Math.round((leftBottomH + bottomBandH * 0.55) * scaleUp);
-
+          const w = 160;
+          const h = 120;
           const canvas = document.createElement("canvas");
-          canvas.width = outW;
-          canvas.height = outH;
+          canvas.width = w;
+          canvas.height = h;
           const ctx = canvas.getContext("2d");
-          ctx.imageSmoothingEnabled = true;
-          ctx.filter = mode === "highContrast"
-            ? "grayscale(1) contrast(1.9) brightness(1.15)"
-            : "contrast(1.5) brightness(1.1)";
+          ctx.drawImage(img, 0, 0, w, h);
+          const data = ctx.getImageData(0, 0, w, h).data;
+          const lum = new Float32Array(w * h);
 
-          const h1 = Math.round(leftBottomH * scaleUp);
-          ctx.drawImage(img, leftBottomX, leftBottomY, leftBottomW, leftBottomH, 0, 0, outW, h1);
+          let sumBright = 0;
+          let coolPx = 0;
+          let warmPx = 0;
+          let centerBrightPx = 0;
 
-          const src2H = Math.round(bottomBandH * 0.55);
-          ctx.drawImage(img, 0, bottomBandY, w, src2H, 0, h1, outW, outH - h1);
+          for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+              const i = (y * w + x) * 4;
+              const r = data[i], g = data[i + 1], b = data[i + 2];
+              const l = 0.299 * r + 0.587 * g + 0.114 * b;
+              lum[y * w + x] = l;
+              sumBright += l;
 
-          resolve(canvas.toDataURL("image/jpeg", 0.92));
+              if (b >= r - 8 && b >= g - 8 && l > 135) coolPx++;
+              if (r > g + 12 && g > b + 4) warmPx++;
+              if (x >= w * 0.32 && x <= w * 0.68 && y >= h * 0.25 && y <= h * 0.75 && l > 115) {
+                centerBrightPx++;
+              }
+            }
+          }
+
+          let horizSteps = 0, lowerSteps = 0, vertEdges = 0, upperVert = 0;
+          for (let y = 1; y < h - 1; y++) {
+            for (let x = 1; x < w - 1; x++) {
+              const dx = Math.abs(lum[y * w + x + 1] - lum[y * w + x - 1]);
+              const dy = Math.abs(lum[(y + 1) * w + x] - lum[(y - 1) * w + x]);
+              if (dy > 26 && dx < 32) {
+                horizSteps++;
+                if (y > h * 0.45) lowerSteps++;
+              }
+              if (dx > 28 && dy < 26) {
+                vertEdges++;
+                if (y < h * 0.55) upperVert++;
+              }
+            }
+          }
+
+          const n = w * h;
+          resolve({
+            avgBright: sumBright / n,
+            horizStepRatio: horizSteps / n,
+            lowerStepRatio: lowerSteps / (n * 0.55),
+            vertRatio: vertEdges / n,
+            upperVertRatio: upperVert / (n * 0.55),
+            coolRatio: coolPx / n,
+            warmRatio: warmPx / n,
+            centerRatio: centerBrightPx / ((w * 0.36) * (h * 0.5))
+          });
         };
-        img.src = previewUrl;
+        img.src = dataUrl;
       });
     }
 
-    function normalizeOcrText(rawText) {
-      return (rawText || "")
-        .toUpperCase()
-        .replace(/[|]/g, "I")
-        .replace(/ B\s*[-_.]?\s*[I1L] /g, "B1")
-        .replace(/ 8\s*[-_.]?\s*1 /g, "B1")
-        .replace(/ B\s*[-_.]?\s*[2Z] /g, "B2")
-        .replace(/ 8\s*[-_.]?\s*2 /g, "B2")
-        .replace(/ (?:LANTAI|LT|L|FLOOR|FL)\s*[:\-_.]?\s*[I1L] /g, "LT1")
-        .replace(/ (?:LANTAI|LT|L|FLOOR|FL)\s*[:\-_.]?\s*[2Z] /g, "LT2")
-        .replace(/ (?:LANTAI|LT|L|FLOOR|FL)\s*[:\-_.]?\s*[3E] /g, "LT3")
-        .replace(/ (?:LANTAI|LT|L|FLOOR|FL)\s*[:\-_.]?\s*[4A] /g, "LT4")
-        .replace(/ (?:LANTAI|LT|L|FLOOR|FL)\s*[:\-_.]?\s*[5S] /g, "LT5")
-        .replace(/ (?:LANTAI|LT|L|FLOOR|FL)\s*[:\-_.]?\s*[6G] /g, "LT6")
-        .replace(/ (?:LANTAI|LT|L|FLOOR|FL)\s*[:\-_.]?\s*[7T?] /g, "LT7")
-        .replace(/ (?:LANTAI|LT|L|FLOOR|FL)\s*[:\-_.]?\s*[8B] /g, "LT8")
-        .replace(/\s+/g, " ")
-        .trim();
-    }
+    function classifyPhoto(features, hintText) {
+      const upper = (hintText || "").toUpperCase().replace(/\s+/g, " ").trim();
 
-    function detectAreaFromText(rawText) {
-      const text = normalizeOcrText(rawText);
-      if (!text) return { areaId: UNASSIGNED_ID, detectedLabel: "Tidak terdeteksi", detectedTime: "", snippet: "" };
-
-      const timeMatch = text.match(/(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}(?:\s+\d{1,2}[:.]\d{2})?|\d{1,2}[:.]\d{2})/);
-      const detectedTime = timeMatch ? timeMatch[0] : "";
-      const snippet = text.replace(/\s+/g, " ").slice(0, 65);
-
-      const extraAreas = areasMeta.filter((a) => a.isExtra);
-      for (const ext of extraAreas) {
-        const kw = normalizeOcrText(ext.name);
-        if (kw && text.includes(kw)) {
-          return { areaId: ext.id, detectedLabel: ext.name, detectedTime, snippet };
+      for (const c of categories.filter((x) => x.custom)) {
+        const kw = c.name.toUpperCase().trim();
+        if (kw && upper.includes(kw)) {
+          return { categoryId: c.id, reason: `Cocok dengan kategori "${c.name}"` };
         }
       }
 
-      if (/ B\s*[-_.]?\s*2 |BASEMENT\s*2|LT\s*B2/.test(text)) {
-        return { areaId: "B2", detectedLabel: "Lantai B2", detectedTime, snippet };
+      if (/ TANGGA /.test(upper)) {
+        return { categoryId: "TANGGA", reason: "Terdeteksi area/aktivitas tangga" };
       }
-      if (/ B\s*[-_.]?\s*1 |BASEMENT\s*1|LT\s*B1/.test(text)) {
-        return { areaId: "B1", detectedLabel: "Lantai B1", detectedTime, snippet };
+      if (/ KORIDOR | KOLIDOR | LORONG /.test(upper)) {
+        return { categoryId: "KORIDOR", reason: "Terdeteksi area/aktivitas koridor" };
       }
-
-      for (let floorNum = 1; floorNum <= 8; floorNum++) {
-        const regex = new RegExp(`(?:\bLANTAI|\bLT|\bFLOOR|\bFL|\bL)\s*[:\-_./]?\s*${floorNum}(?:\b|[^0-9])`);
-        if (regex.test(text)) {
-          return {
-            areaId: `LT${floorNum}`,
-            detectedLabel: `Lantai ${floorNum}`,
-            detectedTime,
-            snippet
-          };
-        }
+      if (/ KELAS | DOSEN | RUANG | RUANGAN | KANTOR | LAB /.test(upper)) {
+        return { categoryId: "KELAS_DOSEN", reason: "Terdeteksi ruangan kelas/dosen/kerja" };
+      }
+      if (/ TOILET | KAMAR\s*MANDI | WC | WASTAFEL /.test(upper)) {
+        return { categoryId: "TOILET", reason: "Terdeteksi area toilet/kamar mandi" };
       }
 
-      return { areaId: UNASSIGNED_ID, detectedLabel: "Perlu Cek Manual", detectedTime, snippet };
+      if (!features) {
+        return { categoryId: "AREA_UMUM", reason: "Diklasifikasikan ke area umum" };
+      }
+
+      const stairScore = (features.horizStepRatio * 18) + (features.lowerStepRatio * 10);
+      const corridorScore = (features.centerRatio * 5.2) + (features.vertRatio * 11) + (features.upperVertRatio * 4);
+      const roomScore = (features.avgBright > 95 && features.avgBright < 205 ? 3.2 : 1.0) +
+        (features.warmRatio * 9) + (features.vertRatio * 6);
+      const toiletScore = (features.coolRatio * 11) + (features.avgBright > 145 ? 2.2 : 0);
+
+      const scores = [
+        { id: "TANGGA", val: stairScore, label: "Pola visual undakan/tangga" },
+        { id: "KORIDOR", val: corridorScore, label: "Pola visual lorong memanjang/koridor" },
+        { id: "KELAS_DOSEN", val: roomScore, label: "Pola visual ruangan kelas/dosen" },
+        { id: "TOILET", val: toiletScore, label: "Pola visual keramik/sanitasi toilet" }
+      ].sort((a, b) => b.val - a.val);
+
+      if (scores[0] && scores[0].val >= 2.2) {
+        return { categoryId: scores[0].id, reason: `${scores[0].label} (${scores[0].val.toFixed(1)})` };
+      }
+      return { categoryId: "AREA_UMUM", reason: "Visual area umum/sekitar gedung" };
     }
 
-    ["periodeBulan", "tanggalLaporan", "namaSupervisor", "namaPimpinan", "jabatanPimpinan"].forEach((id) => {
-      document.getElementById(id).addEventListener("input", () => {
-        saveSessionToDb();
-      });
-    });
-
-    document.getElementById("logoFileInput").addEventListener("change", async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      try {
-        customLogoBuffer = await readFileAsArrayBuffer(file);
-        const url = await readFileAsDataUrl(file);
-        const preview = document.getElementById("logoPreview");
-        preview.src = url;
-        preview.style.display = "block";
-        await saveSessionToDb();
-        showNotif("success", `Logo "${file.name}" berhasil dimuat dan disimpan.`);
-      } catch (err) {
-        showNotif("error", `Gagal memuat logo: ${err.message || err}`);
-      }
-    });
-
-    document.getElementById("btnAddExtraArea").addEventListener("click", async () => {
-      const input = document.getElementById("newExtraAreaName");
-      const name = input.value.trim();
-      if (!name) {
-        showNotif("error", "Gagal menambah area: ketik nama area luar lantai terlebih dahulu.");
+    async function processBatch(fileList) {
+      const files = Array.from(fileList || []).filter((f) =>
+        (f.type && f.type.startsWith("image/")) || /\.(jpe?g|png|webp|bmp|gif)$/i.test(f.name)
+      );
+      if (!files.length) {
+        setStatus("Tidak ada file gambar valid yang dipilih.");
         return;
       }
-      const newArea = {
-        id: "EXTRA_" + Date.now(),
-        name,
-        isExtra: true,
-        note: ""
-      };
-      areasMeta.push(newArea);
-      input.value = "";
 
-      const kw = normalizeOcrText(name);
-      allPhotos.forEach((p) => {
-        if (p.areaId === UNASSIGNED_ID && normalizeOcrText(p.combinedText).includes(kw)) {
-          p.areaId = newArea.id;
-          p.detectedLabel = newArea.name;
-        }
-      });
+      const useCv = document.getElementById("optCv").checked;
+      const useOcr = document.getElementById("optOcr").checked && Boolean(window.Tesseract);
+      const compress = document.getElementById("optCompress").checked;
 
-      renderAll();
-      await saveSessionToDb();
-      showNotif("success", `Area tambahan "${name}" berhasil ditambahkan.`);
-    });
+      const box = document.getElementById("progressBox");
+      const bar = document.getElementById("progressBar");
+      const label = document.getElementById("progressLabel");
+      box.style.display = "block";
 
-    window.removeExtraArea = async (areaId) => {
-      const target = areasMeta.find((a) => a.id === areaId);
-      areasMeta = areasMeta.filter((a) => a.id !== areaId);
-      allPhotos.forEach((p) => {
-        if (p.areaId === areaId) p.areaId = UNASSIGNED_ID;
-      });
-      renderAll();
-      await saveSessionToDb();
-      showNotif("info", `Area "${target ? target.name : "tambahan"}" dihapus.`);
-    };
-
-    window.updateAreaNote = async (areaId, val) => {
-      const area = areasMeta.find((a) => a.id === areaId);
-      if (area) {
-        area.note = val;
-        await saveSessionToDb();
+      let worker = null;
+      if (useOcr) {
+        label.textContent = "Menyiapkan pembaca teks pendukung...";
+        try { worker = await Tesseract.createWorker("ind+eng"); } catch (_) {}
       }
-    };
 
-    window.changePhotoArea = async (photoId, newAreaId) => {
-      const p = allPhotos.find((item) => item.id === photoId);
-      if (p) {
-        p.areaId = newAreaId;
-        renderAll();
-        await saveSessionToDb();
-      }
-    };
+      for (let i = 0; i < files.length; i++) {
+        const f = files[i];
+        const pct = Math.round(((i + 1) / files.length) * 100);
+        bar.style.width = pct + "%";
+        label.textContent = `Memproses ${i + 1}/${files.length}: ${f.name}`;
 
-    window.updatePhotoField = async (photoId, key, val) => {
-      const p = allPhotos.find((item) => item.id === photoId);
-      if (p) {
-        p[key] = val;
-        await saveSessionToDb();
-      }
-    };
-
-    window.removePhoto = async (photoId) => {
-      allPhotos = allPhotos.filter((item) => item.id !== photoId);
-      renderAll();
-      await saveSessionToDb();
-      showNotif("info", "1 foto dihapus dari daftar.");
-    };
-
-    document.getElementById("batchPhotoInput").addEventListener("change", async (e) => {
-      const files = Array.from(e.target.files || []);
-      if (!files.length) return;
-
-      const useOcr = document.getElementById("chkUseOcr").checked && Boolean(window.Tesseract);
-      const shouldCompress = document.getElementById("chkCompress").checked;
-
-      const progressWrap = document.getElementById("progressWrap");
-      const progressBar = document.getElementById("progressBar");
-      const progressText = document.getElementById("progressText");
-      const btnGen = document.getElementById("btnGenerateDocx");
-
-      isProcessingBatch = true;
-      progressWrap.style.display = "block";
-      btnGen.disabled = true;
-      showNotif("info", `Memulai proses filter ${files.length} foto. Foto yang lolos filter langsung tampil per lantai.`, 0);
-
-      let ocrWorker = null;
-      let processedCount = 0;
-      let failedCount = 0;
-
-      try {
-        if (useOcr) {
-          progressText.textContent = "Menyiapkan mesin pembaca teks Timemark (OCR)...";
-          try {
-            ocrWorker = await Tesseract.createWorker("ind+eng");
-          } catch (err) {
-            console.warn("OCR worker fallback:", err);
+        try {
+          const dataUrl = await compressPhoto(f, compress);
+          const features = useCv ? await analyzeImageVisual(dataUrl) : null;
+          let ocrText = "";
+          if (worker) {
+            try {
+              const res = await worker.recognize(dataUrl);
+              ocrText = (res && res.data && res.data.text) ? res.data.text : "";
+            } catch (_) {}
           }
+          const classified = classifyPhoto(features, `${f.webkitRelativePath || ""} ${f.name} ${ocrText}`);
+          photos.push({
+            id: `${Date.now()}_${i}_${Math.random().toString(36).slice(2, 6)}`,
+            fileName: f.name,
+            dataUrl,
+            categoryId: classified.categoryId,
+            reason: classified.reason,
+            note: ""
+          });
+          render();
+        } catch (err) {
+          console.warn("Lewati file:", f.name, err);
         }
-
-        for (let i = 0; i < files.length; i++) {
-          const file = files[i];
-          const pct = Math.round(((i + 1) / files.length) * 100);
-          progressBar.style.width = `${pct}%`;
-          progressText.textContent = `Memfilter foto ${i + 1} dari ${files.length}: ${file.name}`;
-
-          try {
-            const processed = await processImageFile(file, shouldCompress);
-            let ocrText = "";
-            let finalResult = detectAreaFromText(file.name);
-
-            if (finalResult.areaId === UNASSIGNED_ID && ocrWorker) {
-              try {
-                const crop1 = await createOcrCropDataUrl(processed.previewUrl, "colorBoost");
-                const res1 = await ocrWorker.recognize(crop1);
-                ocrText = (res1 && res1.data && res1.data.text) ? res1.data.text : "";
-                finalResult = detectAreaFromText(`${file.name} ${ocrText}`);
-
-                if (finalResult.areaId === UNASSIGNED_ID) {
-                  const crop2 = await createOcrCropDataUrl(processed.previewUrl, "highContrast");
-                  const res2 = await ocrWorker.recognize(crop2);
-                  const ocrText2 = (res2 && res2.data && res2.data.text) ? res2.data.text : "";
-                  ocrText = `${ocrText} ${ocrText2}`.trim();
-                  finalResult = detectAreaFromText(`${file.name} ${ocrText}`);
-                }
-              } catch (_) {}
-            }
-
-            const combinedText = `${file.name} ${ocrText}`;
-            if (!finalResult.snippet && combinedText.trim()) {
-              finalResult.snippet = normalizeOcrText(combinedText).slice(0, 65);
-            }
-
-            allPhotos.push({
-              id: `${Date.now()}_${i}_${Math.random().toString(36).slice(2, 6)}`,
-              fileName: file.name,
-              previewUrl: processed.previewUrl,
-              buffer: processed.buffer,
-              areaId: finalResult.areaId,
-              detectedLabel: finalResult.detectedLabel,
-              detectedSnippet: finalResult.snippet,
-              tanggal: finalResult.detectedTime,
-              caption: "",
-              combinedText
-            });
-
-            processedCount++;
-            await saveSessionToDb();
-
-            // Langsung tampilkan/perbarui foto di kolom masing-masing lantai tiap kali 1 foto selesai difilter
-            renderAll();
-          } catch (fileErr) {
-            failedCount++;
-            console.warn("Gagal memproses file:", file.name, fileErr);
-          }
-        }
-      } catch (batchErr) {
-        failedCount = files.length - processedCount;
-        showNotif("error", `Proses filter terganggu: ${batchErr.message || batchErr}`, 0);
-      } finally {
-        if (ocrWorker) {
-          try { await ocrWorker.terminate(); } catch (_) {}
-        }
-        isProcessingBatch = false;
-        btnGen.disabled = false;
-        e.target.value = "";
       }
 
-      if (failedCount > 0 && processedCount === 0) {
-        progressText.textContent = `Gagal memproses ${failedCount} foto.`;
-        showNotif("error", `Gagal memproses seluruh foto (${failedCount} file gagal). Periksa format gambar lalu coba lagi.`, 0);
-      } else if (failedCount > 0) {
-        progressText.textContent = `Selesai: ${processedCount} foto berhasil, ${failedCount} foto gagal.`;
-        showNotif("error", `Selesai dengan catatan: ${processedCount} foto berhasil difilter & tampil per lantai, namun ${failedCount} foto gagal diproses.`, 0);
-      } else {
-        progressText.textContent = `Selesai memfilter & menyimpan ${processedCount} foto!`;
-        showNotif("success", `Berhasil! Seluruh ${processedCount} foto telah difilter, tampil di masing-masing lantai, dan tersimpan otomatis.`);
+      if (worker) {
+        try { await worker.terminate(); } catch (_) {}
       }
-    });
-
-    function renderAll() {
-      renderSummaryStrip();
-      renderGroupedAreas();
+      label.textContent = `Selesai memfilter ${photos.length} foto.`;
+      setStatus(`Berhasil mengelompokkan ${photos.length} foto secara otomatis.`);
     }
 
-    function renderSummaryStrip() {
-      const strip = document.getElementById("summaryStrip");
-      const total = allPhotos.length;
-      const unassignedCount = allPhotos.filter((p) => p.areaId === UNASSIGNED_ID).length;
-
-      let html = `<span class="summary-pill">Total Foto: ${total}</span>`;
-      areasMeta.forEach((area) => {
-        const cnt = allPhotos.filter((p) => p.areaId === area.id).length;
-        if (cnt > 0) {
-          html += `<span class="summary-pill">${area.name}: ${cnt}</span>`;
-        }
+    function render() {
+      const pillsEl = document.getElementById("filterPills");
+      let pillsHtml = `<button type="button" class="pill-btn ${activeFilterId === "ALL" ? "active" : ""}" onclick="setFilter('ALL')">Semua (${photos.length})</button>`;
+      categories.forEach((c) => {
+        const count = photos.filter((p) => p.categoryId === c.id).length;
+        pillsHtml += `<button type="button" class="pill-btn ${activeFilterId === c.id ? "active" : ""}" onclick="setFilter('${c.id}')">${c.name} (${count})</button>`;
       });
-      if (unassignedCount > 0) {
-        html += `<span class="summary-pill">Perlu Cek Manual: ${unassignedCount}</span>`;
-      }
-      strip.innerHTML = html;
-    }
+      pillsEl.innerHTML = pillsHtml;
 
-    function buildAreaOptionsHtml(selectedId) {
-      const opts = areasMeta.map(
-        (a) => `<option value="${a.id}" ${a.id === selectedId ? "selected" : ""}>${a.name}</option>`
-      );
-      opts.push(`<option value="${UNASSIGNED_ID}" ${selectedId === UNASSIGNED_ID ? "selected" : ""}>Perlu Cek Manual (Belum Terdeteksi)</option>`);
-      return opts.join("");
-    }
+      const q = searchQuery.trim().toLowerCase();
+      const visibleCats = activeFilterId === "ALL"
+        ? categories
+        : categories.filter((c) => c.id === activeFilterId);
 
-    function renderGroupedAreas() {
-      const container = document.getElementById("groupedContainer");
+      const container = document.getElementById("groupsContainer");
       container.innerHTML = "";
 
-      const renderSections = [
-        ...areasMeta,
-        { id: UNASSIGNED_ID, name: "Perlu Cek Manual (Lantai Belum Terdeteksi)", isExtra: false, isUnassigned: true, note: "" }
-      ];
+      visibleCats.forEach((cat) => {
+        const list = photos.filter((p) => {
+          if (p.categoryId !== cat.id) return false;
+          if (!q) return true;
+          return (
+            p.fileName.toLowerCase().includes(q) ||
+            (p.reason || "").toLowerCase().includes(q) ||
+            (p.note || "").toLowerCase().includes(q)
+          );
+        });
 
-      renderSections.forEach((sec) => {
-        const photos = allPhotos.filter((p) => p.areaId === sec.id);
-        if (!sec.isUnassigned && photos.length === 0 && sec.id !== "B2") return;
-        if (sec.isUnassigned && photos.length === 0) return;
+        const sec = document.createElement("div");
+        sec.className = "group-section";
 
-        const block = document.createElement("div");
-        block.className = "area-block";
+        const optsHtml = categories.map(
+          (c) => `<option value="${c.id}" ${c.id === cat.id ? "selected" : ""}>${c.name}</option>`
+        ).join("");
 
-        const removeBtn = sec.isExtra
-          ? `<button type="button" class="btn-danger-sm" onclick="removeExtraArea('${sec.id}')">Hapus Area</button>`
-          : "";
-
-        const noteInput = !sec.isUnassigned
-          ? `<input type="text" value="${sec.note || ""}" placeholder="Catatan rekap ${sec.name} (opsional)"
-               style="padding: 5px 8px; border: 1px solid #000; border-radius: 4px; font-size: 0.82rem; min-width: 230px;"
-               onchange="updateAreaNote('${sec.id}', this.value)" />`
-          : "";
-
-        const gridHtml = photos.length
-          ? `<div class="photo-grid">
-              ${photos.map((p, idx) => `
-                <div class="photo-card">
-                  <img src="${p.previewUrl}" alt="${p.fileName}" />
-                  <div class="ocr-tag" title="${p.detectedSnippet || p.fileName}">
-                    Deteksi: ${p.detectedLabel}${p.detectedSnippet ? ` (${p.detectedSnippet})` : ""}
-                  </div>
-                  <select onchange="changePhotoArea('${p.id}', this.value)">
-                    ${buildAreaOptionsHtml(p.areaId)}
-                  </select>
-                  <input type="text" value="${p.tanggal}" placeholder="Tanggal / Jam"
-                    onchange="updatePhotoField('${p.id}', 'tanggal', this.value)" />
-                  <input type="text" value="${p.caption}" placeholder="Keterangan (opsional)"
-                    onchange="updatePhotoField('${p.id}', 'caption', this.value)" />
-                  <div class="photo-card-foot">
-                    <span>#${idx + 1}</span>
-                    <button type="button" class="btn-danger-sm" onclick="removePhoto('${p.id}')">Hapus</button>
-                  </div>
+        const cardsHtml = list.length
+          ? `<div class="photo-grid">${list.map((p) => `
+              <div class="photo-card">
+                <img src="${p.dataUrl}" alt="${p.fileName}" />
+                <div class="fname" title="${p.fileName}">${p.fileName}</div>
+                <div class="v-tag">${p.reason}</div>
+                <select onchange="movePhoto('${p.id}', this.value)">${optsHtml}</select>
+                <input type="text" value="${p.note}" placeholder="Catatan foto (opsional)" onchange="editNote('${p.id}', this.value)" />
+                <div class="card-foot">
+                  <span>${cat.name}</span>
+                  <button type="button" class="sm" onclick="deletePhoto('${p.id}')">Hapus</button>
                 </div>
-              `).join("")}
-            </div>`
-          : `<p class="hint">Belum ada foto untuk ${sec.name}.</p>`;
+              </div>
+            `).join("")}</div>`
+          : `<p class="hint">Belum ada foto pada kategori ini.</p>`;
 
-        block.innerHTML = `
-          <div class="area-top">
-            <div class="area-title-wrap">
-              <span class="badge-floor">${sec.name}</span>
-              <span class="badge-count">${photos.length} foto</span>
+        const delCatBtn = cat.custom
+          ? `<button type="button" class="sm" onclick="deleteCustomCat('${cat.id}')">Hapus Kategori</button>`
+          : "";
+
+        sec.innerHTML = `
+          <div class="group-head">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="group-title">${cat.name}</span>
+              <span class="group-count">${list.length} foto</span>
             </div>
-            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-              ${noteInput}
-              ${removeBtn}
-            </div>
+            ${delCatBtn}
           </div>
-          ${gridHtml}
+          ${cardsHtml}
         `;
-        container.appendChild(block);
+        container.appendChild(sec);
       });
     }
 
-    async function getLogoBuffer() {
-      if (customLogoBuffer) return customLogoBuffer;
-      try {
-        const res = await fetch("LOGO INKES PNG.png");
-        if (res.ok) return await res.arrayBuffer();
-      } catch (_) {}
-      return null;
-    }
+    window.setFilter = (id) => { activeFilterId = id; render(); };
+    window.movePhoto = (pid, newCat) => {
+      const target = photos.find((p) => p.id === pid);
+      if (target) { target.categoryId = newCat; render(); }
+    };
+    window.editNote = (pid, val) => {
+      const target = photos.find((p) => p.id === pid);
+      if (target) target.note = val;
+    };
+    window.deletePhoto = (pid) => {
+      photos = photos.filter((p) => p.id !== pid);
+      render();
+    };
+    window.deleteCustomCat = (cid) => {
+      categories = categories.filter((c) => c.id !== cid);
+      photos.forEach((p) => { if (p.categoryId === cid) p.categoryId = "AREA_UMUM"; });
+      if (activeFilterId === cid) activeFilterId = "ALL";
+      render();
+    };
 
-    document.getElementById("btnGenerateDocx").addEventListener("click", async () => {
-      const statusEl = document.getElementById("statusMsg");
-      if (!window.docx) {
-        const msg = "Gagal membuat .DOCX: library docx belum termuat. Periksa koneksi internet lalu coba lagi.";
-        statusEl.textContent = msg;
-        showNotif("error", msg, 0);
-        return;
-      }
-
-      statusEl.textContent = "Sedang menyusun dokumen Word bulanan (.docx)...";
-      showNotif("info", "Sedang menyusun dokumen Word bulanan (.docx)...", 0);
-
-      try {
-        const {
-          Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
-          WidthType, AlignmentType, VerticalAlign, BorderStyle, ImageRun, PageBreak
-        } = window.docx;
-
-        const periodeBulan = document.getElementById("periodeBulan").value.trim() || "-";
-        const tanggalLaporan = document.getElementById("tanggalLaporan").value.trim() || "-";
-        const namaSupervisor = document.getElementById("namaSupervisor").value.trim() || "...........................";
-        const namaPimpinan = document.getElementById("namaPimpinan").value.trim() || "...........................";
-        const jabatanPimpinan = document.getElementById("jabatanPimpinan").value.trim() || "-";
-
-        const validPhotos = allPhotos.filter((p) => p.areaId !== UNASSIGNED_ID);
-        const totalFoto = validPhotos.length;
-
-        const logoBuf = await getLogoBuffer();
-        const kopLeftChildren = logoBuf
-          ? [
-              new Paragraph({
-                alignment: AlignmentType.CENTER,
-                children: [
-                  new ImageRun({
-                    data: logoBuf,
-                    transformation: { width: 66, height: 69 }
-                  })
-                ]
-              })
-            ]
-          : [new Paragraph({ text: "[LOGO INKES]", alignment: AlignmentType.CENTER })];
-
-        const kopTable = new Table({
-          width: { size: 100, type: WidthType.PERCENTAGE },
-          rows: [
-            new TableRow({
-              cantSplit: true,
-              children: [
-                new TableCell({
-                  width: { size: 16, type: WidthType.PERCENTAGE },
-                  verticalAlign: VerticalAlign.CENTER,
-                  shading: { fill: "FFFFFF" },
-                  borders: {
-                    top: { style: BorderStyle.NONE },
-                    left: { style: BorderStyle.NONE },
-                    right: { style: BorderStyle.NONE },
-                    bottom: { style: BorderStyle.SINGLE, size: 12, color: "000000" }
-                  },
-                  children: kopLeftChildren
-                }),
-                new TableCell({
-                  width: { size: 84, type: WidthType.PERCENTAGE },
-                  verticalAlign: VerticalAlign.CENTER,
-                  shading: { fill: "FFFFFF" },
-                  borders: {
-                    top: { style: BorderStyle.NONE },
-                    left: { style: BorderStyle.NONE },
-                    right: { style: BorderStyle.NONE },
-                    bottom: { style: BorderStyle.SINGLE, size: 12, color: "000000" }
-                  },
-                  children: [
-                    new Paragraph({
-                      alignment: AlignmentType.CENTER,
-                      spacing: { after: 30 },
-                      children: [
-                        new TextRun({
-                          text: "LAPORAN BULANAN DOKUMENTASI AREA CS INKES",
-                          bold: true, size: 26, color: "000000"
-                        })
-                      ]
-                    }),
-                    new Paragraph({
-                      alignment: AlignmentType.CENTER,
-                      spacing: { after: 30 },
-                      children: [
-                        new TextRun({
-                          text: "INSTITUT KESEHATAN WIDYA DHARMA HUSADA TANGERANG",
-                          bold: true, size: 22, color: "000000"
-                        })
-                      ]
-                    }),
-                    new Paragraph({
-                      alignment: AlignmentType.CENTER,
-                      children: [
-                        new TextRun({
-                          text: "Unit Cleaning Service (CS INKES) — Pamulang, Tangerang Selatan",
-                          size: 18, color: "444444"
-                        })
-                      ]
-                    })
-                  ]
-                })
-              ]
-            })
-          ]
-        });
-
-        const infoEntries = [
-          ["PERIODE BULAN", periodeBulan],
-          ["UNIT / TIM", "CS INKES"],
-          ["AREA CAKUPAN", "Lantai B2 s.d. Lantai 8 & Area Tambahan"],
-          ["TOTAL DOKUMENTASI", `${totalFoto} Foto`]
-        ];
-
-        const infoTable = new Table({
-          width: { size: 100, type: WidthType.PERCENTAGE },
-          rows: infoEntries.map(([k, v]) => new TableRow({
-            cantSplit: true,
-            children: [
-              new TableCell({
-                width: { size: 28, type: WidthType.PERCENTAGE },
-                shading: { fill: "FFFFFF" },
-                borders: { style: BorderStyle.NONE },
-                children: [new Paragraph({ children: [new TextRun({ text: k, bold: true, size: 19, color: "000000" })] })]
-              }),
-              new TableCell({
-                width: { size: 4, type: WidthType.PERCENTAGE },
-                shading: { fill: "FFFFFF" },
-                borders: { style: BorderStyle.NONE },
-                children: [new Paragraph({ children: [new TextRun({ text: ":", bold: true, size: 19, color: "000000" })] })]
-              }),
-              new TableCell({
-                width: { size: 68, type: WidthType.PERCENTAGE },
-                shading: { fill: "FFFFFF" },
-                borders: { style: BorderStyle.NONE },
-                children: [new Paragraph({ children: [new TextRun({ text: v, size: 19, color: "000000" })] })]
-              })
-            ]
-          }))
-        });
-
-        const rekapHeader = new TableRow({
-          cantSplit: true,
-          tableHeader: true,
-          children: [
-            { text: "NO", w: 8, align: AlignmentType.CENTER },
-            { text: "AREA / LANTAI", w: 32, align: AlignmentType.LEFT },
-            { text: "JUMLAH DOKUMENTASI FOTO", w: 25, align: AlignmentType.CENTER },
-            { text: "KETERANGAN / CATATAN", w: 35, align: AlignmentType.LEFT }
-          ].map((h) => new TableCell({
-            width: { size: h.w, type: WidthType.PERCENTAGE },
-            shading: { fill: "FFFFFF" },
-            verticalAlign: VerticalAlign.CENTER,
-            children: [new Paragraph({
-              alignment: h.align,
-              children: [new TextRun({ text: h.text, bold: true, size: 18, color: "000000" })]
-            })]
-          }))
-        });
-
-        const rekapRows = areasMeta.map((area, idx) => {
-          const count = allPhotos.filter((p) => p.areaId === area.id).length;
-          const defaultKet = count > 0 ? "Terdokumentasi" : "-";
-          return new TableRow({
-            cantSplit: true,
-            children: [
-              new TableCell({
-                width: { size: 8, type: WidthType.PERCENTAGE },
-                shading: { fill: "FFFFFF" },
-                children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `${idx + 1}.`, bold: true, size: 18, color: "000000" })] })]
-              }),
-              new TableCell({
-                width: { size: 32, type: WidthType.PERCENTAGE },
-                shading: { fill: "FFFFFF" },
-                children: [new Paragraph({ children: [new TextRun({ text: area.name, bold: true, size: 18, color: "000000" })] })]
-              }),
-              new TableCell({
-                width: { size: 25, type: WidthType.PERCENTAGE },
-                shading: { fill: "FFFFFF" },
-                children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `${count} Foto`, size: 18, color: "000000" })] })]
-              }),
-              new TableCell({
-                width: { size: 35, type: WidthType.PERCENTAGE },
-                shading: { fill: "FFFFFF" },
-                children: [new Paragraph({ children: [new TextRun({ text: (area.note || "").trim() || defaultKet, size: 18, color: "000000" })] })]
-              })
-            ]
-          });
-        });
-
-        const rekapTable = new Table({
-          width: { size: 100, type: WidthType.PERCENTAGE },
-          rows: [rekapHeader, ...rekapRows]
-        });
-
-        const signTable = new Table({
-          width: { size: 100, type: WidthType.PERCENTAGE },
-          rows: [
-            new TableRow({
-              cantSplit: true,
-              children: [
-                new TableCell({
-                  width: { size: 50, type: WidthType.PERCENTAGE },
-                  shading: { fill: "FFFFFF" },
-                  borders: { style: BorderStyle.NONE },
-                  children: [
-                    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Dibuat oleh,", bold: true, size: 19, color: "000000" })] }),
-                    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Supervisor CS INKES", bold: true, size: 19, color: "000000" })] }),
-                    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 420, after: 60 }, children: [new TextRun({ text: `( ${namaSupervisor} )`, bold: true, size: 19, color: "000000" })] }),
-                    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Paraf / TTD", size: 18, color: "000000" })] })
-                  ]
-                }),
-                new TableCell({
-                  width: { size: 50, type: WidthType.PERCENTAGE },
-                  shading: { fill: "FFFFFF" },
-                  borders: { style: BorderStyle.NONE },
-                  children: [
-                    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Mengetahui,", bold: true, size: 19, color: "000000" })] }),
-                    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Pimpinan", bold: true, size: 19, color: "000000" })] }),
-                    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 420, after: 60 }, children: [new TextRun({ text: `( ${namaPimpinan} )`, bold: true, size: 19, color: "000000" })] }),
-                    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `NIP / Jabatan : ${jabatanPimpinan}`, size: 18, color: "000000" })] })
-                  ]
-                })
-              ]
-            })
-          ]
-        });
-
-        const docChildren = [
-          kopTable,
-          new Paragraph({ spacing: { before: 120, after: 60 }, children: [] }),
-          infoTable,
-          new Paragraph({ spacing: { before: 120, after: 60 }, children: [] }),
-          rekapTable,
-          new Paragraph({
-            spacing: { before: 180, after: 80 },
-            children: [new TextRun({ text: `Pamulang, ${tanggalLaporan}`, size: 19, color: "000000" })]
-          }),
-          signTable
-        ];
-
-        const populatedAreas = areasMeta.filter((a) => allPhotos.some((p) => p.areaId === a.id));
-        if (populatedAreas.length > 0) {
-          docChildren.push(new Paragraph({ children: [new PageBreak()] }));
-          docChildren.push(new Paragraph({
-            spacing: { after: 100 },
-            children: [new TextRun({ text: `LAMPIRAN DOKUMENTASI FOTO PER LANTAI — PERIODE ${periodeBulan.toUpperCase()}`, bold: true, size: 22, color: "000000" })]
-          }));
-
-          populatedAreas.forEach((area) => {
-            const areaPhotos = allPhotos.filter((p) => p.areaId === area.id);
-            docChildren.push(new Paragraph({
-              spacing: { before: 140, after: 60 },
-              children: [new TextRun({ text: `DOKUMENTASI FOTO — ${area.name.toUpperCase()} (${areaPhotos.length} Foto)`, bold: true, size: 20, color: "000000" })]
-            }));
-
-            const rows = [];
-            for (let i = 0; i < areaPhotos.length; i += 2) {
-              const pair = [areaPhotos[i], areaPhotos[i + 1] || null];
-              const cells = pair.map((item, offset) => {
-                if (!item) {
-                  return new TableCell({
-                    width: { size: 50, type: WidthType.PERCENTAGE },
-                    shading: { fill: "FFFFFF" },
-                    children: [new Paragraph({ text: "" })]
-                  });
-                }
-                const num = i + offset + 1;
-                const capParts = [`${area.name} — Foto #${num}`];
-                if (item.tanggal.trim()) capParts.push(item.tanggal.trim());
-                if (item.caption.trim()) capParts.push(item.caption.trim());
-
-                return new TableCell({
-                  width: { size: 50, type: WidthType.PERCENTAGE },
-                  shading: { fill: "FFFFFF" },
-                  children: [
-                    new Paragraph({
-                      alignment: AlignmentType.CENTER,
-                      spacing: { after: 60 },
-                      children: [
-                        new ImageRun({
-                          data: item.buffer,
-                          transformation: { width: 220, height: 155 }
-                        })
-                      ]
-                    }),
-                    new Paragraph({
-                      alignment: AlignmentType.CENTER,
-                      children: [
-                        new TextRun({ text: capParts.join(" | "), bold: true, size: 16, color: "000000" })
-                      ]
-                    })
-                  ]
-                });
-              });
-              rows.push(new TableRow({ cantSplit: true, children: cells }));
-            }
-
-            docChildren.push(new Table({
-              width: { size: 100, type: WidthType.PERCENTAGE },
-              rows
-            }));
-          });
-        }
-
-        const doc = new Document({
-          sections: [{ children: docChildren }]
-        });
-
-        const blob = await Packer.toBlob(doc);
-        const fileName = `Laporan_Bulanan_AutoFilter_CS_INKES_${periodeBulan.replace(/\s+/g, "_")}.docx`;
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = fileName;
-        a.click();
-        URL.revokeObjectURL(url);
-
-        const doneMsg = `Berhasil! Dokumen "${fileName}" (${totalFoto} foto) telah dibuat dan diunduh.`;
-        statusEl.textContent = doneMsg;
-        showNotif("success", doneMsg);
-      } catch (err) {
-        const errMsg = `Gagal membuat dokumen .DOCX: ${err.message || err}`;
-        statusEl.textContent = errMsg;
-        showNotif("error", errMsg, 0);
-      }
+    document.getElementById("btnAddCat").addEventListener("click", () => {
+      const inp = document.getElementById("customCatInput");
+      const name = inp.value.trim();
+      if (!name) return;
+      categories.push({ id: "CUSTOM_" + Date.now(), name, custom: true });
+      inp.value = "";
+      render();
+      setStatus(`Kategori fleksibel "${name}" ditambahkan.`);
     });
 
-    document.getElementById("btnReset").addEventListener("click", async () => {
-      try {
-        initState();
-        await clearSessionDb();
-        document.getElementById("progressWrap").style.display = "none";
-        const msg = "Semua foto, area tambahan, dan data tersimpan telah direset.";
-        document.getElementById("statusMsg").textContent = msg;
-        showNotif("info", msg);
-      } catch (err) {
-        showNotif("error", `Gagal mereset data: ${err.message || err}`, 0);
-      }
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      render();
     });
 
-    (async function boot() {
-      initState();
-      const restored = await loadSessionFromDb();
-      if (restored && allPhotos.length > 0) {
-        renderAll();
-        const msg = `Sesi sebelumnya dipulihkan otomatis (${allPhotos.length} foto tersimpan).`;
-        document.getElementById("statusMsg").textContent = msg;
-        showNotif("success", msg);
-      }
-    })();
+    document.getElementById("btnClearFilter").addEventListener("click", () => {
+      activeFilterId = "ALL";
+      searchQuery = "";
+      document.getElementById("searchInput").value = "";
+      render();
+    });
+
+    document.getElementById("multiFiles").addEventListener("change", (e) => {
+      processBatch(e.target.files);
+      e.target.value = "";
+    });
+
+    document.getElementById("folderFiles").addEventListener("change", (e) => {
+      processBatch(e.target.files);
+      e.target.value = "";
+    });
+
+    const dz = document.getElementById("dropZone");
+    dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("dragover"); });
+    dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+    dz.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dz.classList.remove("dragover");
+      processBatch(e.dataTransfer.files);
+    });
+
+    document.getElementById("btnExportCsv").addEventListener("click", () => {
+      const periode = document.getElementById("metaPeriode").value || "November 2026";
+      const rows = [["Periode", "Kategori", "Nama File", "Alasan Deteksi Visual", "Catatan"]];
+      photos.forEach((p) => {
+        const cat = categories.find((c) => c.id === p.categoryId);
+        rows.push([
+          periode,
+          cat ? cat.name : p.categoryId,
+          p.fileName,
+          p.reason || "",
+          p.note || ""
+        ]);
+      });
+      const csv = rows.map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("
+");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Rekap_Filter_Visual_CS_INKES_${periode.replace(/\s+/g, "_")}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setStatus("Rekap CSV berhasil diunduh.");
+    });
+
+    document.getElementById("btnResetAll").addEventListener("click", () => {
+      photos = [];
+      activeFilterId = "ALL";
+      document.getElementById("progressBox").style.display = "none";
+      render();
+      setStatus("Semua foto telah direset.");
+    });
+
+    render();
   </script>
 </body>
 </html>
