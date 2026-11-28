@@ -5,46 +5,75 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Web Filter Visual Fleksibel &amp; Rekap CS INKES</title>
   <style>
+    :root {
+      --cs-navy: #102C57;
+      --cs-navy-dark: #0A1D3A;
+      --cs-maroon: #8B1522;
+      --cs-maroon-dark: #690E18;
+      --cs-gold: #F2B705;
+      --cs-gold-soft: #FFF8E1;
+      --cs-bg: #F6F4EF;
+      --cs-card: #FFFFFF;
+      --cs-border: #D6D0C4;
+      --cs-text: #102C57;
+      --cs-muted: #475569;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: "Segoe UI", Calibri, Arial, sans-serif;
-      background: #f1f5f9;
-      color: #0f172a;
+      background: var(--cs-bg);
+      color: var(--cs-text);
       line-height: 1.5;
       padding: 20px 14px 56px;
     }
     .container { max-width: 1080px; margin: 0 auto; }
 
     .topbar {
-      background: #0f172a;
+      background: linear-gradient(135deg, var(--cs-navy-dark) 0%, var(--cs-navy) 65%, var(--cs-maroon-dark) 100%);
       color: #ffffff;
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 16px 20px;
       margin-bottom: 16px;
+      border-bottom: 4px solid var(--cs-gold);
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 12px;
     }
-    .topbar h1 { font-size: 1.2rem; font-weight: 700; }
-    .topbar p { font-size: 0.86rem; color: #cbd5e1; margin-top: 2px; }
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand-logo {
+      flex-shrink: 0;
+      width: 56px;
+      height: 56px;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 4px;
+      border: 2px solid var(--cs-gold);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+    }
+    .topbar h1 { font-size: 1.2rem; font-weight: 700; letter-spacing: 0.2px; }
+    .topbar p { font-size: 0.85rem; color: #f8fafc; opacity: 0.92; margin-top: 2px; }
     .topbar-badge {
-      background: #1e293b;
-      border: 1px solid #475569;
-      color: #e2e8f0;
+      background: var(--cs-gold);
+      color: var(--cs-navy-dark);
       font-size: 0.78rem;
-      font-weight: 600;
-      padding: 5px 10px;
+      font-weight: 700;
+      padding: 5px 12px;
       border-radius: 999px;
     }
 
     .card {
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
+      background: var(--cs-card);
+      border: 1px solid var(--cs-border);
+      border-radius: 10px;
       padding: 16px 18px;
       margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(16, 44, 87, 0.04);
     }
     .card-title {
       display: flex;
@@ -54,10 +83,10 @@
       gap: 8px;
       margin-bottom: 12px;
       padding-bottom: 8px;
-      border-bottom: 1px solid #e2e8f0;
+      border-bottom: 2px solid var(--cs-gold-soft);
     }
-    .card-title h2 { font-size: 1rem; color: #0f172a; }
-    .hint { font-size: 0.82rem; color: #475569; }
+    .card-title h2 { font-size: 1rem; color: var(--cs-navy); font-weight: 700; }
+    .hint { font-size: 0.82rem; color: var(--cs-muted); }
 
     .rules-grid {
       display: grid;
@@ -66,26 +95,27 @@
       margin-bottom: 14px;
     }
     .rule-item {
-      border: 1px solid #cbd5e1;
-      border-left: 4px solid #1e3a5f;
+      border: 1px solid var(--cs-border);
+      border-left: 4px solid var(--cs-maroon);
       border-radius: 6px;
       padding: 10px 12px;
-      background: #f8fafc;
+      background: #FCFBF8;
     }
-    .rule-item strong { display: block; font-size: 0.88rem; color: #0f172a; margin-bottom: 2px; }
+    .rule-item:nth-child(even) { border-left-color: var(--cs-navy); }
+    .rule-item strong { display: block; font-size: 0.88rem; color: var(--cs-navy); margin-bottom: 2px; }
     .rule-item span { font-size: 0.79rem; color: #334155; }
 
     .upload-zone {
-      border: 2px dashed #64748b;
+      border: 2px dashed var(--cs-navy);
       border-radius: 8px;
       padding: 18px;
       text-align: center;
-      background: #f8fafc;
+      background: #FCFBF8;
       transition: background 0.15s ease, border-color 0.15s ease;
     }
     .upload-zone.dragover {
-      background: #eff6ff;
-      border-color: #1d4ed8;
+      background: var(--cs-gold-soft);
+      border-color: var(--cs-maroon);
     }
     .btn-row {
       display: flex;
@@ -96,21 +126,21 @@
     }
     button {
       padding: 8px 14px;
-      border: 1px solid #0f172a;
+      border: 1px solid var(--cs-navy);
       border-radius: 6px;
       background: #ffffff;
-      color: #0f172a;
+      color: var(--cs-navy);
       font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
     }
-    button:hover { background: #f1f5f9; }
+    button:hover { background: var(--cs-gold-soft); }
     button.primary {
-      background: #1e3a5f;
-      border-color: #1e3a5f;
+      background: var(--cs-maroon);
+      border-color: var(--cs-maroon);
       color: #ffffff;
     }
-    button.primary:hover { background: #162c47; }
+    button.primary:hover { background: var(--cs-maroon-dark); }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
     button.sm { padding: 4px 9px; font-size: 0.76rem; }
 
@@ -129,8 +159,8 @@
       display: none;
       margin-top: 14px;
       padding: 12px 14px;
-      border: 1px solid #94a3b8;
-      border-left: 5px solid #1e3a5f;
+      border: 1px solid var(--cs-border);
+      border-left: 5px solid var(--cs-maroon);
       border-radius: 8px;
       background: #ffffff;
       text-align: left;
@@ -143,7 +173,7 @@
       gap: 8px;
       font-size: 0.82rem;
       font-weight: 700;
-      color: #0f172a;
+      color: var(--cs-navy);
       margin-bottom: 6px;
     }
     .bar-bg {
@@ -156,7 +186,7 @@
     .bar-fill {
       height: 100%;
       width: 0%;
-      background: #1e3a5f;
+      background: linear-gradient(90deg, var(--cs-navy), var(--cs-maroon));
       transition: width 0.2s ease;
     }
     .progress-label { font-size: 0.82rem; font-weight: 600; color: #1e293b; margin-top: 6px; }
@@ -167,8 +197,8 @@
       font-family: monospace;
       font-size: 0.74rem;
       color: #334155;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
+      background: #FCFBF8;
+      border: 1px solid var(--cs-border);
       border-radius: 6px;
       padding: 6px 8px;
       white-space: pre-line;
@@ -201,18 +231,18 @@
       padding: 5px 11px;
       border-radius: 999px;
       font-size: 0.8rem;
-      border: 1px solid #94a3b8;
+      border: 1px solid var(--cs-navy);
       background: #ffffff;
-      color: #1e293b;
+      color: var(--cs-navy);
     }
     .pill-btn.active {
-      background: #1e3a5f;
-      border-color: #1e3a5f;
+      background: var(--cs-navy);
+      border-color: var(--cs-navy);
       color: #ffffff;
     }
 
     .group-section {
-      border: 1px solid #cbd5e1;
+      border: 1px solid var(--cs-border);
       border-radius: 8px;
       padding: 14px;
       margin-bottom: 14px;
@@ -226,12 +256,13 @@
       gap: 8px;
       margin-bottom: 10px;
       padding-bottom: 8px;
-      border-bottom: 1px solid #e2e8f0;
+      border-bottom: 1px solid var(--cs-border);
     }
-    .group-title { font-size: 0.96rem; font-weight: 700; color: #0f172a; }
+    .group-title { font-size: 0.96rem; font-weight: 700; color: var(--cs-navy); }
     .group-count {
-      background: #eef2f6;
-      color: #1e3a5f;
+      background: var(--cs-gold-soft);
+      color: var(--cs-maroon);
+      border: 1px solid var(--cs-gold);
       font-size: 0.78rem;
       font-weight: 700;
       padding: 3px 9px;
@@ -244,10 +275,10 @@
       gap: 12px;
     }
     .photo-card {
-      border: 1px solid #cbd5e1;
+      border: 1px solid var(--cs-border);
       border-radius: 6px;
       padding: 8px;
-      background: #f8fafc;
+      background: #FCFBF8;
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -257,21 +288,21 @@
       height: 135px;
       object-fit: cover;
       border-radius: 4px;
-      border: 1px solid #cbd5e1;
+      border: 1px solid var(--cs-border);
       background: #ffffff;
     }
     .fname {
       font-size: 0.78rem;
       font-weight: 700;
-      color: #0f172a;
+      color: var(--cs-navy);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .v-tag {
       font-size: 0.73rem;
-      color: #1e3a5f;
-      background: #eef2f6;
+      color: var(--cs-navy);
+      background: var(--cs-gold-soft);
       border-radius: 4px;
       padding: 3px 6px;
     }
@@ -298,30 +329,186 @@
       gap: 10px;
       margin-bottom: 12px;
     }
-    .meta-inputs label { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; font-weight: 600; }
+    .meta-inputs label { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; font-weight: 600; color: var(--cs-navy); }
     .meta-inputs input {
       padding: 7px 9px;
       border: 1px solid #94a3b8;
       border-radius: 6px;
       font-size: 0.85rem;
     }
-    .status-box { font-size: 0.85rem; font-weight: 600; color: #1e3a5f; margin-top: 8px; }
+    .status-box { font-size: 0.85rem; font-weight: 600; color: var(--cs-maroon); margin-top: 8px; }
+
+    .live-process-banner {
+      display: none;
+      position: sticky;
+      top: 8px;
+      z-index: 50;
+      margin-bottom: 14px;
+      padding: 12px 16px;
+      background: var(--cs-navy-dark);
+      color: #ffffff;
+      border: 2px solid var(--cs-gold);
+      border-radius: 8px;
+      box-shadow: 0 6px 18px rgba(16, 44, 87, 0.24);
+    }
+    .live-process-banner.active { display: block; }
+    .lpb-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+    .lpb-sub {
+      font-size: 0.8rem;
+      color: #f8fafc;
+      margin-top: 4px;
+    }
+    .lpb-bar {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .lpb-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--cs-gold);
+      transition: width 0.2s ease;
+    }
+
+    .cs-toast-popup {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 9999;
+      max-width: 360px;
+      background: var(--cs-navy-dark);
+      color: #ffffff;
+      border: 2px solid var(--cs-gold);
+      border-left: 6px solid var(--cs-maroon);
+      border-radius: 10px;
+      padding: 12px 14px;
+      box-shadow: 0 10px 26px rgba(10, 29, 58, 0.35);
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      animation: csPopIn 0.2s ease-out;
+    }
+    .cs-toast-popup.show { display: flex; }
+    .cs-toast-popup.error {
+      border-color: #f87171;
+      border-left-color: var(--cs-maroon);
+    }
+    .cs-toast-popup.success {
+      border-color: var(--cs-gold);
+      border-left-color: #16a34a;
+    }
+    .cs-toast-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--cs-gold);
+    }
+    .cs-toast-body {
+      font-size: 0.8rem;
+      color: #f8fafc;
+      line-height: 1.4;
+    }
+    .cs-toast-close {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 1rem;
+      line-height: 1;
+      padding: 0 2px;
+      cursor: pointer;
+    }
+    .cs-toast-close:hover { background: transparent; color: var(--cs-gold); }
+    @keyframes csPopIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
     @media print {
       body { background: #ffffff; padding: 0; }
-      .topbar, .upload-zone, .toolbar-flex, .filter-pills, #sec-upload, #sec-export .no-print { display: none !important; }
+      .topbar, .upload-zone, .toolbar-flex, .filter-pills, #sec-upload, #sec-export .no-print, .live-process-banner, .cs-toast-popup { display: none !important; }
       .card, .group-section { border: 1px solid #cbd5e1; break-inside: avoid; }
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <header class="topbar">
-      <div>
-        <h1>Web Pemfilteran Visual Fleksibel CS INKES</h1>
-        <p>Deteksi visual otomatis (tangga, koridor, ruangan kelas/dosen, toilet, area umum) + kategori fleksibel &amp; pindah manual</p>
+    <div class="cs-toast-popup" id="csToastPopup" role="alert" aria-live="assertive">
+      <div class="cs-toast-head">
+        <span id="csToastTitle">Notifikasi Sistem</span>
+        <button type="button" class="cs-toast-close" aria-label="Tutup notifikasi" onclick="hideToastPopup()">&times;</button>
       </div>
-      <span class="topbar-badge">Mode Visual Fleksibel</span>
+      <div class="cs-toast-body" id="csToastMsg"></div>
+    </div>
+
+    <div class="live-process-banner" id="liveProcessBanner" role="status" aria-live="assertive">
+      <div class="lpb-row">
+        <span id="lpbTitle">Sedang Memproses Foto...</span>
+        <span id="lpbPct">0%</span>
+      </div>
+      <div class="lpb-sub" id="lpbDetail">Menyiapkan daftar file...</div>
+      <div class="lpb-bar"><div class="lpb-fill" id="lpbFill"></div></div>
+    </div>
+
+    <header class="topbar">
+      <div class="brand-wrap">
+        <svg class="brand-logo" viewBox="0 0 220 220" width="54" height="54" role="img" aria-label="Logo CS-INKES" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <clipPath id="emblemClip">
+              <path d="M110 12 C122 24, 134 26, 146 20 C150 38, 162 48, 182 48 C178 66, 186 80, 204 88 C192 104, 194 120, 206 134 C190 144, 184 158, 188 176 C170 176, 156 184, 148 202 C132 192, 116 192, 110 206 C104 192, 88 192, 72 202 C64 184, 50 176, 32 176 C36 158, 30 144, 14 134 C26 120, 28 104, 16 88 C34 80, 42 66, 38 48 C58 48, 70 38, 74 20 C86 26, 98 24, 110 12 Z" />
+            </clipPath>
+          </defs>
+          <g clip-path="url(#emblemClip)">
+            <polygon points="110,115 0,0 220,0" fill="#8B1522" />
+            <polygon points="110,115 0,0 0,220 110,220" fill="#102C57" />
+            <polygon points="110,115 220,0 220,220 110,220" fill="#F2B705" />
+
+            <line x1="110" y1="115" x2="110" y2="8" stroke="#FFFFFF" stroke-width="5" />
+            <line x1="110" y1="115" x2="18" y2="172" stroke="#FFFFFF" stroke-width="5" />
+            <line x1="110" y1="115" x2="202" y2="172" stroke="#FFFFFF" stroke-width="5" />
+
+            <path d="M101 50 L118 50 L118 57 L101 57 Z" fill="#FFFFFF" />
+            <path d="M105 50 L105 43 C105 40, 108 38, 113 38 L124 38 L124 44 L115 44 L115 50 Z" fill="#FFFFFF" />
+            <path d="M126 39 L136 33 M127 42 L138 40 M126 45 L136 48" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" />
+            <path d="M101 59 L118 59 L126 82 C128 88, 125 95, 118 96 L101 96 C94 95, 91 88, 93 82 Z" fill="#FFFFFF" />
+
+            <path d="M55 112 L74 152 L68 155 L49 115 Z" fill="#FFFFFF" />
+            <path d="M62 153 L86 144 L98 172 C92 174, 87 172, 84 166 L80 175 C75 175, 72 172, 71 167 L66 177 C61 176, 59 172, 60 166 Z" fill="#FFFFFF" />
+
+            <g transform="translate(148, 138) rotate(-32)">
+              <rect x="-24" y="-12" width="48" height="6" rx="2" fill="#FFFFFF" />
+              <rect x="-18" y="-6" width="36" height="4" rx="1" fill="#FFFFFF" />
+              <rect x="-3" y="-2" width="6" height="28" rx="2" fill="#FFFFFF" />
+            </g>
+
+            <path d="M84 68 L86 73 L91 75 L86 77 L84 82 L82 77 L77 75 L82 73 Z" fill="#FFFFFF" />
+            <path d="M136 66 L138 71 L143 73 L138 75 L136 80 L134 75 L129 73 L134 71 Z" fill="#FFFFFF" />
+            <path d="M137 87 L138.5 91 L142.5 92.5 L138.5 94 L137 98 L135.5 94 L131.5 92.5 L135.5 91 Z" fill="#FFFFFF" />
+            <path d="M88 122 L90 127 L95 129 L90 131 L88 136 L86 131 L81 129 L86 127 Z" fill="#FFFFFF" />
+            <path d="M95 140 L96.5 144 L100.5 145.5 L96.5 147 L95 151 L93.5 147 L89.5 145.5 L93.5 144 Z" fill="#FFFFFF" />
+            <path d="M136 122 L138 127 L143 129 L138 131 L136 136 L134 131 L129 129 L134 127 Z" fill="#FFFFFF" />
+
+            <circle cx="110" cy="112" r="66" fill="none" stroke="#FFFFFF" stroke-width="5.5" />
+          </g>
+        </svg>
+        <div>
+          <h1>Web Pemfilteran Visual Fleksibel CS-INKES</h1>
+          <p>Deteksi visual otomatis (tangga, koridor, ruangan kelas/dosen, toilet, area umum) + kategori fleksibel &amp; pindah manual</p>
+        </div>
+      </div>
+      <span class="topbar-badge">CS-INKES Visual Filter</span>
     </header>
 
     <section class="card" id="sec-upload">
@@ -355,8 +542,8 @@
         <input type="file" id="folderFiles" accept="image/*" webkitdirectory directory multiple style="display:none;" />
 
         <div class="btn-row">
-          <button type="button" class="primary" onclick="document.getElementById('multiFiles').click()">Pilih Banyak Foto</button>
-          <button type="button" onclick="document.getElementById('folderFiles').click()">Pilih Satu Folder</button>
+          <button type="button" class="primary" onclick="syncProgress(1, 'Membuka Pemilih Foto...', 'Silakan pilih satu atau beberapa foto dari galeri/file.', true); document.getElementById('multiFiles').click()">Pilih Banyak Foto</button>
+          <button type="button" onclick="syncProgress(1, 'Membuka Pemilih Folder...', 'Silakan pilih folder yang berisi foto.', true); document.getElementById('folderFiles').click()">Pilih Satu Folder</button>
         </div>
 
         <div class="options-row">
@@ -428,6 +615,58 @@
     let photos = [];
     let activeFilterId = "ALL";
     let searchQuery = "";
+    let csToastTimer = null;
+
+    function showToastPopup(title, message, type = "info") {
+      const el = document.getElementById("csToastPopup");
+      const tEl = document.getElementById("csToastTitle");
+      const mEl = document.getElementById("csToastMsg");
+      if (!el || !tEl || !mEl) return;
+      tEl.textContent = title || "Notifikasi";
+      mEl.textContent = message || "";
+      el.classList.remove("error", "success", "show");
+      if (type === "error") el.classList.add("error");
+      if (type === "success") el.classList.add("success");
+      el.classList.add("show");
+      if (csToastTimer) clearTimeout(csToastTimer);
+      csToastTimer = setTimeout(() => {
+        el.classList.remove("show");
+      }, 5000);
+    }
+
+    function hideToastPopup() {
+      const el = document.getElementById("csToastPopup");
+      if (el) el.classList.remove("show");
+    }
+
+    function syncProgress(pct, title, detail, show) {
+      const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+      const banner = document.getElementById("liveProcessBanner");
+      const lpbTitle = document.getElementById("lpbTitle");
+      const lpbPct = document.getElementById("lpbPct");
+      const lpbDetail = document.getElementById("lpbDetail");
+      const lpbFill = document.getElementById("lpbFill");
+
+      const box = document.getElementById("progressBox");
+      const bar = document.getElementById("progressBar");
+      const pctEl = document.getElementById("progressPct");
+      const titleEl = document.getElementById("progressTitle");
+      const label = document.getElementById("progressLabel");
+
+      if (show) {
+        if (banner) { banner.classList.add("active"); banner.style.display = "block"; }
+        if (box) { box.classList.add("active"); box.style.display = "block"; }
+      }
+      if (lpbTitle && title) lpbTitle.textContent = title;
+      if (lpbPct) lpbPct.textContent = clamped + "%";
+      if (lpbDetail && detail) lpbDetail.textContent = detail;
+      if (lpbFill) lpbFill.style.width = clamped + "%";
+
+      if (titleEl && title) titleEl.textContent = title;
+      if (pctEl) pctEl.textContent = clamped + "%";
+      if (label && detail) label.textContent = detail;
+      if (bar) bar.style.width = clamped + "%";
+    }
 
     function setStatus(msg) {
       document.getElementById("statusBox").textContent = msg;
@@ -437,8 +676,7 @@
       const logEl = document.getElementById("liveLog");
       if (!logEl) return;
       const now = new Date().toLocaleTimeString("id-ID", { hour12: false });
-      logEl.textContent = `[${now}] ${msg}
-` + logEl.textContent.slice(0, 1200);
+      logEl.textContent = `[${now}] ${msg}\n` + logEl.textContent.slice(0, 1200);
     }
 
     function compressPhoto(file, compress) {
@@ -542,16 +780,16 @@
         }
       }
 
-      if (/ TANGGA /.test(upper)) {
+      if (/\bTANGGA\b/.test(upper)) {
         return { categoryId: "TANGGA", reason: "Terdeteksi area/aktivitas tangga" };
       }
-      if (/ KORIDOR | KOLIDOR | LORONG /.test(upper)) {
+      if (/\bKORIDOR\b|\bKOLIDOR\b|\bLORONG\b/.test(upper)) {
         return { categoryId: "KORIDOR", reason: "Terdeteksi area/aktivitas koridor" };
       }
-      if (/ KELAS | DOSEN | RUANG | RUANGAN | KANTOR | LAB /.test(upper)) {
+      if (/\bKELAS\b|\bDOSEN\b|\bRUANG\b|\bRUANGAN\b|\bKANTOR\b|\bLAB\b/.test(upper)) {
         return { categoryId: "KELAS_DOSEN", reason: "Terdeteksi ruangan kelas/dosen/kerja" };
       }
-      if (/ TOILET | KAMAR\s*MANDI | WC | WASTAFEL /.test(upper)) {
+      if (/\bTOILET\b|\bKAMAR\s*MANDI\b|\bWC\b|\bWASTAFEL\b/.test(upper)) {
         return { categoryId: "TOILET", reason: "Terdeteksi area toilet/kamar mandi" };
       }
 
@@ -580,17 +818,7 @@
 
     async function processBatch(fileList) {
       const box = document.getElementById("progressBox");
-      const bar = document.getElementById("progressBar");
-      const pctEl = document.getElementById("progressPct");
-      const titleEl = document.getElementById("progressTitle");
-      const label = document.getElementById("progressLabel");
-
-      box.classList.add("active");
-      box.style.display = "block";
-      bar.style.width = "5%";
-      if (pctEl) pctEl.textContent = "5%";
-      if (titleEl) titleEl.textContent = "Memeriksa File Terpilih...";
-      label.textContent = "Membaca daftar foto/folder yang dipilih...";
+      syncProgress(5, "Memeriksa File Terpilih...", "Membaca daftar foto/folder yang dipilih...", true);
       appendLiveLog(`Menerima ${fileList ? fileList.length : 0} item input.`);
       box.scrollIntoView({ behavior: "smooth", block: "nearest" });
 
@@ -598,14 +826,15 @@
         (f.type && f.type.startsWith("image/")) || /\.(jpe?g|png|webp|bmp|gif)$/i.test(f.name)
       );
       if (!files.length) {
-        if (titleEl) titleEl.textContent = "Tidak Ada Gambar Valid";
-        label.textContent = "Tidak ada file gambar valid yang terdeteksi dari pilihan tersebut.";
+        syncProgress(0, "Tidak Ada Gambar Valid", "Tidak ada file gambar valid yang terdeteksi dari pilihan tersebut.", true);
         appendLiveLog("Tidak ada file gambar valid.");
         setStatus("Tidak ada file gambar valid yang dipilih.");
+        showToastPopup("Gagal Upload / File Tidak Valid", "Tidak ada file gambar valid yang terdeteksi.", "error");
         return;
       }
 
-      if (titleEl) titleEl.textContent = `Memproses ${files.length} Foto`;
+      syncProgress(8, `Memproses ${files.length} Foto`, `Menyiapkan analisis untuk ${files.length} file gambar...`, true);
+      showToastPopup("Upload Sedang Berlangsung", `Memproses ${files.length} foto secara otomatis...`, "info");
       appendLiveLog(`Ditemukan ${files.length} file gambar siap diproses.`);
 
       const useCv = document.getElementById("optCv").checked;
@@ -615,7 +844,7 @@
       let worker = null;
       let skipped = 0;
       if (useOcr && typeof Tesseract !== "undefined" && Tesseract.createWorker) {
-        label.textContent = "Menyiapkan pembaca teks pendukung (opsional)...";
+        syncProgress(10, `Memproses ${files.length} Foto`, "Menyiapkan pembaca teks pendukung (opsional)...", true);
         appendLiveLog("Menyiapkan OCR pendukung (batas waktu 7 detik)...");
         try {
           worker = await Promise.race([
@@ -632,9 +861,7 @@
       for (let i = 0; i < files.length; i++) {
         const f = files[i];
         const pct = Math.round(((i + 1) / files.length) * 100);
-        bar.style.width = pct + "%";
-        if (pctEl) pctEl.textContent = pct + "%";
-        label.textContent = `Memproses ${i + 1} dari ${files.length}: ${f.name}`;
+        syncProgress(pct, `Memproses Foto ${i + 1}/${files.length}`, `Sedang menganalisis: ${f.name}`, true);
         appendLiveLog(`[${i + 1}/${files.length}] Menganalisis ${f.name}...`);
 
         try {
@@ -663,7 +890,9 @@
           render();
         } catch (err) {
           skipped++;
-          appendLiveLog(`-> Dilewati (${f.name}): ${err && err.message ? err.message : "gagal baca"}`);
+          const reasonMsg = err && err.message ? err.message : "gagal dibaca";
+          appendLiveLog(`-> Dilewati (${f.name}): ${reasonMsg}`);
+          showToastPopup("Gagal Memproses Foto", `File "${f.name}" dilewati: ${reasonMsg}`, "error");
           console.warn("Lewati file:", f.name, err);
         }
       }
@@ -671,14 +900,16 @@
       if (worker) {
         try { await worker.terminate(); } catch (_) {}
       }
-      bar.style.width = "100%";
-      if (pctEl) pctEl.textContent = "100%";
-      if (titleEl) titleEl.textContent = "Pemfilteran Visual Selesai";
-      label.textContent = `Selesai memproses ${files.length} foto (berhasil: ${photos.length - skipped}, dilewati: ${skipped}).`;
+      syncProgress(100, "Pemfilteran Visual Selesai", `Selesai memproses ${files.length} foto (berhasil: ${photos.length - skipped}, dilewati: ${skipped}).`, true);
       appendLiveLog(`Selesai! Berhasil: ${photos.length - skipped}, dilewati: ${skipped}.`);
       setStatus(skipped > 0
         ? `Selesai: ${photos.length - skipped} foto dikelompokkan, ${skipped} foto dilewati (misalnya format tidak didukung browser).`
         : `Berhasil mengelompokkan ${photos.length} foto secara otomatis.`
+      );
+      showToastPopup(
+        skipped > 0 ? "Upload Selesai (Ada File Dilewati)" : "Upload & Filter Selesai",
+        skipped > 0 ? `${photos.length - skipped} foto berhasil, ${skipped} foto dilewati.` : `${photos.length} foto berhasil dikelompokkan.`,
+        skipped > 0 ? "error" : "success"
       );
     }
 
@@ -794,8 +1025,8 @@
     });
 
     document.getElementById("multiFiles").addEventListener("change", (e) => {
-      const box = document.getElementById("progressBox");
-      if (box) { box.classList.add("active"); box.style.display = "block"; }
+      syncProgress(3, "File Foto Dipilih", "Menyiapkan antrean foto...", true);
+      showToastPopup("Menyiapkan Upload", "Menyiapkan antrean foto yang dipilih...", "info");
       appendLiveLog("Tombol 'Pilih Banyak Foto' merespons pilihan file.");
       const selected = Array.from(e.target.files || []);
       e.target.value = "";
@@ -803,8 +1034,8 @@
     });
 
     document.getElementById("folderFiles").addEventListener("change", (e) => {
-      const box = document.getElementById("progressBox");
-      if (box) { box.classList.add("active"); box.style.display = "block"; }
+      syncProgress(3, "Folder Foto Dipilih", "Membaca isi folder yang dipilih...", true);
+      showToastPopup("Menyiapkan Folder", "Membaca isi folder yang dipilih...", "info");
       appendLiveLog("Tombol 'Pilih Satu Folder' merespons pilihan folder.");
       const selected = Array.from(e.target.files || []);
       e.target.value = "";
@@ -833,8 +1064,7 @@
           p.note || ""
         ]);
       });
-      const csv = rows.map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("
-");
+      const csv = rows.map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\n");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -843,6 +1073,7 @@
       a.click();
       URL.revokeObjectURL(url);
       setStatus("Rekap CSV berhasil diunduh.");
+      showToastPopup("Ekspor Berhasil", "Rekap CSV berhasil diunduh.", "success");
     });
 
     document.getElementById("btnResetAll").addEventListener("click", () => {
@@ -851,8 +1082,11 @@
       const pb = document.getElementById("progressBox");
       pb.classList.remove("active");
       pb.style.display = "none";
+      const lpb = document.getElementById("liveProcessBanner");
+      if (lpb) { lpb.classList.remove("active"); lpb.style.display = "none"; }
       render();
       setStatus("Semua foto telah direset.");
+      showToastPopup("Sesi Direset", "Semua foto telah dihapus dari daftar.", "info");
     });
 
     render();
@@ -863,14 +1097,15 @@
       const sb = document.getElementById("statusBox");
       if (sb) sb.textContent = "Terjadi kendala skrip: " + (e.message || "kesalahan tidak diketahui");
       if (typeof appendLiveLog === "function") appendLiveLog("ERROR: " + (e.message || "kesalahan skrip"));
+      if (typeof showToastPopup === "function") showToastPopup("Terjadi Error", e.message || "Kesalahan tidak diketahui", "error");
     });
     window.addEventListener("unhandledrejection", function(e) {
       const msg = e.reason && e.reason.message ? e.reason.message : e.reason || "cek koneksi/format file";
       const sb = document.getElementById("statusBox");
       if (sb) sb.textContent = "Proses tertunda/gagal: " + msg;
       if (typeof appendLiveLog === "function") appendLiveLog("PROMISE GAGAL: " + msg);
+      if (typeof showToastPopup === "function") showToastPopup("Proses Gagal / Tertunda", String(msg), "error");
     });
   </script>
 </body>
 </html>
-
