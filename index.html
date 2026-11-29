@@ -81,8 +81,8 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
       <div class="flex items-center gap-3.5">
         <div id="headerLogoContainer" class="w-14 h-14 bg-white rounded-lg p-1.5 border-2 border-[#D49B1A] shadow-sm flex items-center justify-center shrink-0 overflow-hidden">
-          <img id="repoLogoImg" src="./inkes.png" alt="Logo InKes" class="w-full h-full object-contain hidden" />
-          <svg id="defaultInkesSvg" viewBox="0 0 220 220" width="46" height="46" xmlns="http://www.w3.org/2000/svg">
+          <img id="repoLogoImg" src="./Picsart_26-11-02_07-27-49-998.png" alt="Logo CS In-House" class="w-full h-full object-contain" />
+          <svg id="defaultInkesSvg" viewBox="0 0 220 220" width="46" height="46" xmlns="http://www.w3.org/2000/svg" class="hidden">
             <defs>
               <clipPath id="emblemClip">
                 <path d="M110 12 C122 24, 134 26, 146 20 C150 38, 162 48, 182 48 C178 66, 186 80, 204 88 C192 104, 194 120, 206 134 C190 144, 184 158, 188 176 C170 176, 156 184, 148 202 C132 192, 116 192, 110 206 C104 192, 88 192, 72 202 C64 184, 50 176, 32 176 C36 158, 30 144, 14 134 C26 120, 28 104, 16 88 C34 80, 42 66, 38 48 C58 48, 70 38, 74 20 C86 26, 98 24, 110 12 Z" />
@@ -697,7 +697,7 @@
       if (leftResult) {
         leftLogoPngDataUrl = leftResult.dataUrl;
         leftLogoAspect = leftResult.aspect;
-        repoImgEl.src = leftLogoPngDataUrl;
+        repoImgEl.src = './Picsart_26-11-02_07-27-49-998.png';
         repoImgEl.classList.remove('hidden');
         if (svgEl) svgEl.classList.add('hidden');
       } else {
