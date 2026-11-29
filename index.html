@@ -51,12 +51,13 @@
     <p id="csToastMsg" class="text-xs text-slate-100 mt-1"></p>
   </div>
 
-  <!-- Header Utama dengan Emblem CS-INKES -->
+  <!-- Header Utama -->
   <header class="topbar-gradient text-white shadow-lg sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
       <div class="flex items-center gap-3.5">
-        <!-- SVG Emblem Resmi CS-INKES (Bisa diganti otomatis saat user upload Logo InKes) -->
+        <!-- Logo diambil otomatis dari repositori (./logo-inkes.png) dengan fallback emblem SVG -->
         <div id="headerLogoContainer" class="w-14 h-14 bg-white rounded-xl p-1 border-2 border-[#F2B705] shadow flex items-center justify-center shrink-0 overflow-hidden">
+          <img id="repoLogoImg" src="./logo-inkes.png" alt="Logo InKes" class="w-full h-full object-contain hidden" />
           <svg id="defaultInkesSvg" viewBox="0 0 220 220" width="48" height="48" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <clipPath id="emblemClip">
@@ -87,7 +88,7 @@
         </div>
         <div>
           <h1 class="text-base sm:text-lg font-bold tracking-tight">Web Filter Visual & Laporan Bulanan CS-INKES</h1>
-          <p class="text-xs text-slate-200">Institut Kesehatan Widya Dharma Husada Tangerang — Pengelompokan Area, Sampel Foto & Arsip Drive</p>
+          <p class="text-xs text-slate-200">Upload HP &rarr; Filter Otomatis per Area &rarr; Auto-Upload ke Folder Google Drive &rarr; Ekspor PDF/Excel</p>
         </div>
       </div>
 
@@ -104,106 +105,93 @@
 
   <main class="max-w-7xl mx-auto px-4 mt-6 space-y-6">
 
-    <!-- 1. Panel Pengaturan Kop Logo InKes, Identitas Laporan & Tools Link Google Drive -->
-    <section class="bg-white rounded-xl shadow-sm border border-[#D6D0C4] p-5">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-4 border-b-2 border-[#FFF8E1]">
+    <!-- 1. Identitas Laporan, Logo Repositori & Konfigurasi Auto-Upload Google Drive -->
+    <section class="bg-white rounded-xl shadow-sm border border-[#D6D0C4] p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b-2 border-[#FFF8E1]">
         <h2 class="text-sm font-bold uppercase tracking-wider text-[#102C57] flex items-center gap-2">
-          <i data-lucide="award" class="w-4 h-4 text-[#8B1522]"></i> 1. Kop Logo InKes, Identitas & Tools Link Google Drive
+          <i data-lucide="settings-2" class="w-4 h-4 text-[#8B1522]"></i> 1. Identitas Laporan, Logo Repositori & Auto-Upload Google Drive
         </h2>
-        <span class="text-xs text-slate-500">Logo otomatis terpasang di Kop PDF & Excel</span>
+        <span id="repoLogoStatus" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#FFF8E1] border border-[#F2B705] text-[#102C57]">
+          Logo: Mengecek ./logo-inkes.png...
+        </span>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <!-- Upload / Pengaturan Logo InKes (4 Kolom) -->
-        <div class="lg:col-span-4 bg-[#FCFBF8] border border-[#D6D0C4] rounded-xl p-3.5 flex items-center gap-3.5">
-          <div id="logoPreviewBox" class="w-16 h-16 bg-white border border-slate-300 rounded-lg flex items-center justify-center overflow-hidden shrink-0 p-1">
-            <img id="customLogoImg" class="hidden w-full h-full object-contain" alt="Logo InKes" />
-            <span id="logoFallbackBadge" class="text-[10px] text-center font-semibold text-[#102C57] leading-tight">Logo Bawaan<br/>CS-INKES</span>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-[#102C57] mb-1">Periode Bulan / Tahun</label>
+          <input type="text" id="reportPeriod" value="November 2026" class="w-full text-xs sm:text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#102C57] focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-[#102C57] mb-1">Supervisor CS INKES</label>
+          <input type="text" id="reportAuthor" value="Khusnul Adim" class="w-full text-xs sm:text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#102C57] focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-[#102C57] mb-1">Mengetahui / Pimpinan</label>
+          <input type="text" id="reportLeader" placeholder="Nama Pimpinan / Kabag" class="w-full text-xs sm:text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#102C57] focus:outline-none" />
+        </div>
+      </div>
+
+      <!-- Konfigurasi Auto-Upload ke Folder Area Google Drive -->
+      <div class="bg-[#FFF8E1]/60 border border-[#F2B705] rounded-xl p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="text-xs font-bold text-[#102C57] flex items-center gap-1.5">
+            <i data-lucide="cloud-upload" class="w-4 h-4 text-[#8B1522]"></i> Konfigurasi Upload Otomatis Hasil Filter ke Folder Area Google Drive
           </div>
-          <div class="space-y-1.5 flex-1">
-            <div class="text-xs font-bold text-[#102C57]">Logo Kop Laporan (PDF & Excel)</div>
-            <p class="text-[11px] text-slate-500 leading-snug">Otomatis memakai emblem CS-INKES, atau unggah file <code>LOGO INKES.png</code> resmi Anda:</p>
-            <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
-              <label class="cursor-pointer bg-[#102C57] hover:bg-[#0A1D3A] text-white text-[11px] font-semibold px-2.5 py-1 rounded-md transition">
-                Pilih File Logo
-                <input type="file" id="logoFileInput" accept="image/*" class="hidden" onchange="handleLogoUpload(event)" />
-              </label>
-              <button type="button" id="btnResetLogo" onclick="resetLogo()" class="hidden text-[11px] text-rose-700 hover:underline font-semibold px-1.5 py-1">
-                Pakai Default
-              </button>
-            </div>
+          <label class="inline-flex items-center gap-2 text-xs font-bold text-[#102C57] cursor-pointer">
+            <input type="checkbox" id="autoUploadToggle" checked class="w-4 h-4 accent-[#8B1522] rounded" onchange="saveDriveConfig()" />
+            Aktifkan Auto-Upload ke GDrive saat Filter Foto
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+          <div class="lg:col-span-7">
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1">URL Web App Google Apps Script (Penerima Upload GDrive)</label>
+            <input type="url" id="gasWebhookUrl" value="https://script.google.com/macros/s/AKfycbwmRvHhhabxAWxybdmRtno0D3ClaSadrUY65luC5Shzrh17OHFD0yTv41OhbXUK914d/exec" onchange="saveDriveConfig()" class="w-full text-xs sm:text-sm bg-white border border-slate-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-[#102C57] focus:outline-none" />
+          </div>
+          <div class="lg:col-span-5">
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Link / ID Folder Induk Publik GDrive (Opsional)</label>
+            <input type="text" id="rootDriveFolderInput" placeholder="https://drive.google.com/drive/folders/..." onchange="saveDriveConfig()" class="w-full text-xs sm:text-sm bg-white border border-slate-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-[#102C57] focus:outline-none" />
           </div>
         </div>
 
-        <!-- Identitas & Tools Link Google Drive Manual (8 Kolom) -->
-        <div class="lg:col-span-8 space-y-3">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-[#102C57] mb-1">Periode Bulan / Tahun</label>
-              <input type="text" id="reportPeriod" value="November 2026" class="w-full text-xs sm:text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#102C57] focus:outline-none" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-[#102C57] mb-1">Supervisor CS INKES</label>
-              <input type="text" id="reportAuthor" value="Khusnul Adim" class="w-full text-xs sm:text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#102C57] focus:outline-none" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-[#102C57] mb-1">Mengetahui / Pimpinan</label>
-              <input type="text" id="reportLeader" placeholder="Nama Pimpinan / Kabag" class="w-full text-xs sm:text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#102C57] focus:outline-none" />
-            </div>
-          </div>
-
-          <!-- Tools Link Folder Google Drive -->
-          <div class="bg-[#FFF8E1]/60 border border-[#F2B705] rounded-lg p-3">
-            <label class="block text-xs font-bold text-[#102C57] mb-1 flex items-center gap-1.5">
-              <i data-lucide="folder-git-2" class="w-3.5 h-3.5 text-[#8B1522]"></i> Tools Tautan Folder Google Drive (Input Manual)
-            </label>
-            <div class="flex flex-col sm:flex-row gap-2">
-              <input type="url" id="masterDriveLink" placeholder="Tempel link folder Google Drive utama di sini (https://drive.google.com/drive/folders/...)" class="flex-1 text-xs sm:text-sm bg-white border border-slate-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-[#102C57] focus:outline-none" />
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" onclick="applyMasterLinkToEmpty()" class="bg-[#102C57] hover:bg-[#0A1D3A] text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition" title="Isi otomatis baris area yang link Drive-nya masih kosong">
-                  Isi Baris Kosong
-                </button>
-                <button type="button" onclick="applyMasterLinkOverwrite()" class="bg-white hover:bg-slate-100 text-[#102C57] border border-[#102C57] text-xs font-semibold px-3 py-1.5 rounded-lg transition" title="Timpa semua baris area dengan link folder utama ini">
-                  Terapkan Semua
-                </button>
-                <button type="button" onclick="testMasterLink()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold px-2.5 py-1.5 rounded-lg transition" title="Buka & cek link di tab baru">
-                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-                </button>
-              </div>
-            </div>
-            <p class="text-[11px] text-slate-600 mt-1">
-              Anda juga dapat menempelkan link subfolder Google Drive yang berbeda secara manual pada masing-masing kartu area di bawah.
-            </p>
+        <!-- Tools Link Folder per Area (Manual) -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#F2B705]/50">
+          <span class="text-[11px] text-slate-600">
+            Folder area di GDrive akan otomatis dibuat/dipakai sesuai nama area (<code>Area Umum Dalam</code>, <code>Area Umum Luar</code>, <code>Ruangan Kantor</code>, <code>Ruang Khusus</code>, <code>General Cleaning</code>).
+          </span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="applyRootLinkToEmpty()" class="bg-[#102C57] hover:bg-[#0A1D3A] text-white text-[11px] font-semibold px-2.5 py-1 rounded-md transition">
+              Isi Link Kosong di Kartu
+            </button>
+            <button type="button" onclick="openRootDrive()" class="bg-white hover:bg-slate-100 text-[#102C57] border border-[#102C57] text-[11px] font-semibold px-2.5 py-1 rounded-md transition">
+              Buka Folder Induk
+            </button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 2. Deteksi Filter Visual & Klasifikasi Otomatis Foto -->
+    <!-- 2. Upload Foto dari HP / Galeri -> Filter Visual Otomatis -> Auto-Upload ke Folder Area GDrive -->
     <section class="bg-white rounded-xl shadow-sm border border-[#D6D0C4] p-5">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h2 class="text-sm font-bold uppercase tracking-wider text-[#102C57] flex items-center gap-2">
-            <i data-lucide="scan-eye" class="w-4 h-4 text-[#8B1522]"></i> 2. Deteksi Filter Visual & Klasifikasi Aktivitas Otomatis
+            <i data-lucide="smartphone" class="w-4 h-4 text-[#8B1522]"></i> 2. Upload Foto Sekaligus (HP / Galeri) & Filter Otomatis ke Folder Area
           </h2>
           <p class="text-xs text-slate-600 mt-1">
-            Pilih banyak foto atau 1 folder sekaligus. Sistem akan menganalisis fitur visual piksel (undakan tangga, perspektif koridor, komposisi ruang, pencahayaan outdoor/taman) & nama file, lalu menempatkannya sebagai <strong>1 Foto Sampel</strong> per area.
+            Pilih banyak foto sekaligus dari galeri HP/perangkat. Setiap foto akan <strong>difilter otomatis ke area</strong>, dijadikan <strong>1 Foto Sampel</strong> pada area terkait, dan <strong>diunggah otomatis ke subfolder nama area di Google Drive</strong> Anda.
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2 shrink-0">
           <input type="file" id="batchUploadInput" accept="image/*" multiple class="hidden" onchange="handleBatchUpload(event)" />
-          <input type="file" id="folderUploadInput" accept="image/*" webkitdirectory directory multiple class="hidden" onchange="handleBatchUpload(event)" />
-          <button type="button" onclick="document.getElementById('batchUploadInput').click()" class="bg-[#8B1522] hover:bg-[#690E18] text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg shadow flex items-center gap-1.5 transition">
-            <i data-lucide="images" class="w-4 h-4"></i> Pilih Banyak Foto
-          </button>
-          <button type="button" onclick="document.getElementById('folderUploadInput').click()" class="bg-white hover:bg-[#FFF8E1] text-[#102C57] border border-[#102C57] text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg flex items-center gap-1.5 transition">
-            <i data-lucide="folder-up" class="w-4 h-4"></i> Pilih 1 Folder
+          <button type="button" onclick="document.getElementById('batchUploadInput').click()" class="bg-[#8B1522] hover:bg-[#690E18] text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-lg shadow flex items-center gap-2 transition">
+            <i data-lucide="upload-cloud" class="w-4 h-4"></i> Pilih Foto Sekaligus (HP / Galeri)
           </button>
         </div>
       </div>
 
-      <!-- Progress Bar & Log Deteksi Visual -->
-      <div id="progressWrapper" class="hidden mt-4 p-3 bg-[#FCFBF8] border border-[#D6D0C4] border-l-4 border-l-[#8B1522] rounded-lg">
+      <!-- Progress Bar & Log Filter + Auto-Upload -->
+      <div id="progressWrapper" class="hidden mt-4 p-3.5 bg-[#FCFBF8] border border-[#D6D0C4] border-l-4 border-l-[#8B1522] rounded-lg">
         <div class="flex justify-between text-xs font-bold text-[#102C57] mb-1">
           <span id="progressTitle">Memproses foto...</span>
           <span id="progressPct">0%</span>
@@ -211,14 +199,14 @@
         <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
           <div id="progressFill" class="h-full bg-gradient-to-r from-[#102C57] to-[#8B1522] transition-all duration-200" style="width: 0%"></div>
         </div>
-        <div id="detectionLog" class="mt-2 text-[11px] font-mono text-slate-700 max-h-28 overflow-y-auto space-y-0.5"></div>
+        <div id="detectionLog" class="mt-2.5 text-[11px] font-mono text-slate-700 max-h-36 overflow-y-auto space-y-1"></div>
       </div>
     </section>
 
     <!-- 3. Toolbar Daftar Area & Tambah Area / Event -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <h2 class="text-base font-bold text-[#102C57] flex items-center gap-2">
-        <i data-lucide="layers" class="w-5 h-5 text-[#8B1522]"></i> 3. Pengelompokan Area, Sampel Foto (1/Area) & Link Dokumentasi
+        <i data-lucide="layers" class="w-5 h-5 text-[#8B1522]"></i> 3. Kelompok Area, Sampel Foto (1/Area) & Link Folder Google Drive
       </h2>
       <div class="flex flex-wrap items-center gap-2">
         <button type="button" onclick="openAddModal()" class="bg-[#102C57] hover:bg-[#0A1D3A] text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg shadow flex items-center gap-1.5 transition">
@@ -272,7 +260,7 @@
           <textarea id="newActivityDesc" rows="2" placeholder="Uraikan pekerjaan kebersihan yang dilaksanakan..." class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#102C57] focus:outline-none"></textarea>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-[#102C57] mb-1">Link Folder Google Drive (Opsional - Bisa Diisi Nanti)</label>
+          <label class="block text-xs font-semibold text-[#102C57] mb-1">Link Folder Google Drive Area (Manual)</label>
           <input type="url" id="newDriveLink" placeholder="https://drive.google.com/drive/folders/..." class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#102C57] focus:outline-none" />
         </div>
       </div>
@@ -284,7 +272,9 @@
   </div>
 
   <script>
-    // 5 Kategori Baku sesuai permintaan pengguna
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbwmRvHhhabxAWxybdmRtno0D3ClaSadrUY65luC5Shzrh17OHFD0yTv41OhbXUK914d/exec";
+
+    // 5 Kategori Baku
     const DEFAULT_AREAS = [
       {
         id: 'area-dalam',
@@ -344,11 +334,26 @@
       }
     ];
 
-    let areasData = JSON.parse(localStorage.getItem('cs_inkes_areas_v3')) || JSON.parse(JSON.stringify(DEFAULT_AREAS));
-    let customLogoDataUrl = localStorage.getItem('cs_inkes_custom_logo') || null;
-    let defaultLogoPngDataUrl = null; // Cache PNG hasil konversi SVG bawaan untuk PDF & Excel
+    let areasData = JSON.parse(localStorage.getItem('cs_inkes_areas_v5')) || JSON.parse(JSON.stringify(DEFAULT_AREAS));
+    let repoLogoPngDataUrl = null;
+    let fallbackLogoPngDataUrl = null;
 
-    // Toast Helper
+    function loadDriveConfig() {
+      const cfg = JSON.parse(localStorage.getItem('cs_inkes_drive_cfg_v5') || '{}');
+      document.getElementById('gasWebhookUrl').value = cfg.gasUrl || DEFAULT_GAS_URL;
+      if (cfg.rootFolder) document.getElementById('rootDriveFolderInput').value = cfg.rootFolder;
+      if (typeof cfg.autoUpload === 'boolean') document.getElementById('autoUploadToggle').checked = cfg.autoUpload;
+    }
+
+    function saveDriveConfig() {
+      const cfg = {
+        gasUrl: document.getElementById('gasWebhookUrl').value.trim() || DEFAULT_GAS_URL,
+        rootFolder: document.getElementById('rootDriveFolderInput').value.trim(),
+        autoUpload: document.getElementById('autoUploadToggle').checked
+      };
+      localStorage.setItem('cs_inkes_drive_cfg_v5', JSON.stringify(cfg));
+    }
+
     let toastTimer = null;
     function showToast(title, msg) {
       const el = document.getElementById('csToast');
@@ -364,17 +369,57 @@
 
     function persistData() {
       try {
-        localStorage.setItem('cs_inkes_areas_v3', JSON.stringify(areasData));
+        localStorage.setItem('cs_inkes_areas_v5', JSON.stringify(areasData));
       } catch (e) {
-        console.warn('Kapasitas localStorage penuh, data tetap tersimpan di sesi aktif.');
+        console.warn('Kapasitas localStorage penuh, data tetap aktif pada sesi berjalan.');
       }
     }
 
-    // Konversi SVG Logo Bawaan ke PNG DataURL agar bisa dirender langsung di jsPDF & ExcelJS
-    function prepareDefaultLogoPng() {
+    // Ambil Logo InKes otomatis dari repositori (./logo-inkes.png)
+    async function initRepositoryLogo() {
+      const statusEl = document.getElementById('repoLogoStatus');
+      const repoImgEl = document.getElementById('repoLogoImg');
+      const svgEl = document.getElementById('defaultInkesSvg');
+
+      try {
+        const resp = await fetch('./logo-inkes.png', { cache: 'no-store' });
+        if (!resp.ok) throw new Error('File tidak ditemukan di repo');
+        const blob = await resp.blob();
+        const dataUrl = await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = (e) => resolve(e.target.result);
+          reader.readAsDataURL(blob);
+        });
+
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        await new Promise((resolve, reject) => {
+          img.onload = resolve;
+          img.onerror = reject;
+          img.src = dataUrl;
+        });
+
+        const canvas = document.createElement('canvas');
+        canvas.width = 240;
+        canvas.height = 240;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, 240, 240);
+        repoLogoPngDataUrl = canvas.toDataURL('image/png');
+
+        repoImgEl.src = repoLogoPngDataUrl;
+        repoImgEl.classList.remove('hidden');
+        if (svgEl) svgEl.classList.add('hidden');
+        statusEl.textContent = 'Logo: Dimuat dari Repositori (./logo-inkes.png)';
+      } catch (_) {
+        fallbackLogoPngDataUrl = await convertSvgToPng();
+        statusEl.textContent = 'Logo: Emblem Bawaan (Taruh ./logo-inkes.png di repo untuk otomatis)';
+      }
+    }
+
+    function convertSvgToPng() {
       return new Promise((resolve) => {
-        if (defaultLogoPngDataUrl) return resolve(defaultLogoPngDataUrl);
         const svgEl = document.getElementById('defaultInkesSvg');
+        if (!svgEl) return resolve(null);
         const svgData = new XMLSerializer().serializeToString(svgEl);
         const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
         const url = URL.createObjectURL(svgBlob);
@@ -386,82 +431,20 @@
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, 240, 240);
           URL.revokeObjectURL(url);
-          defaultLogoPngDataUrl = canvas.toDataURL('image/png');
-          resolve(defaultLogoPngDataUrl);
+          resolve(canvas.toDataURL('image/png'));
         };
         img.onerror = () => resolve(null);
         img.src = url;
       });
     }
 
-    // Mendapatkan Logo aktif (Custom Upload jika ada, atau Default CS-INKES PNG)
     async function getActiveLogoDataUrl() {
-      if (customLogoDataUrl) return customLogoDataUrl;
-      return await prepareDefaultLogoPng();
+      if (repoLogoPngDataUrl) return repoLogoPngDataUrl;
+      if (!fallbackLogoPngDataUrl) fallbackLogoPngDataUrl = await convertSvgToPng();
+      return fallbackLogoPngDataUrl;
     }
 
-    // Handle Upload Logo InKes Kustom
-    function handleLogoUpload(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          const maxDim = 320;
-          let w = img.width, h = img.height;
-          if (w > maxDim || h > maxDim) {
-            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
-            else { w = Math.round((w * maxDim) / h); h = maxDim; }
-          }
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, w, h);
-          customLogoDataUrl = canvas.toDataURL('image/png');
-          try { localStorage.setItem('cs_inkes_custom_logo', customLogoDataUrl); } catch (_) {}
-          applyLogoPreview();
-          showToast('Logo InKes Terpasang', 'Logo berhasil diperbarui dan siap dicetak di kop PDF & Excel.');
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function resetLogo() {
-      customLogoDataUrl = null;
-      localStorage.removeItem('cs_inkes_custom_logo');
-      document.getElementById('logoFileInput').value = '';
-      applyLogoPreview();
-      showToast('Logo Reset', 'Kembali menggunakan emblem bawaan CS-INKES.');
-    }
-
-    function applyLogoPreview() {
-      const customImg = document.getElementById('customLogoImg');
-      const fallbackBadge = document.getElementById('logoFallbackBadge');
-      const resetBtn = document.getElementById('btnResetLogo');
-      const headerContainer = document.getElementById('headerLogoContainer');
-
-      if (customLogoDataUrl) {
-        customImg.src = customLogoDataUrl;
-        customImg.classList.remove('hidden');
-        fallbackBadge.classList.add('hidden');
-        resetBtn.classList.remove('hidden');
-        headerContainer.innerHTML = `<img src="${customLogoDataUrl}" class="w-full h-full object-contain" alt="Logo InKes" />`;
-      } else {
-        customImg.classList.add('hidden');
-        fallbackBadge.classList.remove('hidden');
-        resetBtn.classList.add('hidden');
-        // Kembalikan SVG di header jika sempat diganti
-        if (!document.getElementById('defaultInkesSvg')) {
-          location.reload();
-        }
-      }
-    }
-
-    // Kompresi Foto + Ekstraksi Fitur Visual Piksel
-    function compressAndAnalyzePhoto(file, maxWidth = 720, quality = 0.76) {
+    function compressAndAnalyzePhoto(file, maxWidth = 800, quality = 0.78) {
       return new Promise((resolve) => {
         const reader = new FileReader();
         reader.onload = (e) => {
@@ -478,7 +461,6 @@
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, width, height);
 
-            // Analisis fitur visual piksel (160x120)
             const aw = 160, ah = 120;
             const aCanvas = document.createElement('canvas');
             aCanvas.width = aw;
@@ -531,11 +513,9 @@
       });
     }
 
-    // Klasifikasi Foto ke 5 Kategori Utama & Deteksi Aktivitas
     function classifyPhoto(hintText, features) {
       const upper = (hintText || '').toUpperCase();
 
-      // 1. Area Umum Dalam (Toilet, Perpustakaan, Mushola, Koridor, Lobi)
       if (/TOILET|WC|KLOSET|WASTAFEL/.test(upper)) {
         return { areaId: 'area-dalam', activityTag: 'Sanitasi & Pembersihan Toilet' };
       }
@@ -548,31 +528,22 @@
       if (/KORIDOR|SELASAR|LOBI|LOBBY|TANGGA/.test(upper)) {
         return { areaId: 'area-dalam', activityTag: 'Penyapuan & Pengepelan Koridor/Lobi' };
       }
-
-      // 2. Area Umum Luar (Parkiran, Halaman, Taman, Teras)
       if (/PARKIR|HALAMAN|TAMAN|TERAS|OUTDOOR|GERBANG|RUMPUT/.test(upper)) {
         return { areaId: 'area-luar', activityTag: 'Penyapuan Halaman, Parkiran & Taman' };
       }
-
-      // 3. Ruangan Kantor (Ruang Dosen, Ruang TU/Administrasi/Tendik, Ruang Laboratorium)
       if (/DOSEN|TU|TENDIK|ADMIN|ADMINISTRASI|KANTOR/.test(upper)) {
         return { areaId: 'ruang-kantor', activityTag: 'Pembersihan Ruang Dosen / TU / Tendik' };
       }
       if (/LAB|LABORATORIUM|PRAKTIKUM/.test(upper)) {
         return { areaId: 'ruang-kantor', activityTag: 'Sanitasi & Pembersihan Ruang Laboratorium' };
       }
-
-      // 4. Ruang Khusus (Aula, Teleconference, CBT Center, OSCE Center)
       if (/AULA|TELECON|TELECONFERENCE|CBT|OSCE|UJIAN|AUDITORIUM/.test(upper)) {
         return { areaId: 'ruang-khusus', activityTag: 'Persiapan & Pembersihan Ruang Khusus (Aula/CBT/OSCE)' };
       }
-
-      // 5. General Cleaning
       if (/GENERAL|DEEP|KACA|PLAFON|FOGGING|CUCI BESAR/.test(upper)) {
         return { areaId: 'general-cleaning', activityTag: 'Pelaksanaan General Cleaning Menyeluruh' };
       }
 
-      // Fallback Heuristik Visual Piksel jika nama file tidak mengandung kata kunci
       if (features) {
         if (features.greenRatio > 0.20) {
           return { areaId: 'area-luar', activityTag: 'Deteksi Visual: Area Umum Luar / Taman' };
@@ -588,10 +559,37 @@
       return { areaId: 'area-dalam', activityTag: 'Pembersihan Rutin Area Umum Dalam' };
     }
 
-    // Batch Upload Banyak Foto / 1 Folder
+    async function uploadPhotoToDrive(areaName, fileName, base64DataUrl) {
+      const gasUrl = document.getElementById('gasWebhookUrl').value.trim();
+      const autoUpload = document.getElementById('autoUploadToggle').checked;
+      const rootFolderInput = document.getElementById('rootDriveFolderInput').value.trim();
+
+      if (!autoUpload || !gasUrl) {
+        return { uploaded: false, reason: 'Auto-upload nonaktif / URL Apps Script belum diisi' };
+      }
+
+      try {
+        await fetch(gasUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            areaName: areaName,
+            fileName: fileName,
+            mimeType: 'image/jpeg',
+            base64Data: base64DataUrl,
+            rootFolderId: rootFolderInput
+          })
+        });
+        return { uploaded: true };
+      } catch (err) {
+        return { uploaded: false, reason: err.message || 'Gagal mengirim ke Apps Script' };
+      }
+    }
+
     async function handleBatchUpload(event) {
       const files = Array.from(event.target.files || []).filter(f =>
-        (f.type && f.type.startsWith('image/')) || /\.(jpe?g|png|webp|bmp)$/i.test(f.name)
+        (f.type && f.type.startsWith('image/')) || /\.(jpe?g|png|webp|bmp|heic)$/i.test(f.name)
       );
       if (!files.length) return;
 
@@ -604,33 +602,43 @@
       wrap.classList.remove('hidden');
       logEl.innerHTML = '';
 
+      let uploadedCount = 0;
+
       for (let i = 0; i < files.length; i++) {
         const f = files[i];
         const pct = Math.round(((i + 1) / files.length) * 100);
         fill.style.width = pct + '%';
         pctEl.textContent = pct + '%';
-        titleEl.textContent = `Menganalisis ${i + 1}/${files.length}: ${f.name}`;
+        titleEl.textContent = `Memfilter & memproses ${i + 1}/${files.length}: ${f.name}`;
 
         const { dataUrl, features } = await compressAndAnalyzePhoto(f);
-        const hint = `${f.webkitRelativePath || ''} ${f.name}`;
-        const result = classifyPhoto(hint, features);
+        const result = classifyPhoto(f.name, features);
         const target = areasData.find(a => a.id === result.areaId);
 
         if (target) {
           target.sampleImage = dataUrl;
           target.detectedTag = result.activityTag;
-          logEl.innerHTML += `<div>✓ <strong>${f.name}</strong> &rarr; <span class="text-[#8B1522] font-bold">${target.category}</span> (${result.activityTag})</div>`;
+
+          const uploadRes = await uploadPhotoToDrive(target.category, f.name, dataUrl);
+          if (uploadRes.uploaded) {
+            uploadedCount++;
+            logEl.innerHTML += `<div>✓ <strong>${f.name}</strong> &rarr; <span class="text-[#8B1522] font-bold">${target.category}</span> &rarr; <span class="text-emerald-700 font-semibold">Terkirim ke Folder GDrive "${target.category}"</span></div>`;
+          } else {
+            logEl.innerHTML += `<div>✓ <strong>${f.name}</strong> &rarr; <span class="text-[#8B1522] font-bold">${target.category}</span> (${result.activityTag})</div>`;
+          }
         }
       }
 
-      titleEl.textContent = `Selesai memfilter ${files.length} foto!`;
+      titleEl.textContent = uploadedCount > 0
+        ? `Selesai memfilter ${files.length} foto & mengirim ${uploadedCount} foto ke folder area GDrive!`
+        : `Selesai memfilter ${files.length} foto!`;
+
       persistData();
       renderAreas();
-      showToast('Filter Visual Selesai', `${files.length} foto diproses dan ditempatkan sebagai sampel area.`);
+      showToast('Proses Selesai', `${files.length} foto difilter${uploadedCount > 0 ? ` dan ${uploadedCount} dikirim ke GDrive` : ''}.`);
       event.target.value = '';
     }
 
-    // Upload 1 Foto Sampel Spesifik per Kartu Area
     async function handleSingleSampleUpload(areaId, event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -640,9 +648,10 @@
       if (target) {
         target.sampleImage = dataUrl;
         target.detectedTag = result.activityTag;
+        await uploadPhotoToDrive(target.category, file.name, dataUrl);
         persistData();
         renderAreas();
-        showToast('Foto Sampel Diperbarui', `Foto sampel untuk ${target.category} berhasil dipasang.`);
+        showToast('Sampel Diperbarui', `Foto sampel untuk ${target.category} terpasang.`);
       }
     }
 
@@ -663,59 +672,43 @@
       }
     }
 
-    // Tools Link Folder Google Drive
-    function applyMasterLinkToEmpty() {
-      const masterUrl = document.getElementById('masterDriveLink').value.trim();
-      if (!masterUrl) {
-        showToast('Link Kosong', 'Masukkan URL folder Google Drive utama terlebih dahulu.');
+    function applyRootLinkToEmpty() {
+      const rootUrl = document.getElementById('rootDriveFolderInput').value.trim();
+      if (!rootUrl || !rootUrl.startsWith('http')) {
+        showToast('Link Belum Valid', 'Masukkan URL folder Google Drive induk terlebih dahulu.');
         return;
       }
-      let updated = 0;
+      let count = 0;
       areasData.forEach(item => {
         if (!item.driveLink) {
-          item.driveLink = masterUrl;
-          updated++;
+          item.driveLink = rootUrl;
+          count++;
         }
       });
       persistData();
       renderAreas();
-      showToast('Tautan Diterapkan', `${updated} baris area kosong telah diisi link Google Drive.`);
+      showToast('Link Diterapkan', `${count} baris area kosong diisi link folder induk.`);
     }
 
-    function applyMasterLinkOverwrite() {
-      const masterUrl = document.getElementById('masterDriveLink').value.trim();
-      if (!masterUrl) {
-        showToast('Link Kosong', 'Masukkan URL folder Google Drive utama terlebih dahulu.');
+    function openRootDrive() {
+      const rootUrl = document.getElementById('rootDriveFolderInput').value.trim();
+      if (!rootUrl) {
+        showToast('Link Kosong', 'Isi link folder induk Google Drive terlebih dahulu.');
         return;
       }
-      areasData.forEach(item => {
-        item.driveLink = masterUrl;
-      });
-      persistData();
-      renderAreas();
-      showToast('Semua Baris Diperbarui', 'Seluruh area kini menggunakan tautan folder Google Drive utama.');
-    }
-
-    function testMasterLink() {
-      const masterUrl = document.getElementById('masterDriveLink').value.trim();
-      if (!masterUrl) {
-        showToast('Link Kosong', 'Tempel link folder Google Drive terlebih dahulu untuk mengujinya.');
-        return;
-      }
-      window.open(masterUrl, '_blank', 'noopener,noreferrer');
+      window.open(rootUrl, '_blank', 'noopener,noreferrer');
     }
 
     function openRowDriveLink(areaId) {
       const target = areasData.find(a => a.id === areaId);
-      const url = (target && target.driveLink) || document.getElementById('masterDriveLink').value.trim();
+      const url = (target && target.driveLink) || document.getElementById('rootDriveFolderInput').value.trim();
       if (!url) {
-        showToast('Belum Ada Link', 'Tempelkan link folder Google Drive pada kolom di samping terlebih dahulu.');
+        showToast('Belum Ada Link', 'Tempelkan link folder Google Drive pada kolom area ini secara manual.');
         return;
       }
       window.open(url, '_blank', 'noopener,noreferrer');
     }
 
-    // Modal Tambah Area / Event Baru
     function openAddModal() {
       document.getElementById('addAreaModal').classList.remove('hidden');
       document.getElementById('addAreaModal').classList.add('flex');
@@ -758,11 +751,11 @@
       closeAddModal();
       persistData();
       renderAreas();
-      showToast('Area / Event Ditambahkan', `"${areaName}" berhasil ditambahkan ke daftar laporan.`);
+      showToast('Area / Event Ditambahkan', `"${areaName}" berhasil ditambahkan.`);
     }
 
     function deleteArea(areaId) {
-      if (confirm('Hapus baris area/event tambahan ini dari laporan?')) {
+      if (confirm('Hapus baris area/event tambahan ini?')) {
         areasData = areasData.filter(a => a.id !== areaId);
         persistData();
         renderAreas();
@@ -774,11 +767,9 @@
         areasData = JSON.parse(JSON.stringify(DEFAULT_AREAS));
         persistData();
         renderAreas();
-        showToast('Reset Berhasil', 'Daftar area dikembalikan ke 5 kategori standar.');
       }
     }
 
-    // Render Kartu Area
     function renderAreas() {
       const container = document.getElementById('areaContainer');
       container.innerHTML = '';
@@ -792,8 +783,6 @@
         card.className = 'bg-white rounded-xl shadow-sm border border-[#D6D0C4] p-5 transition hover:border-[#102C57]';
         card.innerHTML = `
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-            
-            <!-- Kolom Kiri: Info Area, Sub-Area, Aktivitas & Link Drive Manual (6 Kolom) -->
             <div class="lg:col-span-6 space-y-2.5">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5">
@@ -809,7 +798,6 @@
                 }
               </div>
 
-              <!-- Sub-Area / Edit Teks General Cleaning -->
               ${item.id === 'general-cleaning' || item.editableTitle
                 ? `<div>
                     <label class="block text-[11px] font-semibold text-slate-600 mb-1">Rincian Cakupan / Teks (Dapat Diedit):</label>
@@ -818,27 +806,24 @@
                 : `<div class="flex flex-wrap gap-1.5 pt-0.5">${badgesHtml}</div>`
               }
 
-              <!-- Keterangan Aktivitas -->
               <div>
                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Keterangan Aktivitas Kebersihan:</label>
                 <textarea rows="2" onchange="updateField('${item.id}', 'activity', this.value)" class="w-full text-xs text-slate-800 border border-slate-300 rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-[#102C57] focus:outline-none">${item.activity}</textarea>
               </div>
 
-              <!-- Input Manual Link Folder Google Drive per Area -->
               <div>
                 <label class="block text-[11px] font-semibold text-[#102C57] mb-1 flex items-center gap-1">
-                  <i data-lucide="folder-symlink" class="w-3.5 h-3.5 text-[#8B1522]"></i> Link Folder Google Drive (Dokumentasi Lengkap):
+                  <i data-lucide="folder-symlink" class="w-3.5 h-3.5 text-[#8B1522]"></i> Link Folder Google Drive Area (Tempel Manual):
                 </label>
                 <div class="flex gap-1.5">
                   <input type="url" value="${item.driveLink}" placeholder="Tempel link folder Google Drive area ini secara manual..." onchange="updateField('${item.id}', 'driveLink', this.value)" class="flex-1 text-xs text-blue-700 border border-slate-300 rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-[#102C57] focus:outline-none" />
-                  <button type="button" onclick="openRowDriveLink('${item.id}')" title="Buka & cek tautan Google Drive" class="bg-slate-100 hover:bg-slate-200 text-[#102C57] border border-slate-300 px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition">
+                  <button type="button" onclick="openRowDriveLink('${item.id}')" title="Buka link folder di tab baru" class="bg-slate-100 hover:bg-slate-200 text-[#102C57] border border-slate-300 px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition">
                     <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Cek
                   </button>
                 </div>
               </div>
             </div>
 
-            <!-- Kolom Kanan: Contoh Foto Sampel (1 Foto per Area) & Hasil Deteksi Visual (6 Kolom) -->
             <div class="lg:col-span-6 bg-[#FCFBF8] rounded-xl border border-[#D6D0C4] p-4 flex flex-col sm:flex-row items-center gap-4">
               <div class="w-full sm:w-48 h-36 bg-white border-2 border-dashed border-slate-300 rounded-lg flex items-center justify-center overflow-hidden relative shrink-0">
                 ${item.sampleImage
@@ -858,7 +843,7 @@
                   <i data-lucide="sparkles" class="w-3 h-3 text-[#8B1522]"></i> ${item.detectedTag}
                 </div>
                 <p class="text-xs text-slate-600 leading-relaxed">
-                  Menampilkan <strong>1 foto sampel</strong> perwakilan area ini pada tabel PDF & Excel. Seluruh foto lainnya diakses melalui link folder Google Drive.
+                  Menampilkan <strong>1 foto sampel</strong> perwakilan area ini pada PDF & Excel. Dokumentasi lengkap tersimpan di folder Google Drive area.
                 </p>
                 <div class="pt-1">
                   <label class="cursor-pointer inline-flex items-center gap-1.5 bg-white hover:bg-[#FFF8E1] text-[#102C57] border border-[#102C57] text-xs font-semibold px-3 py-1.5 rounded-lg transition">
@@ -868,7 +853,6 @@
                 </div>
               </div>
             </div>
-
           </div>
         `;
         container.appendChild(card);
@@ -877,9 +861,6 @@
       lucide.createIcons();
     }
 
-    // ==========================================
-    // EKSPOR KE PDF DENGAN LOGO INKES DI KOP
-    // ==========================================
     async function exportToPDF() {
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
@@ -887,10 +868,9 @@
       const period = document.getElementById('reportPeriod').value.trim() || '-';
       const author = document.getElementById('reportAuthor').value.trim() || '-';
       const leader = document.getElementById('reportLeader').value.trim() || '....................................';
-      const masterLink = document.getElementById('masterDriveLink').value.trim();
+      const rootLink = document.getElementById('rootDriveFolderInput').value.trim();
       const logoDataUrl = await getActiveLogoDataUrl();
 
-      // Render Kop Surat dengan Logo InKes di kiri atas
       let textStartX = 14;
       if (logoDataUrl) {
         doc.addImage(logoDataUrl, 'PNG', 14, 10, 18, 18);
@@ -899,7 +879,7 @@
 
       doc.setFontSize(14);
       doc.setFont('helvetica', 'bold');
-      doc.setTextColor(16, 44, 87); // Navy CS-INKES
+      doc.setTextColor(16, 44, 87);
       doc.text('LAPORAN BULANAN KEBERSIHAN & PEMELIHARAAN SARPRAS (CS-INKES)', textStartX, 16);
 
       doc.setFontSize(10);
@@ -907,7 +887,6 @@
       doc.setTextColor(71, 85, 105);
       doc.text(`Institut Kesehatan Widya Dharma Husada Tangerang  |  Periode: ${period}  |  Supervisor: ${author}`, textStartX, 22);
 
-      // Garis pembatas kop khas Maroon & Gold
       doc.setDrawColor(139, 21, 34);
       doc.setLineWidth(0.8);
       doc.line(14, 30, 283, 30);
@@ -916,10 +895,10 @@
       doc.line(14, 31.2, 283, 31.2);
 
       let startYTable = 35;
-      if (masterLink) {
+      if (rootLink && rootLink.startsWith('http')) {
         doc.setFontSize(9);
         doc.setTextColor(29, 78, 216);
-        doc.textWithLink(`Folder Utama Google Drive (Dokumentasi Lengkap): ${masterLink}`, 14, 36, { url: masterLink });
+        doc.textWithLink(`Folder Induk Google Drive: ${rootLink}`, 14, 36, { url: rootLink });
         startYTable = 40;
       }
 
@@ -927,14 +906,14 @@
         const subText = (item.id === 'general-cleaning' || item.editableTitle)
           ? (item.customSubText || item.subAreas.join(', '))
           : item.subAreas.join(', ');
-        const link = item.driveLink || masterLink;
+        const link = item.driveLink || (rootLink.startsWith('http') ? rootLink : '');
 
         return [
           idx + 1,
           item.category,
           subText,
           item.activity,
-          '', // Kolom gambar sampel
+          '',
           link ? 'Buka Folder Google Drive' : '(Belum diisi link)'
         ];
       });
@@ -965,7 +944,7 @@
               doc.addImage(rowItem.sampleImage, 'JPEG', x, y, imgWidth, imgHeight);
             }
             if (data.column.index === 5) {
-              const url = rowItem.driveLink || masterLink;
+              const url = rowItem.driveLink || (rootLink.startsWith('http') ? rootLink : '');
               if (url) {
                 doc.link(data.cell.x, data.cell.y, data.cell.width, data.cell.height, { url: url });
               }
@@ -974,7 +953,6 @@
         }
       });
 
-      // Bagian Tanda Tangan di bawah tabel
       let finalY = doc.lastAutoTable.finalY + 12;
       if (finalY > 170) {
         doc.addPage();
@@ -998,9 +976,6 @@
       showToast('Download PDF Berhasil', 'Laporan PDF lengkap dengan Logo InKes berhasil diunduh.');
     }
 
-    // ==========================================
-    // EKSPOR KE EXCEL (.xlsx) DENGAN LOGO INKES DI KOP
-    // ==========================================
     async function exportToExcel() {
       const workbook = new ExcelJS.Workbook();
       const sheet = workbook.addWorksheet('Laporan Bulanan CS-INKES');
@@ -1008,7 +983,7 @@
       const period = document.getElementById('reportPeriod').value.trim() || '-';
       const author = document.getElementById('reportAuthor').value.trim() || '-';
       const leader = document.getElementById('reportLeader').value.trim() || '....................................';
-      const masterLink = document.getElementById('masterDriveLink').value.trim();
+      const rootLink = document.getElementById('rootDriveFolderInput').value.trim();
       const logoDataUrl = await getActiveLogoDataUrl();
 
       sheet.columns = [
@@ -1020,7 +995,6 @@
         { width: 35 }
       ];
 
-      // Tinggi baris kop untuk Logo InKes
       sheet.getRow(1).height = 24;
       sheet.getRow(2).height = 20;
       sheet.getRow(3).height = 18;
@@ -1036,7 +1010,6 @@
         });
       }
 
-      // Judul Kop di sebelah kanan Logo (Kolom B sampai F)
       sheet.mergeCells('B1:F1');
       sheet.getCell('B1').value = 'LAPORAN BULANAN KEBERSIHAN & PEMELIHARAAN SARPRAS (CS-INKES)';
       sheet.getCell('B1').font = { size: 13, bold: true, color: { argb: 'FF102C57' } };
@@ -1047,14 +1020,13 @@
       sheet.getCell('B2').font = { size: 10, italic: true, color: { argb: 'FF475569' } };
       sheet.getCell('B2').alignment = { vertical: 'middle' };
 
-      if (masterLink) {
+      if (rootLink && rootLink.startsWith('http')) {
         sheet.mergeCells('B3:F3');
-        sheet.getCell('B3').value = { text: `Folder Utama Google Drive: ${masterLink}`, hyperlink: masterLink };
+        sheet.getCell('B3').value = { text: `Folder Induk Google Drive: ${rootLink}`, hyperlink: rootLink };
         sheet.getCell('B3').font = { size: 10, color: { argb: 'FF1D4ED8' }, underline: true };
         sheet.getCell('B3').alignment = { vertical: 'middle' };
       }
 
-      // Garis pembatas bawah kop (baris 4)
       sheet.getRow(4).height = 6;
       for (let c = 1; c <= 6; c++) {
         sheet.getCell(4, c).border = { bottom: { style: 'medium', color: { argb: 'FF8B1522' } } };
@@ -1077,7 +1049,7 @@
         const subText = (item.id === 'general-cleaning' || item.editableTitle)
           ? (item.customSubText || item.subAreas.join(', '))
           : item.subAreas.join(', ');
-        const url = item.driveLink || masterLink;
+        const url = item.driveLink || (rootLink.startsWith('http') ? rootLink : '');
 
         row.values = [
           idx + 1,
@@ -1115,7 +1087,6 @@
         }
       });
 
-      // Baris Tanda Tangan di Excel
       const signStartRow = headerRowIdx + areasData.length + 2;
       sheet.getCell(`B${signStartRow}`).value = 'Mengetahui,';
       sheet.getCell(`B${signStartRow + 1}`).value = 'Pimpinan / Kepala Bagian';
@@ -1132,11 +1103,9 @@
       showToast('Download Excel Berhasil', 'File Excel (.xlsx) lengkap dengan Logo InKes berhasil diunduh.');
     }
 
-    // Inisialisasi saat halaman dimuat
-    applyLogoPreview();
+    loadDriveConfig();
     renderAreas();
-    prepareDefaultLogoPng();
+    initRepositoryLogo();
   </script>
 </body>
 </html>
-
