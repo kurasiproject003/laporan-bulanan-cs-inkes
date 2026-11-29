@@ -116,8 +116,8 @@
         </div>
       </div>
 
-      <!-- Grup Tombol Ekspor Resmi -->
-      <div class="flex flex-wrap items-center gap-2">
+      <!-- Grup Tombol Ekspor Resmi (Dinamis sesuai Tab Aktif) -->
+      <div id="headerActionsLaporan" class="flex flex-wrap items-center gap-2">
         <button type="button" onclick="exportToWord()" class="bg-[#1D4ED8] hover:bg-[#1E40AF] border border-white/25 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-sm flex items-center gap-1.5 transition">
           <i data-lucide="file-type-2" class="w-4 h-4"></i> Download Word (.docx)
         </button>
@@ -128,10 +128,34 @@
           <i data-lucide="file-text" class="w-4 h-4"></i> Download PDF
         </button>
       </div>
+
+      <div id="headerActionsLogistik" class="hidden flex flex-wrap items-center gap-2">
+        <button type="button" onclick="exportLogistikToWord()" class="bg-[#1D4ED8] hover:bg-[#1E40AF] border border-white/25 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-sm flex items-center gap-1.5 transition">
+          <i data-lucide="file-type-2" class="w-4 h-4"></i> Download Surat Word (.docx)
+        </button>
+        <button type="button" onclick="exportLogistikToPDF()" class="bg-[#7A1420] hover:bg-[#580D16] border border-[#D49B1A]/70 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-sm flex items-center gap-1.5 transition">
+          <i data-lucide="file-text" class="w-4 h-4"></i> Download Surat PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigasi Tab Utama -->
+    <div class="bg-[#08182E]/90 border-t border-white/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-2 overflow-x-auto">
+        <button type="button" id="tabBtnLaporan" onclick="switchMainTab('laporan')" class="py-2.5 px-4 text-xs sm:text-sm font-bold border-b-2 border-[#D49B1A] text-[#F5C84C] flex items-center gap-2 whitespace-nowrap transition">
+          <i data-lucide="clipboard-check" class="w-4 h-4"></i> 1. Laporan Bulanan Kebersihan
+        </button>
+        <button type="button" id="tabBtnLogistik" onclick="switchMainTab('logistik')" class="py-2.5 px-4 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-300 hover:text-white flex items-center gap-2 whitespace-nowrap transition">
+          <i data-lucide="package-plus" class="w-4 h-4"></i> 2. Surat Pengajuan Logistik &amp; Alat Kebersihan
+        </button>
+      </div>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 mt-6 space-y-6">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 mt-6">
+
+    <!-- TAB PANEL 1: LAPORAN BULANAN KEBERSIHAN -->
+    <div id="tabPanelLaporan" class="space-y-6">
 
     <!-- Bagian 1: Identitas Administrasi Laporan & Konfigurasi Google Drive -->
     <section class="bg-white rounded-xl shadow-xs border border-slate-300 overflow-hidden">
@@ -141,7 +165,7 @@
           Identitas Dokumen &amp; Integrasi Penyimpanan Google Drive
         </h2>
         <span id="repoLogoStatus" class="text-[11px] font-semibold px-2.5 py-1 rounded-md bg-white border border-slate-300 text-[#0F294A]">
-          Logo Kop: Memeriksa logo repositori...
+          Logo Kop: Memeriksa ./inkes.png...
         </span>
       </div>
 
@@ -213,7 +237,7 @@
       <div class="p-5">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <p class="text-xs text-slate-600 leading-relaxed max-w-3xl">
-            Pilih beberapa foto dokumentasi kebersihan sekaligus dari galeri perangkat atau unggah langsung file arsip <strong>.ZIP</strong> untuk diekstrak otomatis. Sistem akan menganalisis kategori area, memasang <strong>1 foto sampel representatif</strong> pada tabel laporan, serta mengunggah berkas ke subfolder Google Drive terkait.
+            Pilih beberapa foto dokumentasi kebersihan sekaligus dari galeri perangkat. Sistem akan menganalisis kategori area, memasang <strong>1 foto sampel representatif</strong> pada tabel laporan, serta mengunggah berkas asli ke subfolder Google Drive terkait.
           </p>
           <div class="flex flex-wrap items-center gap-2.5 shrink-0">
             <input type="file" id="batchUploadInput" accept="image/*" multiple class="hidden" onchange="handleBatchUpload(event)" />
@@ -261,6 +285,142 @@
 
       <div id="areaContainer" class="space-y-4"></div>
     </section>
+
+    </div>
+    <!-- END TAB PANEL 1 -->
+
+    <!-- TAB PANEL 2: SURAT PENGAJUAN LOGISTIK & ALAT KEBERSIHAN -->
+    <div id="tabPanelLogistik" class="hidden space-y-6">
+
+      <!-- Bagian A: Metadata Surat & Pihak Tujuan -->
+      <section class="bg-white rounded-xl shadow-xs border border-slate-300 overflow-hidden">
+        <div class="bg-slate-50 border-b border-slate-200 px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#0F294A] flex items-center gap-2">
+            <span class="w-5 h-5 rounded bg-[#0F294A] text-white text-[11px] flex items-center justify-center font-bold">A</span>
+            Identitas Surat &amp; Tujuan Pengajuan Logistik
+          </h2>
+          <span class="text-[11px] font-semibold px-2.5 py-1 rounded-md bg-white border border-slate-300 text-[#7A1420]">
+            Format Resmi A4 Portrait &bull; Header Tabel Polos Putih
+          </span>
+        </div>
+
+        <div class="p-5 space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-[#0F294A] mb-1">Tempat &amp; Tanggal Surat</label>
+              <input type="text" id="logDateText" value="Tangerang Selatan, 29 November 2026" onchange="saveLogistikState()" oninput="renderLogistikPreview()" class="w-full text-xs sm:text-sm font-semibold text-[#0F294A] border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#0F294A] focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-[#0F294A] mb-1">Nomor Surat</label>
+              <input type="text" id="logNomor" value="012/CS-INKES/LOG/XI/2026" onchange="saveLogistikState()" oninput="renderLogistikPreview()" class="w-full text-xs sm:text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#0F294A] focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-[#0F294A] mb-1">Lampiran</label>
+              <input type="text" id="logLampiran" value="1 (Satu) Berkas Rincian Kebutuhan" onchange="saveLogistikState()" oninput="renderLogistikPreview()" class="w-full text-xs sm:text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#0F294A] focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-[#0F294A] mb-1">Perihal Surat</label>
+              <input type="text" id="logPerihal" value="Permohonan Pengadaan Logistik & Alat Kebersihan Periode Desember 2026" onchange="saveLogistikState()" oninput="renderLogistikPreview()" class="w-full text-xs sm:text-sm font-semibold text-[#0F294A] border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#0F294A] focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-[#0F294A] mb-1">Kepada Yth. (Tujuan Jabatan / Unit)</label>
+              <input type="text" id="logTujuan" value="Kepala Bagian Sarana & Prasarana / Keuangan" onchange="saveLogistikState()" oninput="renderLogistikPreview()" class="w-full text-xs sm:text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#0F294A] focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1 border-t border-slate-200">
+            <div>
+              <label class="block text-xs font-bold text-[#0F294A] mb-1">Pemohon (Supervisor CS-INKES)</label>
+              <input type="text" id="logPemohon" value="Khusnul Adim" onchange="saveLogistikState()" oninput="renderLogistikPreview()" class="w-full text-xs sm:text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#0F294A] focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-[#0F294A] mb-1">Diperiksa oleh (Kepala Bagian Sarpras)</label>
+              <input type="text" id="logPemeriksa" placeholder="Kosongkan jika titik-titik" onchange="saveLogistikState()" oninput="renderLogistikPreview()" class="w-full text-xs sm:text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#0F294A] focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-[#0F294A] mb-1">Menyetujui (Pimpinan)</label>
+              <input type="text" id="logPimpinan" placeholder="Kosongkan jika titik-titik" onchange="saveLogistikState()" oninput="renderLogistikPreview()" class="w-full text-xs sm:text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#0F294A] focus:outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-[#0F294A] mb-1">Paragraf Pembuka Surat</label>
+            <textarea id="logPembuka" rows="2" onchange="saveLogistikState()" oninput="renderLogistikPreview()" class="w-full text-xs text-slate-800 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#0F294A] focus:outline-none leading-relaxed">Sehubungan dengan pelaksanaan kegiatan operasional kebersihan, sanitasi, serta pemeliharaan fasilitas gedung (Lantai B2 s.d. Lantai 8) beserta area umum dalam dan luar di lingkungan Institut Kesehatan Widya Dharma Husada Tangerang, bersama ini kami mengajukan permohonan pengadaan logistik dan perlengkapan kebersihan untuk mendukung kelancaran tugas harian dengan rincian sebagai berikut:</textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bagian B: Daftar Rincian Barang / Logistik & Quick Preset -->
+      <section class="bg-white rounded-xl shadow-xs border border-slate-300 overflow-hidden">
+        <div class="bg-slate-50 border-b border-slate-200 px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#0F294A] flex items-center gap-2">
+            <span class="w-5 h-5 rounded bg-[#7A1420] text-white text-[11px] flex items-center justify-center font-bold">B</span>
+            Rincian Barang / Alat Kebersihan yang Diajukan
+          </h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="addLogistikRow()" class="bg-[#0F294A] hover:bg-[#08182E] text-white text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition">
+              <i data-lucide="plus" class="w-3.5 h-3.5 text-[#F5C84C]"></i> Tambah Baris Barang
+            </button>
+            <button type="button" onclick="resetLogistikItems()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+              Reset Daftar Standar
+            </button>
+          </div>
+        </div>
+
+        <div class="p-5 space-y-4">
+          <!-- Tombol Tambah Cepat (Quick Preset) -->
+          <div class="bg-slate-50 border border-slate-200 rounded-lg p-3">
+            <span class="block text-[11px] font-bold text-[#0F294A] mb-2">Tambah Cepat Item Kebersihan Umum:</span>
+            <div class="flex flex-wrap gap-1.5" id="quickPresetContainer"></div>
+          </div>
+
+          <!-- Tabel Input Dinamis -->
+          <div class="overflow-x-auto border border-slate-300 rounded-lg">
+            <table class="w-full text-xs border-collapse">
+              <thead>
+                <tr class="bg-white border-b-2 border-[#0F294A] text-[#0F294A]">
+                  <th class="py-2.5 px-2 text-center w-10 border-r border-slate-200">No</th>
+                  <th class="py-2.5 px-3 text-left min-w-[190px] border-r border-slate-200">Nama Barang / Logistik</th>
+                  <th class="py-2.5 px-2 text-center w-32 border-r border-slate-200">Satuan</th>
+                  <th class="py-2.5 px-2 text-center w-16 border-r border-slate-200">Jumlah</th>
+                  <th class="py-2.5 px-2 text-center w-28 border-r border-slate-200">Foto (Opsional)</th>
+                  <th class="py-2.5 px-3 text-left min-w-[190px] border-r border-slate-200">Keterangan / Peruntukan</th>
+                  <th class="py-2.5 px-2 text-center w-14">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="logistikItemsBody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bagian C: Live Preview Surat Resmi -->
+      <section class="bg-white rounded-xl shadow-xs border border-slate-300 overflow-hidden">
+        <div class="bg-slate-50 border-b border-slate-200 px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#0F294A] flex items-center gap-2">
+            <span class="w-5 h-5 rounded bg-[#0F294A] text-white text-[11px] flex items-center justify-center font-bold">C</span>
+            Pratinjau Tampilan Surat Pengajuan (Siap Unduh Word / PDF)
+          </h2>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="exportLogistikToWord()" class="bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition">
+              <i data-lucide="file-type-2" class="w-3.5 h-3.5"></i> Unduh Word (.docx)
+            </button>
+            <button type="button" onclick="exportLogistikToPDF()" class="bg-[#7A1420] hover:bg-[#580D16] text-white text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition">
+              <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Unduh PDF
+            </button>
+          </div>
+        </div>
+
+        <div class="p-4 sm:p-6 bg-slate-200/70 overflow-x-auto">
+          <div id="logistikPaperPreview" class="max-w-[794px] mx-auto bg-white shadow-md border border-slate-300 p-6 sm:p-10 text-slate-800 text-[12px] sm:text-[13px] leading-relaxed"></div>
+        </div>
+      </section>
+
+    </div>
+    <!-- END TAB PANEL 2 -->
 
   </main>
 
@@ -595,7 +755,7 @@
       });
     }
 
-    function compressAndAnalyzePhoto(file, maxWidth = 800, quality = 0.78) {
+        function compressAndAnalyzePhoto(file, maxWidth = 800, quality = 0.78) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = () => reject(new Error('Gagal membaca berkas gambar'));
@@ -871,6 +1031,7 @@
         for (let idx = 0; idx < entries.length; idx++) {
           const entry = entries[idx];
           if (entry.dir) continue;
+          // Abaikan file metadata macOS (__MACOSX / .DS_Store)
           if (entry.name.startsWith('__MACOSX/') || entry.name.split('/').pop().startsWith('.')) continue;
 
           const baseName = entry.name.split('/').pop();
@@ -1837,9 +1998,916 @@
       }
     }
 
+    // ========================================================================
+    // MODUL TAB 2: SURAT PENGAJUAN LOGISTIK & ALAT KEBERSIHAN
+    // ========================================================================
+    const DEFAULT_LOGISTIK_ITEMS = [
+      { name: 'Cairan Pembersih Lantai (Karbol / Pine)', unit: 'Jerigen (5 Liter)', qty: '4', photo: null, note: 'Stok rutin pengepelan koridor & lobi' },
+      { name: 'Cairan Pembersih Kaca (Glass Cleaner)', unit: 'Jerigen (4 Liter)', qty: '2', photo: null, note: 'Pembersihan kaca lobi, ruang dosen & lab' },
+      { name: 'Sabun Cuci Tangan (Hand Soap)', unit: 'Jerigen (5 Liter)', qty: '3', photo: null, note: 'Pengisian dispenser toilet dosen & mahasiswa' },
+      { name: 'Pembersih Keramik & Toilet (Porstex/Sejenis)', unit: 'Botol (1 Liter)', qty: '6', photo: null, note: 'Sanitasi rutin toilet Lantai B2 s.d. Lantai 8' },
+      { name: 'Plastik Sampah Hitam Ukuran Besar (90x120 cm)', unit: 'Pack', qty: '8', photo: null, note: 'Kantong tempat sampah koridor, aula & halaman' },
+      { name: 'Kain Pel Lobby Duster / Refill Pel Katun', unit: 'Pcs', qty: '5', photo: null, note: 'Penggantian kain pel yang sudah aus' },
+      { name: 'Sapu Ijuk / Sapu Lantai Gagang Panjang', unit: 'Pcs', qty: '4', photo: null, note: 'Operasional penyapuan area dalam & teras' },
+      { name: 'Kain Lap Microfiber / Kanebo', unit: 'Pcs', qty: '6', photo: null, note: 'Dusting meja kerja dosen, TU, CBT & OSCE' }
+    ];
+
+    const QUICK_PRESET_ITEMS = [
+      { name: 'Tissue Roll Toilet', unit: 'Pack', qty: '10', photo: null, note: 'Kebutuhan toilet Lantai B2 s.d. Lantai 8' },
+      { name: 'Pengharum Ruangan Otomatis (Refill)', unit: 'Kaleng', qty: '6', photo: null, note: 'Ruang dosen, lobi, mushola & aula' },
+      { name: 'Kamper / Kapur Barus Toilet', unit: 'Pack', qty: '10', photo: null, note: 'Pengharum & sanitasi urinal/toilet' },
+      { name: 'Sikat Lantai Gagang Panjang', unit: 'Pcs', qty: '3', photo: null, note: 'Pembersihan keramik toilet & selasar' },
+      { name: 'Ember Pel + Perasan (Spin Mop)', unit: 'Set', qty: '2', photo: null, note: 'Penggantian unit ember pel rusak' },
+      { name: 'Pengki / Serokan Sampah Plastik', unit: 'Pcs', qty: '4', photo: null, note: 'Operasional penyapuan harian' },
+      { name: 'Sarung Tangan Karet Kebersihan', unit: 'Pasang', qty: '6', photo: null, note: 'APD petugas saat sanitasi toilet & limbah' },
+      { name: 'Disinfektan Cairan Semprot', unit: 'Jerigen (5 Liter)', qty: '2', note: 'Sterilisasi ruang lab, CBT & OSCE Center' }
+    ];
+
+    let logistikItems = JSON.parse(localStorage.getItem('cs_inkes_logistik_items_v2')) || JSON.parse(JSON.stringify(DEFAULT_LOGISTIK_ITEMS));
+
+    function hasAnyLogistikPhoto() {
+      return logistikItems.some(it => Boolean(it && it.photo));
+    }
+
+    function switchMainTab(tabName) {
+      const isLaporan = tabName === 'laporan';
+      document.getElementById('tabPanelLaporan').classList.toggle('hidden', !isLaporan);
+      document.getElementById('tabPanelLogistik').classList.toggle('hidden', isLaporan);
+
+      document.getElementById('headerActionsLaporan').classList.toggle('hidden', !isLaporan);
+      document.getElementById('headerActionsLogistik').classList.toggle('hidden', isLaporan);
+
+      const btnLap = document.getElementById('tabBtnLaporan');
+      const btnLog = document.getElementById('tabBtnLogistik');
+
+      if (isLaporan) {
+        btnLap.className = 'py-2.5 px-4 text-xs sm:text-sm font-bold border-b-2 border-[#D49B1A] text-[#F5C84C] flex items-center gap-2 whitespace-nowrap transition';
+        btnLog.className = 'py-2.5 px-4 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-300 hover:text-white flex items-center gap-2 whitespace-nowrap transition';
+      } else {
+        btnLog.className = 'py-2.5 px-4 text-xs sm:text-sm font-bold border-b-2 border-[#D49B1A] text-[#F5C84C] flex items-center gap-2 whitespace-nowrap transition';
+        btnLap.className = 'py-2.5 px-4 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-300 hover:text-white flex items-center gap-2 whitespace-nowrap transition';
+        renderLogistikPreview();
+      }
+      localStorage.setItem('cs_inkes_active_tab', tabName);
+      lucide.createIcons();
+    }
+
+    function loadLogistikState() {
+      const savedMeta = JSON.parse(localStorage.getItem('cs_inkes_logistik_meta_v1') || '{}');
+      if (savedMeta.dateText) document.getElementById('logDateText').value = savedMeta.dateText;
+      if (savedMeta.nomor) document.getElementById('logNomor').value = savedMeta.nomor;
+      if (savedMeta.lampiran) document.getElementById('logLampiran').value = savedMeta.lampiran;
+      if (savedMeta.perihal) document.getElementById('logPerihal').value = savedMeta.perihal;
+      if (savedMeta.tujuan) document.getElementById('logTujuan').value = savedMeta.tujuan;
+      if (savedMeta.pemohon) document.getElementById('logPemohon').value = savedMeta.pemohon;
+      if (typeof savedMeta.pemeriksa === 'string') document.getElementById('logPemeriksa').value = savedMeta.pemeriksa;
+      if (typeof savedMeta.pimpinan === 'string') document.getElementById('logPimpinan').value = savedMeta.pimpinan;
+      if (savedMeta.pembuka) document.getElementById('logPembuka').value = savedMeta.pembuka;
+    }
+
+    function saveLogistikState() {
+      const meta = {
+        dateText: document.getElementById('logDateText').value,
+        nomor: document.getElementById('logNomor').value,
+        lampiran: document.getElementById('logLampiran').value,
+        perihal: document.getElementById('logPerihal').value,
+        tujuan: document.getElementById('logTujuan').value,
+        pemohon: document.getElementById('logPemohon').value,
+        pemeriksa: document.getElementById('logPemeriksa').value,
+        pimpinan: document.getElementById('logPimpinan').value,
+        pembuka: document.getElementById('logPembuka').value
+      };
+      try {
+        localStorage.setItem('cs_inkes_logistik_meta_v1', JSON.stringify(meta));
+        localStorage.setItem('cs_inkes_logistik_items_v2', JSON.stringify(logistikItems));
+      } catch (_) {}
+    }
+
+    function renderQuickPresets() {
+      const box = document.getElementById('quickPresetContainer');
+      if (!box) return;
+      box.innerHTML = QUICK_PRESET_ITEMS.map((item, idx) => `
+        <button type="button" onclick="addPresetLogistik(${idx})" class="bg-white hover:bg-[#0F294A] hover:text-white text-[#0F294A] border border-slate-300 text-[11px] font-semibold px-2.5 py-1 rounded-md transition flex items-center gap-1">
+          <span>+</span> ${item.name}
+        </button>
+      `).join('');
+    }
+
+    function addPresetLogistik(presetIdx) {
+      const preset = QUICK_PRESET_ITEMS[presetIdx];
+      if (!preset) return;
+      logistikItems.push({ ...preset, photo: null });
+      saveLogistikState();
+      renderLogistikTable();
+      renderLogistikPreview();
+      showToast('Item Ditambahkan', `"${preset.name}" berhasil ditambahkan ke daftar pengajuan.`, 'success');
+    }
+
+    function addLogistikRow() {
+      logistikItems.push({ name: '', unit: 'Pcs', qty: '1', photo: null, note: '' });
+      saveLogistikState();
+      renderLogistikTable();
+      renderLogistikPreview();
+    }
+
+    function removeLogistikRow(idx) {
+      logistikItems.splice(idx, 1);
+      saveLogistikState();
+      renderLogistikTable();
+      renderLogistikPreview();
+    }
+
+    function updateLogistikItem(idx, key, val) {
+      if (!logistikItems[idx]) return;
+      logistikItems[idx][key] = val;
+      saveLogistikState();
+      renderLogistikPreview();
+    }
+
+    async function handleLogistikItemPhoto(idx, event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (!file || !logistikItems[idx]) return;
+      try {
+        const { dataUrl } = await compressAndAnalyzePhoto(file, 600, 0.78);
+        logistikItems[idx].photo = dataUrl;
+        saveLogistikState();
+        renderLogistikTable();
+        renderLogistikPreview();
+        showToast('Foto Barang Terpasang', `Foto referensi untuk "${logistikItems[idx].name || 'barang'}" berhasil ditambahkan.`, 'success');
+      } catch (err) {
+        showToast('Gagal Memuat Foto Barang', err.message || 'Berkas gambar tidak dapat diproses.', 'error');
+      }
+    }
+
+    function removeLogistikItemPhoto(idx) {
+      if (!logistikItems[idx]) return;
+      logistikItems[idx].photo = null;
+      saveLogistikState();
+      renderLogistikTable();
+      renderLogistikPreview();
+      showToast('Foto Barang Dihapus', 'Foto referensi barang pada baris ini telah dihapus.', 'warning');
+    }
+
+    function resetLogistikItems() {
+      if (confirm('Kembalikan daftar barang pengajuan ke 8 item standar awal?')) {
+        logistikItems = JSON.parse(JSON.stringify(DEFAULT_LOGISTIK_ITEMS));
+        saveLogistikState();
+        renderLogistikTable();
+        renderLogistikPreview();
+        showToast('Daftar Barang Direset', 'Daftar barang pengajuan dikembalikan ke rincian standar.', 'success');
+      }
+    }
+
+    function renderLogistikTable() {
+      const tbody = document.getElementById('logistikItemsBody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      if (!logistikItems.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400 italic">Belum ada barang yang diajukan. Klik "+ Tambah Baris Barang" atau pilih item cepat di atas.</td></tr>`;
+        return;
+      }
+
+      logistikItems.forEach((item, idx) => {
+        const tr = document.createElement('tr');
+        tr.className = idx % 2 === 1 ? 'bg-slate-50/70' : 'bg-white';
+        tr.innerHTML = `
+          <td class="py-2 px-2 text-center font-bold text-[#0F294A] border-r border-slate-200">${idx + 1}</td>
+          <td class="py-1.5 px-2 border-r border-slate-200">
+            <input type="text" value="${(item.name || '').replace(/"/g, '&quot;')}" placeholder="Nama barang / alat kebersihan..." oninput="updateLogistikItem(${idx}, 'name', this.value)" class="w-full text-xs border border-slate-200 rounded px-2 py-1 focus:border-[#0F294A] focus:outline-none" />
+          </td>
+          <td class="py-1.5 px-2 border-r border-slate-200">
+            <input type="text" value="${(item.unit || '').replace(/"/g, '&quot;')}" placeholder="Pcs / Pack / Jerigen" oninput="updateLogistikItem(${idx}, 'unit', this.value)" class="w-full text-xs text-center border border-slate-200 rounded px-2 py-1 focus:border-[#0F294A] focus:outline-none" />
+          </td>
+          <td class="py-1.5 px-2 border-r border-slate-200">
+            <input type="text" value="${(item.qty || '').replace(/"/g, '&quot;')}" placeholder="0" oninput="updateLogistikItem(${idx}, 'qty', this.value)" class="w-full text-xs text-center font-bold text-[#0F294A] border border-slate-200 rounded px-2 py-1 focus:border-[#0F294A] focus:outline-none" />
+          </td>
+          <td class="py-1.5 px-2 text-center border-r border-slate-200">
+            ${item.photo
+              ? `<div class="inline-flex items-center gap-1">
+                   <img src="${item.photo}" alt="Foto barang" class="w-9 h-9 object-cover rounded border border-slate-300" />
+                   <button type="button" onclick="removeLogistikItemPhoto(${idx})" title="Hapus foto" class="text-red-600 hover:bg-red-50 p-1 rounded transition">
+                     <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                   </button>
+                 </div>`
+              : `<label class="cursor-pointer inline-flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-[#0F294A] border border-slate-300 text-[11px] font-semibold px-2 py-1 rounded transition">
+                   <i data-lucide="image-plus" class="w-3.5 h-3.5 text-[#7A1420]"></i> Foto
+                   <input type="file" accept="image/*" class="hidden" onchange="handleLogistikItemPhoto(${idx}, event)" />
+                 </label>`
+            }
+          </td>
+          <td class="py-1.5 px-2 border-r border-slate-200">
+            <input type="text" value="${(item.note || '').replace(/"/g, '&quot;')}" placeholder="Keterangan peruntukan..." oninput="updateLogistikItem(${idx}, 'note', this.value)" class="w-full text-xs border border-slate-200 rounded px-2 py-1 focus:border-[#0F294A] focus:outline-none" />
+          </td>
+          <td class="py-1.5 px-2 text-center">
+            <button type="button" onclick="removeLogistikRow(${idx})" title="Hapus baris" class="text-red-600 hover:bg-red-50 p-1 rounded transition">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5 mx-auto"></i>
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+      lucide.createIcons();
+    }
+
+    function getLogistikFormValues() {
+      const pemeriksaRaw = document.getElementById('logPemeriksa').value.trim();
+      const pimpinanRaw = document.getElementById('logPimpinan').value.trim();
+      return {
+        dateText: document.getElementById('logDateText').value.trim() || 'Tangerang Selatan, ............................',
+        nomor: document.getElementById('logNomor').value.trim() || '-',
+        lampiran: document.getElementById('logLampiran').value.trim() || '-',
+        perihal: document.getElementById('logPerihal').value.trim() || '-',
+        tujuan: document.getElementById('logTujuan').value.trim() || 'Kepala Bagian Sarana & Prasarana / Keuangan',
+        pemohon: document.getElementById('logPemohon').value.trim() || 'Khusnul Adim',
+        pemeriksa: pemeriksaRaw || '....................................',
+        pimpinan: pimpinanRaw || '....................................',
+        pembuka: document.getElementById('logPembuka').value.trim()
+      };
+    }
+
+    function renderLogistikPreview() {
+      const previewEl = document.getElementById('logistikPaperPreview');
+      if (!previewEl) return;
+
+      const v = getLogistikFormValues();
+      const leftSrc = leftLogoPngDataUrl || './LOGO INKES PNG.png';
+      const rightSrc = rightLogoPngDataUrl || '';
+      const showPhotoCol = hasAnyLogistikPhoto();
+
+      const headerColsHtml = showPhotoCol
+        ? `<th class="border-x border-slate-300 py-2 px-2 text-center w-10">No</th>
+           <th class="border-x border-slate-300 py-2 px-2.5 text-center">Nama Barang / Logistik</th>
+           <th class="border-x border-slate-300 py-2 px-2 text-center w-24">Satuan</th>
+           <th class="border-x border-slate-300 py-2 px-2 text-center w-14">Jumlah</th>
+           <th class="border-x border-slate-300 py-2 px-2 text-center w-20">Foto</th>
+           <th class="border-x border-slate-300 py-2 px-2.5 text-center">Keterangan / Peruntukan</th>`
+        : `<th class="border-x border-slate-300 py-2 px-2 text-center w-10">No</th>
+           <th class="border-x border-slate-300 py-2 px-2.5 text-center">Nama Barang / Logistik</th>
+           <th class="border-x border-slate-300 py-2 px-2 text-center w-28">Satuan</th>
+           <th class="border-x border-slate-300 py-2 px-2 text-center w-16">Jumlah</th>
+           <th class="border-x border-slate-300 py-2 px-2.5 text-center">Keterangan / Peruntukan</th>`;
+
+      const rowsHtml = logistikItems.map((it, idx) => {
+        const photoCellHtml = showPhotoCol
+          ? `<td class="border border-slate-300 py-1.5 px-2 text-center">
+               ${it.photo ? `<img src="${it.photo}" alt="Foto ${it.name || ''}" class="w-12 h-10 object-cover mx-auto rounded" />` : `<span class="text-slate-400">-</span>`}
+             </td>`
+          : '';
+        return `
+          <tr class="${idx % 2 === 1 ? 'bg-slate-50' : 'bg-white'}">
+            <td class="border border-slate-300 py-1.5 px-2 text-center font-bold text-[#0F294A]">${idx + 1}</td>
+            <td class="border border-slate-300 py-1.5 px-2.5">${it.name || '-'}</td>
+            <td class="border border-slate-300 py-1.5 px-2 text-center">${it.unit || '-'}</td>
+            <td class="border border-slate-300 py-1.5 px-2 text-center font-bold text-[#0F294A]">${it.qty || '-'}</td>
+            ${photoCellHtml}
+            <td class="border border-slate-300 py-1.5 px-2.5">${it.note || '-'}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const emptyColSpan = showPhotoCol ? 6 : 5;
+
+      previewEl.innerHTML = `
+        <!-- Kop Surat -->
+        <div class="flex items-center justify-between gap-3 pb-3 border-b-4 border-double border-[#7A1420]">
+          <div class="w-16 h-16 flex items-center justify-center shrink-0">
+            <img src="${leftSrc}" alt="Logo InKes" class="max-w-full max-h-full object-contain" />
+          </div>
+          <div class="text-center flex-1">
+            <div class="font-extrabold text-[#0F294A] text-sm sm:text-base tracking-tight">${INSTITUTION_NAME.toUpperCase()}</div>
+            <div class="font-bold text-[#7A1420] text-xs sm:text-sm">UNIT LAYANAN KEBERSIHAN &amp; PEMELIHARAAN SARPRAS (CS-INKES)</div>
+            <div class="text-[11px] text-slate-600 mt-0.5">Jl. Pajajaran No. 1, Pamulang Barat, Kec. Pamulang, Kota Tangerang Selatan</div>
+          </div>
+          <div class="w-16 h-16 flex items-center justify-center shrink-0">
+            ${rightSrc ? `<img src="${rightSrc}" alt="Logo CS-INKES" class="max-w-full max-h-full object-contain" />` : ''}
+          </div>
+        </div>
+
+        <div class="text-right mt-4 mb-3">${v.dateText}</div>
+
+        <table class="text-xs sm:text-[13px] mb-4">
+          <tr><td class="w-24 py-0.5">Nomor</td><td class="w-4">:</td><td>${v.nomor}</td></tr>
+          <tr><td class="py-0.5">Lampiran</td><td>:</td><td>${v.lampiran}</td></tr>
+          <tr><td class="py-0.5 align-top">Perihal</td><td class="align-top">:</td><td class="font-bold text-[#0F294A]">${v.perihal}</td></tr>
+        </table>
+
+        <div class="mb-4 leading-snug">
+          <div>Kepada Yth.</div>
+          <div class="font-bold text-[#0F294A]">${v.tujuan}</div>
+          <div>${INSTITUTION_NAME}</div>
+          <div>Di Tempat</div>
+        </div>
+
+        <div class="mb-1.5 text-left">Dengan hormat,</div>
+        <p class="text-justify indent-7 mb-4">${v.pembuka}</p>
+
+        <!-- Tabel Barang (Header Polos Putih) -->
+        <table class="w-full border-collapse text-xs mb-4">
+          <thead>
+            <tr class="bg-white text-[#0F294A] border-t-2 border-b-2 border-[#0F294A]">
+              ${headerColsHtml}
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml || `<tr><td colspan="${emptyColSpan}" class="border border-slate-300 py-4 text-center italic text-slate-400">Daftar barang kosong</td></tr>`}
+          </tbody>
+        </table>
+
+        <p class="text-justify indent-7 mb-8">
+          Demikian surat permohonan pengadaan logistik dan alat kebersihan ini kami sampaikan. Besar harapan kami agar permohonan ini dapat segera diproses dan direalisasikan demi menjaga standar kebersihan serta kenyamanan seluruh sivitas akademika di lingkungan kampus. Atas perhatian, dukungan, dan kerja sama Bapak/Ibu, kami ucapkan terima kasih.
+        </p>
+
+        <!-- Tanda Tangan 3 Kolom -->
+        <div class="grid grid-cols-3 gap-4 text-center text-xs pt-2">
+          <div>
+            <div>Pemohon,</div>
+            <div class="font-bold text-[#0F294A]">Supervisor CS-INKES</div>
+            <div class="h-16"></div>
+            <div class="font-bold">( ${v.pemohon} )</div>
+          </div>
+          <div>
+            <div>Diperiksa oleh,</div>
+            <div class="font-bold text-[#0F294A]">Kepala Bagian Sarpras</div>
+            <div class="h-16"></div>
+            <div class="font-bold">( ${v.pemeriksa} )</div>
+          </div>
+          <div>
+            <div>Menyetujui,</div>
+            <div class="font-bold text-[#0F294A]">Pimpinan</div>
+            <div class="h-16"></div>
+            <div class="font-bold">( ${v.pimpinan} )</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ========================================================================
+    // EKSPOR SURAT PENGAJUAN LOGISTIK KE WORD (.docx) — A4 PORTRAIT
+    // ========================================================================
+    async function exportLogistikToWord() {
+      try {
+        if (!window.docx) {
+          throw new Error('Pustaka Word (docx.js) gagal dimuat.');
+        }
+        const {
+          Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
+          WidthType, AlignmentType, BorderStyle, VerticalAlign, ImageRun,
+          ShadingType, PageOrientation
+        } = window.docx;
+
+        const v = getLogistikFormValues();
+        const leftLogoAsset = await getLeftLogoAsset();
+        const rightLogoAsset = await getRightLogoAsset();
+        const showPhotoCol = hasAnyLogistikPhoto();
+
+        const kopBottomBorder = {
+          top: { style: BorderStyle.NONE },
+          bottom: { style: BorderStyle.DOUBLE, size: 18, color: '7A1420' },
+          left: { style: BorderStyle.NONE },
+          right: { style: BorderStyle.NONE }
+        };
+
+        const headerCells = [];
+        if (leftLogoAsset && leftLogoAsset.dataUrl) {
+          const leftDim = getScaledDimensions(leftLogoAsset.aspect, 70, 64);
+          headerCells.push(
+            new TableCell({
+              width: { size: 16, type: WidthType.PERCENTAGE },
+              verticalAlign: VerticalAlign.CENTER,
+              borders: kopBottomBorder,
+              children: [
+                new Paragraph({
+                  alignment: AlignmentType.CENTER,
+                  children: [
+                    new ImageRun({
+                      data: dataUrlToUint8Array(leftLogoAsset.dataUrl),
+                      transformation: { width: leftDim.width, height: leftDim.height }
+                    })
+                  ]
+                })
+              ]
+            })
+          );
+        }
+
+        const hasLeft = Boolean(leftLogoAsset && leftLogoAsset.dataUrl);
+        const hasRight = Boolean(rightLogoAsset && rightLogoAsset.dataUrl);
+        const midPct = (hasLeft && hasRight) ? 68 : ((hasLeft || hasRight) ? 84 : 100);
+
+        headerCells.push(
+          new TableCell({
+            width: { size: midPct, type: WidthType.PERCENTAGE },
+            verticalAlign: VerticalAlign.CENTER,
+            borders: kopBottomBorder,
+            children: [
+              new Paragraph({
+                alignment: AlignmentType.CENTER,
+                spacing: { after: 30 },
+                children: [new TextRun({ text: INSTITUTION_NAME.toUpperCase(), bold: true, size: 23, color: '0F294A', font: 'Calibri' })]
+              }),
+              new Paragraph({
+                alignment: AlignmentType.CENTER,
+                spacing: { after: 30 },
+                children: [new TextRun({ text: 'UNIT LAYANAN KEBERSIHAN & PEMELIHARAAN SARPRAS (CS-INKES)', bold: true, size: 19, color: '7A1420', font: 'Calibri' })]
+              }),
+              new Paragraph({
+                alignment: AlignmentType.CENTER,
+                spacing: { after: 90 },
+                children: [new TextRun({ text: 'Jl. Pajajaran No. 1, Pamulang Barat, Kec. Pamulang, Kota Tangerang Selatan', size: 17, color: '475569', font: 'Calibri' })]
+              })
+            ]
+          })
+        );
+
+        if (hasRight) {
+          const rightDim = getScaledDimensions(rightLogoAsset.aspect, 70, 64);
+          headerCells.push(
+            new TableCell({
+              width: { size: 16, type: WidthType.PERCENTAGE },
+              verticalAlign: VerticalAlign.CENTER,
+              borders: kopBottomBorder,
+              children: [
+                new Paragraph({
+                  alignment: AlignmentType.CENTER,
+                  children: [
+                    new ImageRun({
+                      data: dataUrlToUint8Array(rightLogoAsset.dataUrl),
+                      transformation: { width: rightDim.width, height: rightDim.height }
+                    })
+                  ]
+                })
+              ]
+            })
+          );
+        }
+
+        const kopTable = new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          borders: {
+            top: { style: BorderStyle.NONE },
+            bottom: { style: BorderStyle.DOUBLE, size: 18, color: '7A1420' },
+            left: { style: BorderStyle.NONE },
+            right: { style: BorderStyle.NONE },
+            insideVertical: { style: BorderStyle.NONE },
+            insideHorizontal: { style: BorderStyle.NONE }
+          },
+          rows: [new TableRow({ children: headerCells })]
+        });
+
+        const noBorders = {
+          top: { style: BorderStyle.NONE },
+          bottom: { style: BorderStyle.NONE },
+          left: { style: BorderStyle.NONE },
+          right: { style: BorderStyle.NONE }
+        };
+
+        const metaRowsData = [
+          ['Nomor', ':', v.nomor, false],
+          ['Lampiran', ':', v.lampiran, false],
+          ['Perihal', ':', v.perihal, true]
+        ];
+
+        const metaTable = new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          borders: { ...noBorders, insideVertical: { style: BorderStyle.NONE }, insideHorizontal: { style: BorderStyle.NONE } },
+          rows: metaRowsData.map(([lbl, sep, val, isBold]) =>
+            new TableRow({
+              children: [
+                new TableCell({
+                  width: { size: 15, type: WidthType.PERCENTAGE },
+                  borders: noBorders,
+                  children: [new Paragraph({ spacing: { after: 20 }, children: [new TextRun({ text: lbl, size: 21, font: 'Calibri' })] })]
+                }),
+                new TableCell({
+                  width: { size: 3, type: WidthType.PERCENTAGE },
+                  borders: noBorders,
+                  children: [new Paragraph({ spacing: { after: 20 }, children: [new TextRun({ text: sep, size: 21, font: 'Calibri' })] })]
+                }),
+                new TableCell({
+                  width: { size: 82, type: WidthType.PERCENTAGE },
+                  borders: noBorders,
+                  children: [new Paragraph({ spacing: { after: 20 }, children: [new TextRun({ text: val, bold: isBold, color: isBold ? '0F294A' : '1E293B', size: 21, font: 'Calibri' })] })]
+                })
+              ]
+            })
+          )
+        });
+
+        // Tabel Barang (Header Polosan Putih)
+        const colWidths = showPhotoCol ? [6, 30, 16, 10, 13, 25] : [7, 35, 18, 11, 29];
+        const headers = showPhotoCol
+          ? ['No', 'Nama Barang / Logistik', 'Satuan', 'Jumlah', 'Foto', 'Keterangan / Peruntukan']
+          : ['No', 'Nama Barang / Logistik', 'Satuan', 'Jumlah', 'Keterangan / Peruntukan'];
+
+        const tableHeaderRow = new TableRow({
+          tableHeader: true,
+          children: headers.map((text, idx) =>
+            new TableCell({
+              width: { size: colWidths[idx], type: WidthType.PERCENTAGE },
+              verticalAlign: VerticalAlign.CENTER,
+              shading: { fill: 'FFFFFF', type: ShadingType.CLEAR, color: 'auto' },
+              borders: {
+                top: { style: BorderStyle.SINGLE, size: 10, color: '0F294A' },
+                bottom: { style: BorderStyle.SINGLE, size: 10, color: '0F294A' },
+                left: { style: BorderStyle.SINGLE, size: 4, color: 'CBD5E1' },
+                right: { style: BorderStyle.SINGLE, size: 4, color: 'CBD5E1' }
+              },
+              margins: { top: 90, bottom: 90, left: 80, right: 80 },
+              children: [
+                new Paragraph({
+                  alignment: AlignmentType.CENTER,
+                  children: [new TextRun({ text, bold: true, color: '0F294A', size: 19, font: 'Calibri' })]
+                })
+              ]
+            })
+          )
+        });
+
+        const itemRows = logistikItems.map((it, idx) => {
+          const rowBg = idx % 2 === 1 ? 'F8FAFC' : 'FFFFFF';
+          if (!showPhotoCol) {
+            const vals = [String(idx + 1), it.name || '-', it.unit || '-', it.qty || '-', it.note || '-'];
+            return new TableRow({
+              cantSplit: true,
+              children: vals.map((val, cIdx) =>
+                new TableCell({
+                  width: { size: colWidths[cIdx], type: WidthType.PERCENTAGE },
+                  verticalAlign: VerticalAlign.CENTER,
+                  shading: { fill: rowBg, type: ShadingType.CLEAR, color: 'auto' },
+                  margins: { top: 70, bottom: 70, left: 80, right: 80 },
+                  children: [
+                    new Paragraph({
+                      alignment: (cIdx === 0 || cIdx === 2 || cIdx === 3) ? AlignmentType.CENTER : AlignmentType.LEFT,
+                      children: [
+                        new TextRun({
+                          text: val,
+                          bold: (cIdx === 0 || cIdx === 3),
+                          color: (cIdx === 0 || cIdx === 3) ? '0F294A' : '1E293B',
+                          size: 19,
+                          font: 'Calibri'
+                        })
+                      ]
+                    })
+                  ]
+                })
+              )
+            });
+          }
+
+          const photoParagraph = it.photo
+            ? new Paragraph({
+                alignment: AlignmentType.CENTER,
+                children: [
+                  new ImageRun({
+                    data: dataUrlToUint8Array(it.photo),
+                    transformation: { width: 52, height: 42 }
+                  })
+                ]
+              })
+            : new Paragraph({
+                alignment: AlignmentType.CENTER,
+                children: [new TextRun({ text: '-', size: 19, color: '64748B', font: 'Calibri' })]
+              });
+
+          return new TableRow({
+            cantSplit: true,
+            children: [
+              new TableCell({
+                width: { size: colWidths[0], type: WidthType.PERCENTAGE },
+                verticalAlign: VerticalAlign.CENTER,
+                shading: { fill: rowBg, type: ShadingType.CLEAR, color: 'auto' },
+                margins: { top: 70, bottom: 70, left: 60, right: 60 },
+                children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: String(idx + 1), bold: true, color: '0F294A', size: 19, font: 'Calibri' })] })]
+              }),
+              new TableCell({
+                width: { size: colWidths[1], type: WidthType.PERCENTAGE },
+                verticalAlign: VerticalAlign.CENTER,
+                shading: { fill: rowBg, type: ShadingType.CLEAR, color: 'auto' },
+                margins: { top: 70, bottom: 70, left: 80, right: 80 },
+                children: [new Paragraph({ alignment: AlignmentType.LEFT, children: [new TextRun({ text: it.name || '-', color: '1E293B', size: 19, font: 'Calibri' })] })]
+              }),
+              new TableCell({
+                width: { size: colWidths[2], type: WidthType.PERCENTAGE },
+                verticalAlign: VerticalAlign.CENTER,
+                shading: { fill: rowBg, type: ShadingType.CLEAR, color: 'auto' },
+                margins: { top: 70, bottom: 70, left: 60, right: 60 },
+                children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: it.unit || '-', color: '1E293B', size: 19, font: 'Calibri' })] })]
+              }),
+              new TableCell({
+                width: { size: colWidths[3], type: WidthType.PERCENTAGE },
+                verticalAlign: VerticalAlign.CENTER,
+                shading: { fill: rowBg, type: ShadingType.CLEAR, color: 'auto' },
+                margins: { top: 70, bottom: 70, left: 60, right: 60 },
+                children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: it.qty || '-', bold: true, color: '0F294A', size: 19, font: 'Calibri' })] })]
+              }),
+              new TableCell({
+                width: { size: colWidths[4], type: WidthType.PERCENTAGE },
+                verticalAlign: VerticalAlign.CENTER,
+                shading: { fill: rowBg, type: ShadingType.CLEAR, color: 'auto' },
+                margins: { top: 60, bottom: 60, left: 50, right: 50 },
+                children: [photoParagraph]
+              }),
+              new TableCell({
+                width: { size: colWidths[5], type: WidthType.PERCENTAGE },
+                verticalAlign: VerticalAlign.CENTER,
+                shading: { fill: rowBg, type: ShadingType.CLEAR, color: 'auto' },
+                margins: { top: 70, bottom: 70, left: 80, right: 80 },
+                children: [new Paragraph({ alignment: AlignmentType.LEFT, children: [new TextRun({ text: it.note || '-', color: '1E293B', size: 19, font: 'Calibri' })] })]
+              })
+            ]
+          });
+        });
+
+        const itemsTable = new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          rows: [tableHeaderRow, ...itemRows]
+        });
+
+        // Blok Tanda Tangan 3 Kolom
+        const signBlocks = [
+          ['Pemohon,', 'Supervisor CS-INKES', `( ${v.pemohon} )`],
+          ['Diperiksa oleh,', 'Kepala Bagian Sarpras', `( ${v.pemeriksa} )`],
+          ['Menyetujui,', 'Pimpinan', `( ${v.pimpinan} )`]
+        ];
+
+        const signTable = new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          borders: { ...noBorders, insideVertical: { style: BorderStyle.NONE }, insideHorizontal: { style: BorderStyle.NONE } },
+          rows: [
+            new TableRow({
+              cantSplit: true,
+              children: signBlocks.map(([topLbl, roleLbl, nameLbl]) =>
+                new TableCell({
+                  width: { size: 33.33, type: WidthType.PERCENTAGE },
+                  borders: noBorders,
+                  children: [
+                    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: topLbl, size: 20, font: 'Calibri' })] }),
+                    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 680 }, children: [new TextRun({ text: roleLbl, bold: true, size: 20, color: '0F294A', font: 'Calibri' })] }),
+                    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: nameLbl, bold: true, size: 20, font: 'Calibri' })] })
+                  ]
+                })
+              )
+            })
+          ]
+        });
+
+        const doc = new Document({
+          sections: [
+            {
+              properties: {
+                page: {
+                  size: { orientation: PageOrientation.PORTRAIT },
+                  margin: { top: 960, bottom: 960, left: 1080, right: 1080 }
+                }
+              },
+              children: [
+                kopTable,
+                new Paragraph({
+                  alignment: AlignmentType.RIGHT,
+                  spacing: { before: 180, after: 120 },
+                  children: [new TextRun({ text: v.dateText, size: 21, font: 'Calibri' })]
+                }),
+                metaTable,
+                new Paragraph({
+                  spacing: { before: 180, after: 30 },
+                  children: [new TextRun({ text: 'Kepada Yth.', size: 21, font: 'Calibri' })]
+                }),
+                new Paragraph({
+                  spacing: { after: 30 },
+                  children: [new TextRun({ text: v.tujuan, bold: true, size: 21, color: '0F294A', font: 'Calibri' })]
+                }),
+                new Paragraph({
+                  spacing: { after: 30 },
+                  children: [new TextRun({ text: INSTITUTION_NAME, size: 21, font: 'Calibri' })]
+                }),
+                new Paragraph({
+                  spacing: { after: 180 },
+                  children: [new TextRun({ text: 'Di Tempat', size: 21, font: 'Calibri' })]
+                }),
+                new Paragraph({
+                  alignment: AlignmentType.LEFT,
+                  spacing: { after: 80 },
+                  children: [new TextRun({ text: 'Dengan hormat,', size: 21, font: 'Calibri' })]
+                }),
+                new Paragraph({
+                  alignment: AlignmentType.JUSTIFIED,
+                  indent: { firstLine: 450 },
+                  spacing: { after: 160, line: 276 },
+                  children: [new TextRun({ text: v.pembuka, size: 21, font: 'Calibri' })]
+                }),
+                itemsTable,
+                new Paragraph({
+                  alignment: AlignmentType.JUSTIFIED,
+                  indent: { firstLine: 450 },
+                  spacing: { before: 180, after: 280, line: 276 },
+                  children: [
+                    new TextRun({
+                      text: 'Demikian surat permohonan pengadaan logistik dan alat kebersihan ini kami sampaikan. Besar harapan kami agar permohonan ini dapat segera diproses dan direalisasikan demi menjaga standar kebersihan serta kenyamanan seluruh sivitas akademika di lingkungan kampus. Atas perhatian, dukungan, dan kerja sama Bapak/Ibu, kami ucapkan terima kasih.',
+                      size: 21,
+                      font: 'Calibri'
+                    })
+                  ]
+                }),
+                signTable
+              ]
+            }
+          ]
+        });
+
+        const blob = await Packer.toBlob(doc);
+        const safeNo = v.nomor.replace(/[\/:*?"<>|]/g, '_');
+        saveAs(blob, `Surat_Pengajuan_Logistik_${safeNo}.docx`);
+        showToast('Download Surat Word (.docx) Berhasil', 'Surat pengajuan logistik resmi berhasil diunduh dalam format Word.', 'success');
+      } catch (err) {
+        showToast('Gagal Membuat Surat Word', err.message || 'Terjadi kesalahan saat menyusun file Word.', 'error');
+      }
+    }
+
+    // ========================================================================
+    // EKSPOR SURAT PENGAJUAN LOGISTIK KE PDF — A4 PORTRAIT
+    // ========================================================================
+    async function exportLogistikToPDF() {
+      try {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+        const v = getLogistikFormValues();
+        const leftLogoAsset = await getLeftLogoAsset();
+        const rightLogoAsset = await getRightLogoAsset();
+        const showPhotoCol = hasAnyLogistikPhoto();
+
+        if (leftLogoAsset && leftLogoAsset.dataUrl) {
+          const lDim = getScaledDimensions(leftLogoAsset.aspect, 20, 18);
+          const lx = 18 + (20 - lDim.width) / 2;
+          const ly = 11 + (18 - lDim.height) / 2;
+          doc.addImage(leftLogoAsset.dataUrl, 'PNG', lx, ly, lDim.width, lDim.height);
+        }
+        if (rightLogoAsset && rightLogoAsset.dataUrl) {
+          const rDim = getScaledDimensions(rightLogoAsset.aspect, 20, 18);
+          const rx = 172 + (20 - rDim.width) / 2;
+          const ry = 11 + (18 - rDim.height) / 2;
+          doc.addImage(rightLogoAsset.dataUrl, 'PNG', rx, ry, rDim.width, rDim.height);
+        }
+
+        const centerX = 105;
+        doc.setFontSize(11.5);
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(15, 41, 74);
+        doc.text(INSTITUTION_NAME.toUpperCase(), centerX, 16, { align: 'center' });
+
+        doc.setFontSize(9.5);
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(122, 20, 32);
+        doc.text('UNIT LAYANAN KEBERSIHAN & PEMELIHARAAN SARPRAS (CS-INKES)', centerX, 21, { align: 'center' });
+
+        doc.setFontSize(8);
+        doc.setFont('helvetica', 'normal');
+        doc.setTextColor(71, 85, 105);
+        doc.text('Jl. Pajajaran No. 1, Pamulang Barat, Kec. Pamulang, Kota Tangerang Selatan', centerX, 25.5, { align: 'center' });
+
+        doc.setDrawColor(122, 20, 32);
+        doc.setLineWidth(0.8);
+        doc.line(18, 30, 192, 30);
+        doc.setDrawColor(212, 155, 26);
+        doc.setLineWidth(0.4);
+        doc.line(18, 31.2, 192, 31.2);
+
+        doc.setFontSize(9.5);
+        doc.setTextColor(30, 41, 59);
+        doc.text(v.dateText, 192, 38, { align: 'right' });
+
+        let y = 45;
+        doc.text('Nomor', 18, y); doc.text(':', 40, y); doc.text(v.nomor, 43, y);
+        y += 5;
+        doc.text('Lampiran', 18, y); doc.text(':', 40, y); doc.text(v.lampiran, 43, y);
+        y += 5;
+        doc.text('Perihal', 18, y); doc.text(':', 40, y);
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(15, 41, 74);
+        const perihalLines = doc.splitTextToSize(v.perihal, 149);
+        doc.text(perihalLines, 43, y);
+        y += perihalLines.length * 4.5 + 4;
+
+        doc.setFont('helvetica', 'normal');
+        doc.setTextColor(30, 41, 59);
+        doc.text('Kepada Yth.', 18, y); y += 4.5;
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(15, 41, 74);
+        doc.text(v.tujuan, 18, y); y += 4.5;
+        doc.setFont('helvetica', 'normal');
+        doc.setTextColor(30, 41, 59);
+        doc.text(INSTITUTION_NAME, 18, y); y += 4.5;
+        doc.text('Di Tempat', 18, y); y += 8;
+
+        doc.text('Dengan hormat,', 18, y); y += 5.5;
+        const openLines = doc.splitTextToSize(v.pembuka, 174);
+        doc.text(openLines, 18, y);
+        y += openLines.length * 4.5 + 3;
+
+        const headCols = showPhotoCol
+          ? [['No', 'Nama Barang / Logistik', 'Satuan', 'Jumlah', 'Foto', 'Keterangan / Peruntukan']]
+          : [['No', 'Nama Barang / Logistik', 'Satuan', 'Jumlah', 'Keterangan / Peruntukan']];
+
+        const bodyRows = logistikItems.map((it, idx) => showPhotoCol
+          ? [idx + 1, it.name || '-', it.unit || '-', it.qty || '-', '', it.note || '-']
+          : [idx + 1, it.name || '-', it.unit || '-', it.qty || '-', it.note || '-']
+        );
+
+        const colStyles = showPhotoCol
+          ? {
+              0: { cellWidth: 10, halign: 'center', fontStyle: 'bold', textColor: [15, 41, 74] },
+              1: { cellWidth: 53 },
+              2: { cellWidth: 26, halign: 'center' },
+              3: { cellWidth: 16, halign: 'center', fontStyle: 'bold', textColor: [15, 41, 74] },
+              4: { cellWidth: 21, minCellHeight: 15, halign: 'center' },
+              5: { cellWidth: 48 }
+            }
+          : {
+              0: { cellWidth: 11, halign: 'center', fontStyle: 'bold', textColor: [15, 41, 74] },
+              1: { cellWidth: 62 },
+              2: { cellWidth: 30, halign: 'center' },
+              3: { cellWidth: 18, halign: 'center', fontStyle: 'bold', textColor: [15, 41, 74] },
+              4: { cellWidth: 53 }
+            };
+
+        doc.autoTable({
+          startY: y,
+          margin: { left: 18, right: 18 },
+          head: headCols,
+          body: bodyRows,
+          theme: 'grid',
+          styles: { fontSize: 8.5, cellPadding: 2.6, valign: 'middle', textColor: [30, 41, 59], lineColor: [203, 213, 225] },
+          headStyles: { fillColor: [255, 255, 255], textColor: [15, 41, 74], fontStyle: 'bold', halign: 'center', lineColor: [15, 41, 74], lineWidth: 0.35 },
+          alternateRowStyles: { fillColor: [248, 250, 252] },
+          columnStyles: colStyles,
+          didDrawCell: function (data) {
+            if (showPhotoCol && data.section === 'body' && data.column.index === 4) {
+              const rowItem = logistikItems[data.row.index];
+              if (rowItem && rowItem.photo) {
+                const iw = 14;
+                const ih = 11;
+                const ix = data.cell.x + (data.cell.width - iw) / 2;
+                const iy = data.cell.y + (data.cell.height - ih) / 2;
+                doc.addImage(rowItem.photo, 'JPEG', ix, iy, iw, ih);
+              }
+            }
+          }
+        });
+
+        let finalY = doc.lastAutoTable.finalY + 7;
+        const closeText = 'Demikian surat permohonan pengadaan logistik dan alat kebersihan ini kami sampaikan. Besar harapan kami agar permohonan ini dapat segera diproses dan direalisasikan demi menjaga standar kebersihan serta kenyamanan seluruh sivitas akademika di lingkungan kampus. Atas perhatian, dukungan, dan kerja sama Bapak/Ibu, kami ucapkan terima kasih.';
+        const closeLines = doc.splitTextToSize(closeText, 174);
+
+        if (finalY + closeLines.length * 4.5 + 36 > 282) {
+          doc.addPage();
+          finalY = 20;
+        }
+
+        doc.setFontSize(9.5);
+        doc.setFont('helvetica', 'normal');
+        doc.setTextColor(30, 41, 59);
+        doc.text(closeLines, 18, finalY);
+        finalY += closeLines.length * 4.5 + 9;
+
+        const colCenters = [46, 105, 164];
+        const signCols = [
+          ['Pemohon,', 'Supervisor CS-INKES', `( ${v.pemohon} )`],
+          ['Diperiksa oleh,', 'Kepala Bagian Sarpras', `( ${v.pemeriksa} )`],
+          ['Menyetujui,', 'Pimpinan', `( ${v.pimpinan} )`]
+        ];
+
+        signCols.forEach(([topLbl, roleLbl, nameLbl], i) => {
+          const cx = colCenters[i];
+          doc.setFont('helvetica', 'normal');
+          doc.setTextColor(30, 41, 59);
+          doc.text(topLbl, cx, finalY, { align: 'center' });
+          doc.setFont('helvetica', 'bold');
+          doc.setTextColor(15, 41, 74);
+          doc.text(roleLbl, cx, finalY + 4.5, { align: 'center' });
+          doc.setTextColor(30, 41, 59);
+          doc.text(nameLbl, cx, finalY + 22, { align: 'center' });
+        });
+
+        const safeNo = v.nomor.replace(/[\/:*?"<>|]/g, '_');
+        doc.save(`Surat_Pengajuan_Logistik_${safeNo}.pdf`);
+        showToast('Download Surat PDF Berhasil', 'Surat pengajuan logistik resmi berhasil diunduh dalam format PDF.', 'success');
+      } catch (err) {
+        showToast('Gagal Membuat Surat PDF', err.message || 'Terjadi kesalahan saat menyusun berkas PDF.', 'error');
+      }
+    }
+
     loadDriveConfig();
     renderAreas();
-    initRepositoryLogo();
+    loadLogistikState();
+    renderQuickPresets();
+    renderLogistikTable();
+    renderLogistikPreview();
+    initRepositoryLogo().then(() => renderLogistikPreview());
+    const savedTab = localStorage.getItem('cs_inkes_active_tab');
+    if (savedTab === 'logistik') switchMainTab('logistik');
   </script>
 </body>
 </html>
+
