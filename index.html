@@ -141,7 +141,7 @@
           Identitas Dokumen &amp; Integrasi Penyimpanan Google Drive
         </h2>
         <span id="repoLogoStatus" class="text-[11px] font-semibold px-2.5 py-1 rounded-md bg-white border border-slate-300 text-[#0F294A]">
-          Logo Kop: Memeriksa ./inkes.png...
+          Logo Kop: Memeriksa logo repositori...
         </span>
       </div>
 
@@ -377,7 +377,11 @@
     ];
 
     let areasData = JSON.parse(localStorage.getItem('cs_inkes_areas_v5')) || JSON.parse(JSON.stringify(DEFAULT_AREAS));
-    let repoLogoPngDataUrl = null;
+    const LEFT_LOGO_CANDIDATES = ['./LOGO INKES PNG.png', './inkes.png', './logo-inkes.png'];
+    const RIGHT_LOGO_CANDIDATES = ['./logo Picsart_26-11-02_07-27-49-998.png', './Picsart_26-11-02_07-27-49-998.png'];
+
+    let leftLogoPngDataUrl = null;
+    let rightLogoPngDataUrl = null;
     let fallbackLogoPngDataUrl = null;
 
     function loadDriveConfig() {
@@ -467,16 +471,11 @@
       }
     }
 
-    // Ambil Logo InKes otomatis dari repositori (./inkes.png, fallback ./logo-inkes.png)
-    async function initRepositoryLogo() {
-      const statusEl = document.getElementById('repoLogoStatus');
-      const repoImgEl = document.getElementById('repoLogoImg');
-      const svgEl = document.getElementById('defaultInkesSvg');
-      const candidates = ['./inkes.png', './logo-inkes.png'];
-
-      for (const path of candidates) {
+    async function loadLogoFromCandidates(candidates, size = 240) {
+      for (const rawPath of candidates) {
         try {
-          const resp = await fetch(path, { cache: 'no-store' });
+          const encodedPath = encodeURI(rawPath);
+          const resp = await fetch(encodedPath, { cache: 'no-store' });
           if (!resp.ok) throw new Error('File tidak ditemukan');
           const blob = await resp.blob();
           const dataUrl = await new Promise((resolve) => {
@@ -494,22 +493,56 @@
           });
 
           const canvas = document.createElement('canvas');
-          canvas.width = 240;
-          canvas.height = 240;
+          canvas.width = size;
+          canvas.height = size;
           const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, 240, 240);
-          repoLogoPngDataUrl = canvas.toDataURL('image/png');
-
-          repoImgEl.src = repoLogoPngDataUrl;
-          repoImgEl.classList.remove('hidden');
-          if (svgEl) svgEl.classList.add('hidden');
-          statusEl.textContent = `Logo Kop Aktif: ${path}`;
-          return;
+          ctx.drawImage(img, 0, 0, size, size);
+          return { dataUrl: canvas.toDataURL('image/png'), path: rawPath };
         } catch (_) {}
       }
+      return null;
+    }
 
-      fallbackLogoPngDataUrl = await convertSvgToPng();
-      statusEl.textContent = 'Logo Kop: Emblem Bawaan (Letakkan ./inkes.png di repo)';
+    // Ambil Logo Kiri & Logo Kanan otomatis dari repositori
+    async function initRepositoryLogo() {
+      const statusEl = document.getElementById('repoLogoStatus');
+      const repoImgEl = document.getElementById('repoLogoImg');
+      const svgEl = document.getElementById('defaultInkesSvg');
+
+      const leftResult = await loadLogoFromCandidates(LEFT_LOGO_CANDIDATES, 240);
+      if (leftResult) {
+        leftLogoPngDataUrl = leftResult.dataUrl;
+        repoImgEl.src = leftLogoPngDataUrl;
+        repoImgEl.classList.remove('hidden');
+        if (svgEl) svgEl.classList.add('hidden');
+      } else {
+        fallbackLogoPngDataUrl = await convertSvgToPng();
+      }
+
+      const rightResult = await loadLogoFromCandidates(RIGHT_LOGO_CANDIDATES, 240);
+      if (rightResult) {
+        rightLogoPngDataUrl = rightResult.dataUrl;
+      }
+
+      const leftLabel = leftResult ? leftResult.path : 'Emblem Bawaan';
+      const rightLabel = rightResult ? rightResult.path : 'Belum termuat';
+      statusEl.textContent = `Logo Kiri: ${leftLabel} | Logo Kanan: ${rightLabel}`;
+    }
+
+    async function getLeftLogoDataUrl() {
+      if (leftLogoPngDataUrl) return leftLogoPngDataUrl;
+      if (!fallbackLogoPngDataUrl) fallbackLogoPngDataUrl = await convertSvgToPng();
+      return fallbackLogoPngDataUrl;
+    }
+
+    async function getRightLogoDataUrl() {
+      if (rightLogoPngDataUrl) return rightLogoPngDataUrl;
+      const res = await loadLogoFromCandidates(RIGHT_LOGO_CANDIDATES, 240);
+      if (res) {
+        rightLogoPngDataUrl = res.dataUrl;
+        return rightLogoPngDataUrl;
+      }
+      return null;
     }
 
     function convertSvgToPng() {
@@ -532,12 +565,6 @@
         img.onerror = () => resolve(null);
         img.src = url;
       });
-    }
-
-    async function getActiveLogoDataUrl() {
-      if (repoLogoPngDataUrl) return repoLogoPngDataUrl;
-      if (!fallbackLogoPngDataUrl) fallbackLogoPngDataUrl = await convertSvgToPng();
-      return fallbackLogoPngDataUrl;
     }
 
     function compressAndAnalyzePhoto(file, maxWidth = 800, quality = 0.78) {
@@ -816,7 +843,6 @@
         for (let idx = 0; idx < entries.length; idx++) {
           const entry = entries[idx];
           if (entry.dir) continue;
-          // Abaikan file metadata macOS (__MACOSX / .DS_Store)
           if (entry.name.startsWith('__MACOSX/') || entry.name.split('/').pop().startsWith('.')) continue;
 
           const baseName = entry.name.split('/').pop();
@@ -1135,14 +1161,15 @@
         const author = document.getElementById('reportAuthor').value.trim() || '-';
         const leader = document.getElementById('reportLeader').value.trim() || '....................................';
         const rootLink = document.getElementById('rootDriveFolderInput').value.trim();
-        const logoDataUrl = await getActiveLogoDataUrl();
+        const leftLogoDataUrl = await getLeftLogoDataUrl();
+        const rightLogoDataUrl = await getRightLogoDataUrl();
 
-        // Kop Surat Formal (Logo Kiri + Judul & Identitas Kanan)
+        // Kop Surat Formal (Logo Kiri + Judul & Identitas Tengah + Logo Kanan)
         const headerCells = [];
-        if (logoDataUrl) {
+        if (leftLogoDataUrl) {
           headerCells.push(
             new TableCell({
-              width: { size: 13, type: WidthType.PERCENTAGE },
+              width: { size: 12, type: WidthType.PERCENTAGE },
               verticalAlign: VerticalAlign.CENTER,
               borders: {
                 top: { style: BorderStyle.NONE },
@@ -1155,7 +1182,7 @@
                   alignment: AlignmentType.LEFT,
                   children: [
                     new ImageRun({
-                      data: dataUrlToUint8Array(logoDataUrl),
+                      data: dataUrlToUint8Array(leftLogoDataUrl),
                       transformation: { width: 64, height: 64 }
                     })
                   ]
@@ -1167,19 +1194,8 @@
 
         const titleParagraphs = [
           new Paragraph({
-            spacing: { after: 40 },
-            children: [
-              new TextRun({
-                text: INSTITUTION_NAME.toUpperCase(),
-                bold: true,
-                size: 20,
-                color: '7A1420',
-                font: 'Calibri'
-              })
-            ]
-          }),
-          new Paragraph({
-            spacing: { after: 60 },
+            alignment: AlignmentType.CENTER,
+            spacing: { after: 50 },
             children: [
               new TextRun({
                 text: REPORT_TITLE_TEXT,
@@ -1191,11 +1207,24 @@
             ]
           }),
           new Paragraph({
-            spacing: { after: rootLink && rootLink.startsWith('http') ? 60 : 120 },
+            alignment: AlignmentType.CENTER,
+            spacing: { after: 50 },
+            children: [
+              new TextRun({
+                text: INSTITUTION_NAME.toUpperCase(),
+                bold: true,
+                size: 20,
+                color: '7A1420',
+                font: 'Calibri'
+              })
+            ]
+          }),
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            spacing: { after: rootLink && rootLink.startsWith('http') ? 50 : 120 },
             children: [
               new TextRun({ text: 'Periode Laporan: ', size: 21, color: '334155', font: 'Calibri' }),
-              new TextRun({ text: period, bold: true, size: 22, color: '0F294A', font: 'Calibri' }),
-              new TextRun({ text: `   |   Supervisor CS-INKES: ${author}`, size: 21, color: '334155', font: 'Calibri' })
+              new TextRun({ text: period, bold: true, size: 22, color: '0F294A', font: 'Calibri' })
             ]
           })
         ];
@@ -1203,6 +1232,7 @@
         if (rootLink && rootLink.startsWith('http')) {
           titleParagraphs.push(
             new Paragraph({
+              alignment: AlignmentType.CENTER,
               spacing: { after: 120 },
               children: [
                 new TextRun({ text: 'Arsip Dokumentasi Lengkap (Google Drive): ', bold: true, size: 20, color: '0F294A', font: 'Calibri' }),
@@ -1224,9 +1254,10 @@
           );
         }
 
+        const centerWidth = (leftLogoDataUrl && rightLogoDataUrl) ? 76 : ((leftLogoDataUrl || rightLogoDataUrl) ? 88 : 100);
         headerCells.push(
           new TableCell({
-            width: { size: logoDataUrl ? 87 : 100, type: WidthType.PERCENTAGE },
+            width: { size: centerWidth, type: WidthType.PERCENTAGE },
             verticalAlign: VerticalAlign.CENTER,
             borders: {
               top: { style: BorderStyle.NONE },
@@ -1238,12 +1269,38 @@
           })
         );
 
+        if (rightLogoDataUrl) {
+          headerCells.push(
+            new TableCell({
+              width: { size: 12, type: WidthType.PERCENTAGE },
+              verticalAlign: VerticalAlign.CENTER,
+              borders: {
+                top: { style: BorderStyle.NONE },
+                bottom: { style: BorderStyle.DOUBLE, size: 18, color: '7A1420' },
+                left: { style: BorderStyle.NONE },
+                right: { style: BorderStyle.NONE }
+              },
+              children: [
+                new Paragraph({
+                  alignment: AlignmentType.RIGHT,
+                  children: [
+                    new ImageRun({
+                      data: dataUrlToUint8Array(rightLogoDataUrl),
+                      transformation: { width: 64, height: 64 }
+                    })
+                  ]
+                })
+              ]
+            })
+          );
+        }
+
         const kopTable = new Table({
           width: { size: 100, type: WidthType.PERCENTAGE },
           rows: [new TableRow({ children: headerCells })]
         });
 
-        // Header Tabel Utama (5 Kolom Formal)
+        // Header Tabel Utama (5 Kolom Formal - Polos Putih)
         const colWidths = [6, 20, 24, 32, 18];
         const headers = ['No', 'Kategori Area', 'Sub-Area / Cakupan', 'Deskripsi Aktivitas', 'Contoh Foto (1 Sampel)'];
 
@@ -1253,7 +1310,7 @@
             new TableCell({
               width: { size: colWidths[idx], type: WidthType.PERCENTAGE },
               verticalAlign: VerticalAlign.CENTER,
-              shading: { fill: '0F294A', type: ShadingType.CLEAR, color: 'auto' },
+              shading: { fill: 'FFFFFF', type: ShadingType.CLEAR, color: 'auto' },
               margins: { top: 110, bottom: 110, left: 100, right: 100 },
               children: [
                 new Paragraph({
@@ -1262,7 +1319,7 @@
                     new TextRun({
                       text,
                       bold: true,
-                      color: 'FFFFFF',
+                      color: '0F294A',
                       size: 20,
                       font: 'Calibri'
                     })
@@ -1443,39 +1500,44 @@
         const author = document.getElementById('reportAuthor').value.trim() || '-';
         const leader = document.getElementById('reportLeader').value.trim() || '....................................';
         const rootLink = document.getElementById('rootDriveFolderInput').value.trim();
-        const logoDataUrl = await getActiveLogoDataUrl();
+        const leftLogoDataUrl = await getLeftLogoDataUrl();
+        const rightLogoDataUrl = await getRightLogoDataUrl();
 
-        let textStartX = 14;
-        if (logoDataUrl) {
-          doc.addImage(logoDataUrl, 'PNG', 14, 9, 19, 19);
-          textStartX = 37;
+        if (leftLogoDataUrl) {
+          doc.addImage(leftLogoDataUrl, 'PNG', 14, 9, 19, 19);
+        }
+        if (rightLogoDataUrl) {
+          doc.addImage(rightLogoDataUrl, 'PNG', 264, 9, 19, 19);
         }
 
-        doc.setFontSize(9.5);
-        doc.setFont('helvetica', 'bold');
-        doc.setTextColor(122, 20, 32);
-        doc.text(INSTITUTION_NAME.toUpperCase(), textStartX, 13.5);
+        const centerX = 148.5;
 
         doc.setFontSize(14.5);
         doc.setFont('helvetica', 'bold');
         doc.setTextColor(15, 41, 74);
-        doc.text(REPORT_TITLE_TEXT, textStartX, 19.5);
+        doc.text(REPORT_TITLE_TEXT, centerX, 14, { align: 'center' });
+
+        doc.setFontSize(9.5);
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(122, 20, 32);
+        doc.text(INSTITUTION_NAME.toUpperCase(), centerX, 19.5, { align: 'center' });
 
         doc.setFontSize(10);
-        doc.setTextColor(51, 65, 85);
-        doc.setFont('helvetica', 'normal');
         const prefixLabel = 'Periode Laporan: ';
-        doc.text(prefixLabel, textStartX, 25);
-        const afterPeriodeX = textStartX + doc.getTextWidth(prefixLabel);
+        doc.setFont('helvetica', 'normal');
+        const prefixW = doc.getTextWidth(prefixLabel);
+        doc.setFont('helvetica', 'bold');
+        const periodW = doc.getTextWidth(period);
+        const totalPeriodW = prefixW + periodW;
+        const startPeriodX = centerX - totalPeriodW / 2;
+
+        doc.setFont('helvetica', 'normal');
+        doc.setTextColor(51, 65, 85);
+        doc.text(prefixLabel, startPeriodX, 25);
 
         doc.setFont('helvetica', 'bold');
         doc.setTextColor(15, 41, 74);
-        doc.text(period, afterPeriodeX, 25);
-        const afterTanggalX = afterPeriodeX + doc.getTextWidth(period);
-
-        doc.setFont('helvetica', 'normal');
-        doc.setTextColor(51, 65, 85);
-        doc.text(`   |   Supervisor CS-INKES: ${author}`, afterTanggalX, 25);
+        doc.text(period, startPeriodX + prefixW, 25);
 
         doc.setDrawColor(122, 20, 32);
         doc.setLineWidth(0.9);
@@ -1518,7 +1580,7 @@
           body: tableRows,
           theme: 'grid',
           styles: { fontSize: 8.5, cellPadding: 3.2, valign: 'middle', textColor: [15, 23, 42], lineColor: [203, 213, 225] },
-          headStyles: { fillColor: [15, 41, 74], textColor: 255, fontStyle: 'bold', halign: 'center' },
+          headStyles: { fillColor: [255, 255, 255], textColor: [15, 41, 74], fontStyle: 'bold', halign: 'center', lineColor: [15, 41, 74], lineWidth: 0.35 },
           alternateRowStyles: { fillColor: [248, 250, 252] },
           columnStyles: {
             0: { cellWidth: 12, halign: 'center', fontStyle: 'bold' },
@@ -1582,57 +1644,68 @@
         const author = document.getElementById('reportAuthor').value.trim() || '-';
         const leader = document.getElementById('reportLeader').value.trim() || '....................................';
         const rootLink = document.getElementById('rootDriveFolderInput').value.trim();
-        const logoDataUrl = await getActiveLogoDataUrl();
+        const leftLogoDataUrl = await getLeftLogoDataUrl();
+        const rightLogoDataUrl = await getRightLogoDataUrl();
 
         sheet.columns = [
-          { width: 8 },
+          { width: 14 },
           { width: 26 },
           { width: 34 },
           { width: 54 },
           { width: 28 }
         ];
 
-        sheet.getRow(1).height = 20;
-        sheet.getRow(2).height = 26;
+        sheet.getRow(1).height = 26;
+        sheet.getRow(2).height = 20;
         sheet.getRow(3).height = 20;
         sheet.getRow(4).height = 19;
 
-        if (logoDataUrl) {
-          const logoId = workbook.addImage({
-            base64: logoDataUrl,
+        if (leftLogoDataUrl) {
+          const leftLogoId = workbook.addImage({
+            base64: leftLogoDataUrl,
             extension: 'png'
           });
-          sheet.addImage(logoId, {
+          sheet.addImage(leftLogoId, {
             tl: { col: 0.15, row: 0.2 },
             ext: { width: 68, height: 68 }
           });
         }
 
-        sheet.mergeCells('B1:E1');
-        sheet.getCell('B1').value = INSTITUTION_NAME.toUpperCase();
-        sheet.getCell('B1').font = { size: 10, bold: true, color: { argb: 'FF7A1420' } };
-        sheet.getCell('B1').alignment = { vertical: 'middle' };
+        if (rightLogoDataUrl) {
+          const rightLogoId = workbook.addImage({
+            base64: rightLogoDataUrl,
+            extension: 'png'
+          });
+          sheet.addImage(rightLogoId, {
+            tl: { col: 4.15, row: 0.2 },
+            ext: { width: 68, height: 68 }
+          });
+        }
 
-        sheet.mergeCells('B2:E2');
-        sheet.getCell('B2').value = REPORT_TITLE_TEXT;
-        sheet.getCell('B2').font = { size: 14, bold: true, color: { argb: 'FF0F294A' } };
-        sheet.getCell('B2').alignment = { vertical: 'middle' };
+        sheet.mergeCells('B1:D1');
+        sheet.getCell('B1').value = REPORT_TITLE_TEXT;
+        sheet.getCell('B1').font = { size: 14, bold: true, color: { argb: 'FF0F294A' } };
+        sheet.getCell('B1').alignment = { vertical: 'middle', horizontal: 'center' };
 
-        sheet.mergeCells('B3:E3');
+        sheet.mergeCells('B2:D2');
+        sheet.getCell('B2').value = INSTITUTION_NAME.toUpperCase();
+        sheet.getCell('B2').font = { size: 10, bold: true, color: { argb: 'FF7A1420' } };
+        sheet.getCell('B2').alignment = { vertical: 'middle', horizontal: 'center' };
+
+        sheet.mergeCells('B3:D3');
         sheet.getCell('B3').value = {
           richText: [
             { text: 'Periode Laporan: ', font: { size: 10, color: { argb: 'FF334155' } } },
-            { text: period, font: { size: 10.5, bold: true, color: { argb: 'FF0F294A' } } },
-            { text: `   |   Supervisor CS-INKES: ${author}`, font: { size: 10, color: { argb: 'FF334155' } } }
+            { text: period, font: { size: 10.5, bold: true, color: { argb: 'FF0F294A' } } }
           ]
         };
-        sheet.getCell('B3').alignment = { vertical: 'middle' };
+        sheet.getCell('B3').alignment = { vertical: 'middle', horizontal: 'center' };
 
         if (rootLink && rootLink.startsWith('http')) {
-          sheet.mergeCells('B4:E4');
+          sheet.mergeCells('B4:D4');
           sheet.getCell('B4').value = { text: `Arsip Dokumentasi Lengkap (Google Drive): ${rootLink}`, hyperlink: rootLink };
           sheet.getCell('B4').font = { size: 10, color: { argb: 'FF1D4ED8' }, underline: true, bold: true };
-          sheet.getCell('B4').alignment = { vertical: 'middle' };
+          sheet.getCell('B4').alignment = { vertical: 'middle', horizontal: 'center' };
         }
 
         sheet.getRow(5).height = 6;
@@ -1645,10 +1718,10 @@
         headerRow.values = ['No', 'Kategori Area', 'Sub-Area / Cakupan', 'Deskripsi Aktivitas', 'Contoh Foto (1 Sampel)'];
         headerRow.height = 28;
         headerRow.eachCell((cell) => {
-          cell.font = { bold: true, color: { argb: 'FFFFFFFF' }, size: 10.5 };
-          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F294A' } };
+          cell.font = { bold: true, color: { argb: 'FF0F294A' }, size: 10.5 };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFFFF' } };
           cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
-          cell.border = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } };
+          cell.border = { top: { style: 'medium', color: { argb: 'FF0F294A' } }, left: { style: 'thin', color: { argb: 'FFCBD5E1' } }, bottom: { style: 'medium', color: { argb: 'FF0F294A' } }, right: { style: 'thin', color: { argb: 'FFCBD5E1' } } };
         });
 
         areasData.forEach((item, idx) => {
