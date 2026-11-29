@@ -14,6 +14,8 @@
   <!-- ExcelJS & FileSaver untuk Ekspor Excel dengan Logo, Gambar & Hyperlink -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+  <!-- JSZip untuk Ekstrak File .zip Otomatis di Browser -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <!-- docx.js untuk Ekspor Microsoft Word (.docx) Resmi dengan Logo, Tabel & Hyperlink Aktif -->
   <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
   <style>
@@ -109,7 +111,6 @@
           </svg>
         </div>
         <div>
-          <span class="inline-block text-[10px] font-bold uppercase tracking-widest text-[#F5C84C]">Institut Kesehatan Widya Dharma Husada Tangerang</span>
           <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-snug">Sistem Pelaporan Bulanan Kebersihan (CS-INKES)</h1>
           <p class="text-[11px] text-slate-300">Klasifikasi Visual Area &bull; Arsip Otomatis Google Drive &bull; Ekspor Resmi Word, Excel &amp; PDF</p>
         </div>
@@ -212,12 +213,17 @@
       <div class="p-5">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <p class="text-xs text-slate-600 leading-relaxed max-w-3xl">
-            Pilih beberapa foto dokumentasi kebersihan sekaligus dari galeri perangkat. Sistem akan menganalisis kategori area, memasang <strong>1 foto sampel representatif</strong> pada tabel laporan, serta mengunggah berkas asli ke subfolder Google Drive terkait.
+            Pilih beberapa foto dokumentasi kebersihan sekaligus dari galeri perangkat atau unggah langsung file arsip <strong>.ZIP</strong> untuk diekstrak otomatis. Sistem akan menganalisis kategori area, memasang <strong>1 foto sampel representatif</strong> pada tabel laporan, serta mengunggah berkas ke subfolder Google Drive terkait.
           </p>
-          <div class="shrink-0">
+          <div class="flex flex-wrap items-center gap-2.5 shrink-0">
             <input type="file" id="batchUploadInput" accept="image/*" multiple class="hidden" onchange="handleBatchUpload(event)" />
             <button type="button" onclick="document.getElementById('batchUploadInput').click()" class="bg-[#7A1420] hover:bg-[#580D16] text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-lg shadow-xs flex items-center gap-2 transition">
-              <i data-lucide="upload-cloud" class="w-4 h-4"></i> Pilih Foto dari Perangkat / Galeri
+              <i data-lucide="upload-cloud" class="w-4 h-4"></i> Pilih Foto dari Galeri
+            </button>
+
+            <input type="file" id="zipUploadInput" accept=".zip,application/zip,application/x-zip-compressed" class="hidden" onchange="handleZipUpload(event)" />
+            <button type="button" onclick="document.getElementById('zipUploadInput').click()" class="bg-[#0F294A] hover:bg-[#08182E] border border-[#D49B1A]/70 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-lg shadow-xs flex items-center gap-2 transition">
+              <i data-lucide="folder-archive" class="w-4 h-4 text-[#F5C84C]"></i> Upload &amp; Ekstrak File .ZIP
             </button>
           </div>
         </div>
@@ -692,12 +698,9 @@
       }
     }
 
-    async function handleBatchUpload(event) {
-      const files = Array.from(event.target.files || []).filter(f =>
-        (f.type && f.type.startsWith('image/')) || /\.(jpe?g|png|webp|bmp|heic)$/i.test(f.name)
-      );
+    async function processImageFilesList(files, sourceLabel = 'Foto') {
       if (!files.length) {
-        showToast('Tidak Ada Foto Valid', 'Pilih berkas gambar (JPG, PNG, WEBP) untuk diproses.', 'warning');
+        showToast('Tidak Ada Foto Valid', `Tidak ditemukan berkas gambar (JPG, PNG, WEBP) pada ${sourceLabel}.`, 'warning');
         return;
       }
 
@@ -751,7 +754,6 @@
 
       persistData();
       renderAreas();
-      event.target.value = '';
 
       if (failedCount > 0 && uploadedCount === 0) {
         titleEl.textContent = `Selesai filter ${files.length} foto, namun gagal mengunggah ke Google Drive.`;
@@ -768,10 +770,10 @@
           'warning'
         );
       } else if (uploadedCount > 0) {
-        titleEl.textContent = `Berhasil memfilter & mengunggah ${uploadedCount} foto ke folder area Google Drive!`;
+        titleEl.textContent = `Berhasil mengekstrak, memfilter & mengunggah ${uploadedCount} foto ke folder area Google Drive!`;
         showToast(
-          'Unggah Foto Berhasil',
-          `${uploadedCount} foto berhasil diklasifikasikan dan diunggah otomatis ke folder area Google Drive.`,
+          'Proses & Unggah Berhasil',
+          `${uploadedCount} foto berhasil diproses dan diunggah otomatis ke folder area Google Drive.`,
           'success'
         );
       } else {
@@ -782,6 +784,83 @@
           'success'
         );
       }
+    }
+
+    async function handleZipUpload(event) {
+      const zipFile = event.target.files && event.target.files[0];
+      if (!zipFile) return;
+
+      if (!window.JSZip) {
+        showToast('Pustaka ZIP Belum Siap', 'JSZip gagal dimuat. Periksa koneksi internet Anda lalu muat ulang halaman.', 'error');
+        event.target.value = '';
+        return;
+      }
+
+      const wrap = document.getElementById('progressWrapper');
+      const fill = document.getElementById('progressFill');
+      const pctEl = document.getElementById('progressPct');
+      const titleEl = document.getElementById('progressTitle');
+      const logEl = document.getElementById('detectionLog');
+
+      wrap.classList.remove('hidden');
+      logEl.innerHTML = '';
+      fill.style.width = '10%';
+      pctEl.textContent = '10%';
+      titleEl.textContent = `Mengekstrak arsip ZIP: ${zipFile.name}...`;
+
+      try {
+        const zip = await JSZip.loadAsync(zipFile);
+        const extractedFiles = [];
+        const entries = Object.values(zip.files);
+
+        for (let idx = 0; idx < entries.length; idx++) {
+          const entry = entries[idx];
+          if (entry.dir) continue;
+          // Abaikan file metadata macOS (__MACOSX / .DS_Store)
+          if (entry.name.startsWith('__MACOSX/') || entry.name.split('/').pop().startsWith('.')) continue;
+
+          const baseName = entry.name.split('/').pop();
+          if (!/\.(jpe?g|png|webp|bmp)$/i.test(baseName)) continue;
+
+          const ext = (baseName.match(/\.(jpe?g|png|webp|bmp)$/i)[1] || 'jpg').toLowerCase();
+          const mimeType = ext === 'png' ? 'image/png' : (ext === 'webp' ? 'image/webp' : 'image/jpeg');
+          const blob = await entry.async('blob');
+          const fileObj = new File([blob], baseName, { type: mimeType });
+          extractedFiles.push(fileObj);
+
+          const extractPct = Math.min(35, 10 + Math.round(((idx + 1) / Math.max(1, entries.length)) * 25));
+          fill.style.width = extractPct + '%';
+          pctEl.textContent = extractPct + '%';
+          titleEl.textContent = `Mengekstrak berkas dalam ZIP (${extractedFiles.length} foto ditemukan)...`;
+        }
+
+        event.target.value = '';
+
+        if (!extractedFiles.length) {
+          fill.style.width = '0%';
+          pctEl.textContent = '0%';
+          titleEl.textContent = 'Tidak ditemukan foto di dalam file .ZIP.';
+          showToast('File .ZIP Kosong / Tanpa Foto', `Tidak ada berkas gambar (JPG, PNG, WEBP) di dalam "${zipFile.name}".`, 'warning');
+          return;
+        }
+
+        showToast('Ekstrak .ZIP Berhasil', `${extractedFiles.length} foto berhasil diekstrak dari "${zipFile.name}". Memulai filter otomatis...`, 'success');
+        await processImageFilesList(extractedFiles, `file ZIP "${zipFile.name}"`);
+      } catch (err) {
+        event.target.value = '';
+        fill.style.width = '0%';
+        pctEl.textContent = '0%';
+        titleEl.textContent = 'Gagal mengekstrak file .ZIP.';
+        showToast('Gagal Mengekstrak File .ZIP', err.message || 'Pastikan berkas .ZIP tidak rusak atau terenkripsi sandi.', 'error');
+      }
+    }
+
+    async function handleBatchUpload(event) {
+      const files = Array.from(event.target.files || []).filter(f =>
+        (f.type && f.type.startsWith('image/')) || /\.(jpe?g|png|webp|bmp|heic)$/i.test(f.name)
+      );
+      event.target.value = '';
+      await processImageFilesList(files, 'pilihan galeri');
     }
 
     async function handleSingleSampleUpload(areaId, event) {
@@ -1651,4 +1730,3 @@
   </script>
 </body>
 </html>
-
