@@ -1497,6 +1497,13 @@
         const colWidths = [6, 20, 24, 32, 18];
         const headers = ['No', 'Kategori Area', 'Sub-Area / Cakupan', 'Deskripsi Aktivitas', 'Contoh Foto (1 Sampel)'];
 
+        const uniformBlackBorder = {
+          top: { style: BorderStyle.SINGLE, size: 6, color: '000000' },
+          bottom: { style: BorderStyle.SINGLE, size: 6, color: '000000' },
+          left: { style: BorderStyle.SINGLE, size: 6, color: '000000' },
+          right: { style: BorderStyle.SINGLE, size: 6, color: '000000' }
+        };
+
         const tableHeaderRow = new TableRow({
           tableHeader: true,
           children: headers.map((text, idx) =>
@@ -1504,6 +1511,7 @@
               width: { size: colWidths[idx], type: WidthType.PERCENTAGE },
               verticalAlign: VerticalAlign.CENTER,
               shading: { fill: 'FFFFFF', type: ShadingType.CLEAR, color: 'auto' },
+              borders: uniformBlackBorder,
               margins: { top: 110, bottom: 110, left: 100, right: 100 },
               children: [
                 new Paragraph({
@@ -1512,7 +1520,7 @@
                     new TextRun({
                       text,
                       bold: true,
-                      color: '0F294A',
+                      color: '000000',
                       size: 20,
                       font: 'Calibri'
                     })
@@ -1527,7 +1535,7 @@
           const subText = (item.id === 'general-cleaning' || item.editableTitle)
             ? (item.customSubText || item.subAreas.join(', '))
             : item.subAreas.join(', ');
-          const rowBg = idx % 2 === 1 ? 'F8FAFC' : 'FFFFFF';
+          const rowBg = 'FFFFFF';
 
           const photoParagraph = item.sampleImage
             ? new Paragraph({
@@ -1546,7 +1554,7 @@
                     text: '(Belum ada foto sampel)',
                     italics: true,
                     size: 18,
-                    color: '64748B',
+                    color: '000000',
                     font: 'Calibri'
                   })
                 ]
@@ -1559,11 +1567,12 @@
                 width: { size: colWidths[0], type: WidthType.PERCENTAGE },
                 verticalAlign: VerticalAlign.CENTER,
                 shading: { fill: rowBg, type: ShadingType.CLEAR, color: 'auto' },
+                borders: uniformBlackBorder,
                 margins: { top: 90, bottom: 90, left: 80, right: 80 },
                 children: [
                   new Paragraph({
                     alignment: AlignmentType.CENTER,
-                    children: [new TextRun({ text: String(idx + 1), bold: true, size: 20, color: '0F294A', font: 'Calibri' })]
+                    children: [new TextRun({ text: String(idx + 1), bold: true, size: 20, color: '000000', font: 'Calibri' })]
                   })
                 ]
               }),
@@ -1571,10 +1580,11 @@
                 width: { size: colWidths[1], type: WidthType.PERCENTAGE },
                 verticalAlign: VerticalAlign.CENTER,
                 shading: { fill: rowBg, type: ShadingType.CLEAR, color: 'auto' },
+                borders: uniformBlackBorder,
                 margins: { top: 90, bottom: 90, left: 100, right: 100 },
                 children: [
                   new Paragraph({
-                    children: [new TextRun({ text: item.category, bold: true, size: 20, color: '0F294A', font: 'Calibri' })]
+                    children: [new TextRun({ text: item.category, bold: true, size: 20, color: '000000', font: 'Calibri' })]
                   })
                 ]
               }),
@@ -1582,10 +1592,11 @@
                 width: { size: colWidths[2], type: WidthType.PERCENTAGE },
                 verticalAlign: VerticalAlign.CENTER,
                 shading: { fill: rowBg, type: ShadingType.CLEAR, color: 'auto' },
+                borders: uniformBlackBorder,
                 margins: { top: 90, bottom: 90, left: 100, right: 100 },
                 children: [
                   new Paragraph({
-                    children: [new TextRun({ text: subText, size: 20, color: '1E293B', font: 'Calibri' })]
+                    children: [new TextRun({ text: subText, size: 20, color: '000000', font: 'Calibri' })]
                   })
                 ]
               }),
@@ -1593,10 +1604,11 @@
                 width: { size: colWidths[3], type: WidthType.PERCENTAGE },
                 verticalAlign: VerticalAlign.CENTER,
                 shading: { fill: rowBg, type: ShadingType.CLEAR, color: 'auto' },
+                borders: uniformBlackBorder,
                 margins: { top: 90, bottom: 90, left: 100, right: 100 },
                 children: [
                   new Paragraph({
-                    children: [new TextRun({ text: item.activity, size: 20, color: '1E293B', font: 'Calibri' })]
+                    children: [new TextRun({ text: item.activity, size: 20, color: '000000', font: 'Calibri' })]
                   })
                 ]
               }),
@@ -1604,6 +1616,7 @@
                 width: { size: colWidths[4], type: WidthType.PERCENTAGE },
                 verticalAlign: VerticalAlign.CENTER,
                 shading: { fill: rowBg, type: ShadingType.CLEAR, color: 'auto' },
+                borders: uniformBlackBorder,
                 margins: { top: 90, bottom: 90, left: 80, right: 80 },
                 children: [photoParagraph]
               })
@@ -1613,6 +1626,14 @@
 
         const mainTable = new Table({
           width: { size: 100, type: WidthType.PERCENTAGE },
+          borders: {
+            top: { style: BorderStyle.SINGLE, size: 6, color: '000000' },
+            bottom: { style: BorderStyle.SINGLE, size: 6, color: '000000' },
+            left: { style: BorderStyle.SINGLE, size: 6, color: '000000' },
+            right: { style: BorderStyle.SINGLE, size: 6, color: '000000' },
+            insideHorizontal: { style: BorderStyle.SINGLE, size: 6, color: '000000' },
+            insideVertical: { style: BorderStyle.SINGLE, size: 6, color: '000000' }
+          },
           rows: [tableHeaderRow, ...dataRows]
         });
 
@@ -1634,18 +1655,18 @@
                   width: { size: 50, type: WidthType.PERCENTAGE },
                   borders: noBorders,
                   children: [
-                    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'Mengetahui,', size: 21, font: 'Calibri' })] }),
-                    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 720 }, children: [new TextRun({ text: 'Pimpinan / Kepala Bagian', bold: true, size: 21, color: '0F294A', font: 'Calibri' })] }),
-                    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `( ${leader} )`, bold: true, size: 21, font: 'Calibri' })] })
+                    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'Mengetahui,', size: 21, color: '000000', font: 'Calibri' })] }),
+                    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 720 }, children: [new TextRun({ text: 'Pimpinan / Kepala Bagian', bold: true, size: 21, color: '000000', font: 'Calibri' })] }),
+                    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `( ${leader} )`, bold: true, size: 21, color: '000000', font: 'Calibri' })] })
                   ]
                 }),
                 new TableCell({
                   width: { size: 50, type: WidthType.PERCENTAGE },
                   borders: noBorders,
                   children: [
-                    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'Dibuat oleh,', size: 21, font: 'Calibri' })] }),
-                    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 720 }, children: [new TextRun({ text: 'Supervisor CS-INKES', bold: true, size: 21, color: '0F294A', font: 'Calibri' })] }),
-                    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `( ${author} )`, bold: true, size: 21, font: 'Calibri' })] })
+                    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'Dibuat oleh,', size: 21, color: '000000', font: 'Calibri' })] }),
+                    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 720 }, children: [new TextRun({ text: 'Supervisor CS-INKES', bold: true, size: 21, color: '000000', font: 'Calibri' })] }),
+                    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `( ${author} )`, bold: true, size: 21, color: '000000', font: 'Calibri' })] })
                   ]
                 })
               ]
@@ -1778,15 +1799,15 @@
           head: [['No', 'Kategori Area', 'Sub-Area / Cakupan', 'Deskripsi Aktivitas', 'Contoh Foto (1 Sampel)']],
           body: tableRows,
           theme: 'grid',
-          styles: { fontSize: 8.5, cellPadding: 3.2, valign: 'middle', textColor: [15, 23, 42], lineColor: [203, 213, 225] },
-          headStyles: { fillColor: [255, 255, 255], textColor: [15, 41, 74], fontStyle: 'bold', halign: 'center', lineColor: [15, 41, 74], lineWidth: 0.35 },
-          alternateRowStyles: { fillColor: [248, 250, 252] },
+          styles: { fontSize: 8.5, cellPadding: 3.2, valign: 'middle', textColor: [0, 0, 0], lineColor: [0, 0, 0], lineWidth: 0.25 },
+          headStyles: { fillColor: [255, 255, 255], textColor: [0, 0, 0], fontStyle: 'bold', halign: 'center', lineColor: [0, 0, 0], lineWidth: 0.25 },
+          bodyStyles: { fillColor: [255, 255, 255], textColor: [0, 0, 0], lineColor: [0, 0, 0], lineWidth: 0.25 },
           columnStyles: {
-            0: { cellWidth: 12, halign: 'center', fontStyle: 'bold' },
-            1: { cellWidth: 44, fontStyle: 'bold', textColor: [15, 41, 74] },
-            2: { cellWidth: 56 },
-            3: { cellWidth: 105 },
-            4: { cellWidth: 52, minCellHeight: 28, halign: 'center' }
+            0: { cellWidth: 12, halign: 'center', fontStyle: 'bold', textColor: [0, 0, 0] },
+            1: { cellWidth: 44, fontStyle: 'bold', textColor: [0, 0, 0] },
+            2: { cellWidth: 56, textColor: [0, 0, 0] },
+            3: { cellWidth: 105, textColor: [0, 0, 0] },
+            4: { cellWidth: 52, minCellHeight: 28, halign: 'center', textColor: [0, 0, 0] }
           },
           didDrawCell: function (data) {
             if (data.section === 'body') {
@@ -1808,19 +1829,16 @@
           finalY = 20;
         }
         doc.setFontSize(9.5);
-        doc.setTextColor(15, 23, 42);
+        doc.setTextColor(0, 0, 0);
         doc.setFont('helvetica', 'normal');
         doc.text('Mengetahui,', 62, finalY, { align: 'center' });
         doc.setFont('helvetica', 'bold');
-        doc.setTextColor(15, 41, 74);
         doc.text('Pimpinan / Kepala Bagian', 62, finalY + 5, { align: 'center' });
         doc.text(`( ${leader} )`, 62, finalY + 23, { align: 'center' });
 
         doc.setFont('helvetica', 'normal');
-        doc.setTextColor(15, 23, 42);
         doc.text('Dibuat oleh,', 228, finalY, { align: 'center' });
         doc.setFont('helvetica', 'bold');
-        doc.setTextColor(15, 41, 74);
         doc.text('Supervisor CS-INKES', 228, finalY + 5, { align: 'center' });
         doc.text(`( ${author} )`, 228, finalY + 23, { align: 'center' });
 
@@ -1918,11 +1936,18 @@
         const headerRow = sheet.getRow(headerRowIdx);
         headerRow.values = ['No', 'Kategori Area', 'Sub-Area / Cakupan', 'Deskripsi Aktivitas', 'Contoh Foto (1 Sampel)'];
         headerRow.height = 28;
+        const xlUniformBlackBorder = {
+          top: { style: 'thin', color: { argb: 'FF000000' } },
+          left: { style: 'thin', color: { argb: 'FF000000' } },
+          bottom: { style: 'thin', color: { argb: 'FF000000' } },
+          right: { style: 'thin', color: { argb: 'FF000000' } }
+        };
+
         headerRow.eachCell((cell) => {
-          cell.font = { bold: true, color: { argb: 'FF0F294A' }, size: 10.5 };
+          cell.font = { bold: true, color: { argb: 'FF000000' }, size: 10.5 };
           cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFFFF' } };
           cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
-          cell.border = { top: { style: 'medium', color: { argb: 'FF0F294A' } }, left: { style: 'thin', color: { argb: 'FFCBD5E1' } }, bottom: { style: 'medium', color: { argb: 'FF0F294A' } }, right: { style: 'thin', color: { argb: 'FFCBD5E1' } } };
+          cell.border = xlUniformBlackBorder;
         });
 
         areasData.forEach((item, idx) => {
@@ -1931,8 +1956,6 @@
           const subText = (item.id === 'general-cleaning' || item.editableTitle)
             ? (item.customSubText || item.subAreas.join(', '))
             : item.subAreas.join(', ');
-          const zebraFill = idx % 2 === 1 ? 'FFF8FAFC' : 'FFFFFFFF';
-
           row.values = [
             idx + 1,
             item.category,
@@ -1949,14 +1972,13 @@
               horizontal: (colNumber === 1 || colNumber === 5) ? 'center' : 'left',
               wrapText: true
             };
-            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: zebraFill } };
-            cell.border = {
-              top: { style: 'thin', color: { argb: 'FFCBD5E1' } },
-              left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
-              bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } },
-              right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFFFF' } };
+            cell.border = xlUniformBlackBorder;
+            cell.font = {
+              bold: (colNumber === 1 || colNumber === 2),
+              color: { argb: 'FF000000' },
+              size: 10
             };
-            if (colNumber === 1 || colNumber === 2) cell.font = { bold: true, color: { argb: 'FF0F294A' } };
           });
 
           if (item.sampleImage) {
@@ -1973,21 +1995,23 @@
 
         const signStartRow = headerRowIdx + areasData.length + 2;
         sheet.getCell(`B${signStartRow}`).value = 'Mengetahui,';
+        sheet.getCell(`B${signStartRow}`).font = { color: { argb: 'FF000000' } };
         sheet.getCell(`B${signStartRow}`).alignment = { horizontal: 'center' };
         sheet.getCell(`B${signStartRow + 1}`).value = 'Pimpinan / Kepala Bagian';
-        sheet.getCell(`B${signStartRow + 1}`).font = { bold: true, color: { argb: 'FF0F294A' } };
+        sheet.getCell(`B${signStartRow + 1}`).font = { bold: true, color: { argb: 'FF000000' } };
         sheet.getCell(`B${signStartRow + 1}`).alignment = { horizontal: 'center' };
         sheet.getCell(`B${signStartRow + 5}`).value = `( ${leader} )`;
-        sheet.getCell(`B${signStartRow + 5}`).font = { bold: true };
+        sheet.getCell(`B${signStartRow + 5}`).font = { bold: true, color: { argb: 'FF000000' } };
         sheet.getCell(`B${signStartRow + 5}`).alignment = { horizontal: 'center' };
 
         sheet.getCell(`D${signStartRow}`).value = 'Dibuat oleh,';
+        sheet.getCell(`D${signStartRow}`).font = { color: { argb: 'FF000000' } };
         sheet.getCell(`D${signStartRow}`).alignment = { horizontal: 'center' };
         sheet.getCell(`D${signStartRow + 1}`).value = 'Supervisor CS-INKES';
-        sheet.getCell(`D${signStartRow + 1}`).font = { bold: true, color: { argb: 'FF0F294A' } };
+        sheet.getCell(`D${signStartRow + 1}`).font = { bold: true, color: { argb: 'FF000000' } };
         sheet.getCell(`D${signStartRow + 1}`).alignment = { horizontal: 'center' };
         sheet.getCell(`D${signStartRow + 5}`).value = `( ${author} )`;
-        sheet.getCell(`D${signStartRow + 5}`).font = { bold: true };
+        sheet.getCell(`D${signStartRow + 5}`).font = { bold: true, color: { argb: 'FF000000' } };
         sheet.getCell(`D${signStartRow + 5}`).alignment = { horizontal: 'center' };
 
         const buffer = await workbook.xlsx.writeBuffer();
@@ -2251,18 +2275,18 @@
 
       const rowsHtml = logistikItems.map((it, idx) => {
         const photoCellHtml = showPhotoCol
-          ? `<td class="border border-slate-300 py-1.5 px-2 text-center">
-               ${it.photo ? `<img src="${it.photo}" alt="Foto ${it.name || ''}" class="w-12 h-10 object-cover mx-auto rounded" />` : `<span class="text-slate-400">-</span>`}
+          ? `<td class="border border-black py-1.5 px-2 text-center text-black bg-white">
+               ${it.photo ? `<img src="${it.photo}" alt="Foto ${it.name || ''}" class="w-12 h-10 object-cover mx-auto rounded" />` : `<span>-</span>`}
              </td>`
           : '';
         return `
-          <tr class="${idx % 2 === 1 ? 'bg-slate-50' : 'bg-white'}">
-            <td class="border border-slate-300 py-1.5 px-2 text-center font-bold text-[#0F294A]">${idx + 1}</td>
-            <td class="border border-slate-300 py-1.5 px-2.5">${it.name || '-'}</td>
-            <td class="border border-slate-300 py-1.5 px-2 text-center">${it.unit || '-'}</td>
-            <td class="border border-slate-300 py-1.5 px-2 text-center font-bold text-[#0F294A]">${it.qty || '-'}</td>
+          <tr class="bg-white text-black">
+            <td class="border border-black py-1.5 px-2 text-center font-bold text-black">${idx + 1}</td>
+            <td class="border border-black py-1.5 px-2.5 text-black">${it.name || '-'}</td>
+            <td class="border border-black py-1.5 px-2 text-center text-black">${it.unit || '-'}</td>
+            <td class="border border-black py-1.5 px-2 text-center font-bold text-black">${it.qty || '-'}</td>
             ${photoCellHtml}
-            <td class="border border-slate-300 py-1.5 px-2.5">${it.note || '-'}</td>
+            <td class="border border-black py-1.5 px-2.5 text-black">${it.note || '-'}</td>
           </tr>
         `;
       }).join('');
@@ -2270,7 +2294,7 @@
       const emptyColSpan = showPhotoCol ? 6 : 5;
 
       previewEl.innerHTML = `
-        <!-- Kop Surat -->
+        <!-- Kop Surat (Tetap Berwarna Institusional) -->
         <div class="flex items-center justify-between gap-3 pb-3 border-b-4 border-double border-[#7A1420]">
           <div class="w-16 h-16 flex items-center justify-center shrink-0">
             <img src="${leftSrc}" alt="Logo InKes" class="max-w-full max-h-full object-contain" />
@@ -2285,59 +2309,59 @@
           </div>
         </div>
 
-        <div class="text-right mt-4 mb-3">${v.dateText}</div>
+        <div class="text-right mt-4 mb-3 text-black">${v.dateText}</div>
 
-        <table class="text-xs sm:text-[13px] mb-4">
+        <table class="text-xs sm:text-[13px] mb-4 text-black">
           <tr><td class="w-24 py-0.5">Nomor</td><td class="w-4">:</td><td>${v.nomor}</td></tr>
           <tr><td class="py-0.5">Lampiran</td><td>:</td><td>${v.lampiran}</td></tr>
-          <tr><td class="py-0.5 align-top">Perihal</td><td class="align-top">:</td><td class="font-bold text-[#0F294A]">${v.perihal}</td></tr>
+          <tr><td class="py-0.5 align-top">Perihal</td><td class="align-top">:</td><td class="font-bold text-black">${v.perihal}</td></tr>
         </table>
 
-        <div class="mb-4 leading-snug">
+        <div class="mb-4 leading-snug text-black">
           <div>Kepada Yth.</div>
-          <div class="font-bold text-[#0F294A]">${v.tujuan}</div>
+          <div class="font-bold text-black">${v.tujuan}</div>
           <div>${INSTITUTION_NAME}</div>
           <div>Di Tempat</div>
         </div>
 
-        <div class="mb-1.5 text-left">Dengan hormat,</div>
-        <p class="text-justify indent-7 mb-4">${v.pembuka}</p>
+        <div class="mb-1.5 text-left text-black">Dengan hormat,</div>
+        <p class="text-justify indent-7 mb-4 text-black">${v.pembuka}</p>
 
-        <!-- Tabel Barang (Header Polos Putih) -->
-        <table class="w-full border-collapse text-xs mb-4">
+        <!-- Tabel Barang (Garis & Teks Hitam Otomatis Seragam) -->
+        <table class="w-full border-collapse text-xs mb-4 text-black">
           <thead>
-            <tr class="bg-white text-[#0F294A] border-t-2 border-b-2 border-[#0F294A]">
+            <tr class="bg-white text-black [&_th]:border [&_th]:border-black">
               ${headerColsHtml}
             </tr>
           </thead>
           <tbody>
-            ${rowsHtml || `<tr><td colspan="${emptyColSpan}" class="border border-slate-300 py-4 text-center italic text-slate-400">Daftar barang kosong</td></tr>`}
+            ${rowsHtml || `<tr><td colspan="${emptyColSpan}" class="border border-black py-4 text-center italic text-black">Daftar barang kosong</td></tr>`}
           </tbody>
         </table>
 
-        <p class="text-justify indent-7 mb-8">
+        <p class="text-justify indent-7 mb-8 text-black">
           Demikian surat permohonan pengadaan logistik dan alat kebersihan ini kami sampaikan. Besar harapan kami agar permohonan ini dapat segera diproses dan direalisasikan demi menjaga standar kebersihan serta kenyamanan seluruh sivitas akademika di lingkungan kampus. Atas perhatian, dukungan, dan kerja sama Bapak/Ibu, kami ucapkan terima kasih.
         </p>
 
         <!-- Tanda Tangan 3 Kolom -->
-        <div class="grid grid-cols-3 gap-4 text-center text-xs pt-2">
+        <div class="grid grid-cols-3 gap-4 text-center text-xs pt-2 text-black">
           <div>
             <div>Pemohon,</div>
-            <div class="font-bold text-[#0F294A]">Supervisor CS-INKES</div>
+            <div class="font-bold text-black">Supervisor CS-INKES</div>
             <div class="h-16"></div>
-            <div class="font-bold">( ${v.pemohon} )</div>
+            <div class="font-bold text-black">( ${v.pemohon} )</div>
           </div>
           <div>
             <div>Diperiksa oleh,</div>
-            <div class="font-bold text-[#0F294A]">Kepala Bagian Sarpras</div>
+            <div class="font-bold text-black">Kepala Bagian Sarpras</div>
             <div class="h-16"></div>
-            <div class="font-bold">( ${v.pemeriksa} )</div>
+            <div class="font-bold text-black">( ${v.pemeriksa} )</div>
           </div>
           <div>
             <div>Menyetujui,</div>
-            <div class="font-bold text-[#0F294A]">Pimpinan</div>
+            <div class="font-bold text-black">Pimpinan</div>
             <div class="h-16"></div>
-            <div class="font-bold">( ${v.pimpinan} )</div>
+            <div class="font-bold text-black">( ${v.pimpinan} )</div>
           </div>
         </div>
       `;
@@ -2501,6 +2525,13 @@
           ? ['No', 'Nama Barang / Logistik', 'Satuan', 'Jumlah', 'Foto', 'Keterangan / Peruntukan']
           : ['No', 'Nama Barang / Logistik', 'Satuan', 'Jumlah', 'Keterangan / Peruntukan'];
 
+        const logUniformBlackBorder = {
+          top: { style: BorderStyle.SINGLE, size: 6, color: '000000' },
+          bottom: { style: BorderStyle.SINGLE, size: 6, color: '000000' },
+          left: { style: BorderStyle.SINGLE, size: 6, color: '000000' },
+          right: { style: BorderStyle.SINGLE, size: 6, color: '000000' }
+        };
+
         const tableHeaderRow = new TableRow({
           tableHeader: true,
           children: headers.map((text, idx) =>
@@ -2508,17 +2539,12 @@
               width: { size: colWidths[idx], type: WidthType.PERCENTAGE },
               verticalAlign: VerticalAlign.CENTER,
               shading: { fill: 'FFFFFF', type: ShadingType.CLEAR, color: 'auto' },
-              borders: {
-                top: { style: BorderStyle.SINGLE, size: 10, color: '0F294A' },
-                bottom: { style: BorderStyle.SINGLE, size: 10, color: '0F294A' },
-                left: { style: BorderStyle.SINGLE, size: 4, color: 'CBD5E1' },
-                right: { style: BorderStyle.SINGLE, size: 4, color: 'CBD5E1' }
-              },
+              borders: logUniformBlackBorder,
               margins: { top: 90, bottom: 90, left: 80, right: 80 },
               children: [
                 new Paragraph({
                   alignment: AlignmentType.CENTER,
-                  children: [new TextRun({ text, bold: true, color: '0F294A', size: 19, font: 'Calibri' })]
+                  children: [new TextRun({ text, bold: true, color: '000000', size: 19, font: 'Calibri' })]
                 })
               ]
             })
@@ -2526,7 +2552,7 @@
         });
 
         const itemRows = logistikItems.map((it, idx) => {
-          const rowBg = idx % 2 === 1 ? 'F8FAFC' : 'FFFFFF';
+          const rowBg = 'FFFFFF';
           if (!showPhotoCol) {
             const vals = [String(idx + 1), it.name || '-', it.unit || '-', it.qty || '-', it.note || '-'];
             return new TableRow({
@@ -2536,6 +2562,7 @@
                   width: { size: colWidths[cIdx], type: WidthType.PERCENTAGE },
                   verticalAlign: VerticalAlign.CENTER,
                   shading: { fill: rowBg, type: ShadingType.CLEAR, color: 'auto' },
+                  borders: logUniformBlackBorder,
                   margins: { top: 70, bottom: 70, left: 80, right: 80 },
                   children: [
                     new Paragraph({
@@ -2544,7 +2571,7 @@
                         new TextRun({
                           text: val,
                           bold: (cIdx === 0 || cIdx === 3),
-                          color: (cIdx === 0 || cIdx === 3) ? '0F294A' : '1E293B',
+                          color: '000000',
                           size: 19,
                           font: 'Calibri'
                         })
@@ -2568,7 +2595,7 @@
               })
             : new Paragraph({
                 alignment: AlignmentType.CENTER,
-                children: [new TextRun({ text: '-', size: 19, color: '64748B', font: 'Calibri' })]
+                children: [new TextRun({ text: '-', size: 19, color: '000000', font: 'Calibri' })]
               });
 
           return new TableRow({
@@ -2578,34 +2605,39 @@
                 width: { size: colWidths[0], type: WidthType.PERCENTAGE },
                 verticalAlign: VerticalAlign.CENTER,
                 shading: { fill: rowBg, type: ShadingType.CLEAR, color: 'auto' },
+                borders: logUniformBlackBorder,
                 margins: { top: 70, bottom: 70, left: 60, right: 60 },
-                children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: String(idx + 1), bold: true, color: '0F294A', size: 19, font: 'Calibri' })] })]
+                children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: String(idx + 1), bold: true, color: '000000', size: 19, font: 'Calibri' })] })]
               }),
               new TableCell({
                 width: { size: colWidths[1], type: WidthType.PERCENTAGE },
                 verticalAlign: VerticalAlign.CENTER,
                 shading: { fill: rowBg, type: ShadingType.CLEAR, color: 'auto' },
+                borders: logUniformBlackBorder,
                 margins: { top: 70, bottom: 70, left: 80, right: 80 },
-                children: [new Paragraph({ alignment: AlignmentType.LEFT, children: [new TextRun({ text: it.name || '-', color: '1E293B', size: 19, font: 'Calibri' })] })]
+                children: [new Paragraph({ alignment: AlignmentType.LEFT, children: [new TextRun({ text: it.name || '-', color: '000000', size: 19, font: 'Calibri' })] })]
               }),
               new TableCell({
                 width: { size: colWidths[2], type: WidthType.PERCENTAGE },
                 verticalAlign: VerticalAlign.CENTER,
                 shading: { fill: rowBg, type: ShadingType.CLEAR, color: 'auto' },
+                borders: logUniformBlackBorder,
                 margins: { top: 70, bottom: 70, left: 60, right: 60 },
-                children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: it.unit || '-', color: '1E293B', size: 19, font: 'Calibri' })] })]
+                children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: it.unit || '-', color: '000000', size: 19, font: 'Calibri' })] })]
               }),
               new TableCell({
                 width: { size: colWidths[3], type: WidthType.PERCENTAGE },
                 verticalAlign: VerticalAlign.CENTER,
                 shading: { fill: rowBg, type: ShadingType.CLEAR, color: 'auto' },
+                borders: logUniformBlackBorder,
                 margins: { top: 70, bottom: 70, left: 60, right: 60 },
-                children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: it.qty || '-', bold: true, color: '0F294A', size: 19, font: 'Calibri' })] })]
+                children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: it.qty || '-', bold: true, color: '000000', size: 19, font: 'Calibri' })] })]
               }),
               new TableCell({
                 width: { size: colWidths[4], type: WidthType.PERCENTAGE },
                 verticalAlign: VerticalAlign.CENTER,
                 shading: { fill: rowBg, type: ShadingType.CLEAR, color: 'auto' },
+                borders: logUniformBlackBorder,
                 margins: { top: 60, bottom: 60, left: 50, right: 50 },
                 children: [photoParagraph]
               }),
@@ -2613,8 +2645,9 @@
                 width: { size: colWidths[5], type: WidthType.PERCENTAGE },
                 verticalAlign: VerticalAlign.CENTER,
                 shading: { fill: rowBg, type: ShadingType.CLEAR, color: 'auto' },
+                borders: logUniformBlackBorder,
                 margins: { top: 70, bottom: 70, left: 80, right: 80 },
-                children: [new Paragraph({ alignment: AlignmentType.LEFT, children: [new TextRun({ text: it.note || '-', color: '1E293B', size: 19, font: 'Calibri' })] })]
+                children: [new Paragraph({ alignment: AlignmentType.LEFT, children: [new TextRun({ text: it.note || '-', color: '000000', size: 19, font: 'Calibri' })] })]
               })
             ]
           });
@@ -2622,6 +2655,14 @@
 
         const itemsTable = new Table({
           width: { size: 100, type: WidthType.PERCENTAGE },
+          borders: {
+            top: { style: BorderStyle.SINGLE, size: 6, color: '000000' },
+            bottom: { style: BorderStyle.SINGLE, size: 6, color: '000000' },
+            left: { style: BorderStyle.SINGLE, size: 6, color: '000000' },
+            right: { style: BorderStyle.SINGLE, size: 6, color: '000000' },
+            insideHorizontal: { style: BorderStyle.SINGLE, size: 6, color: '000000' },
+            insideVertical: { style: BorderStyle.SINGLE, size: 6, color: '000000' }
+          },
           rows: [tableHeaderRow, ...itemRows]
         });
 
@@ -2643,9 +2684,9 @@
                   width: { size: 33.33, type: WidthType.PERCENTAGE },
                   borders: noBorders,
                   children: [
-                    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: topLbl, size: 20, font: 'Calibri' })] }),
-                    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 680 }, children: [new TextRun({ text: roleLbl, bold: true, size: 20, color: '0F294A', font: 'Calibri' })] }),
-                    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: nameLbl, bold: true, size: 20, font: 'Calibri' })] })
+                    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: topLbl, size: 20, color: '000000', font: 'Calibri' })] }),
+                    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 680 }, children: [new TextRun({ text: roleLbl, bold: true, size: 20, color: '000000', font: 'Calibri' })] }),
+                    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: nameLbl, bold: true, size: 20, color: '000000', font: 'Calibri' })] })
                   ]
                 })
               )
@@ -2667,35 +2708,35 @@
                 new Paragraph({
                   alignment: AlignmentType.RIGHT,
                   spacing: { before: 180, after: 120 },
-                  children: [new TextRun({ text: v.dateText, size: 21, font: 'Calibri' })]
+                  children: [new TextRun({ text: v.dateText, size: 21, color: '000000', font: 'Calibri' })]
                 }),
                 metaTable,
                 new Paragraph({
                   spacing: { before: 180, after: 30 },
-                  children: [new TextRun({ text: 'Kepada Yth.', size: 21, font: 'Calibri' })]
+                  children: [new TextRun({ text: 'Kepada Yth.', size: 21, color: '000000', font: 'Calibri' })]
                 }),
                 new Paragraph({
                   spacing: { after: 30 },
-                  children: [new TextRun({ text: v.tujuan, bold: true, size: 21, color: '0F294A', font: 'Calibri' })]
+                  children: [new TextRun({ text: v.tujuan, bold: true, size: 21, color: '000000', font: 'Calibri' })]
                 }),
                 new Paragraph({
                   spacing: { after: 30 },
-                  children: [new TextRun({ text: INSTITUTION_NAME, size: 21, font: 'Calibri' })]
+                  children: [new TextRun({ text: INSTITUTION_NAME, size: 21, color: '000000', font: 'Calibri' })]
                 }),
                 new Paragraph({
                   spacing: { after: 180 },
-                  children: [new TextRun({ text: 'Di Tempat', size: 21, font: 'Calibri' })]
+                  children: [new TextRun({ text: 'Di Tempat', size: 21, color: '000000', font: 'Calibri' })]
                 }),
                 new Paragraph({
                   alignment: AlignmentType.LEFT,
                   spacing: { after: 80 },
-                  children: [new TextRun({ text: 'Dengan hormat,', size: 21, font: 'Calibri' })]
+                  children: [new TextRun({ text: 'Dengan hormat,', size: 21, color: '000000', font: 'Calibri' })]
                 }),
                 new Paragraph({
                   alignment: AlignmentType.JUSTIFIED,
                   indent: { firstLine: 450 },
                   spacing: { after: 160, line: 276 },
-                  children: [new TextRun({ text: v.pembuka, size: 21, font: 'Calibri' })]
+                  children: [new TextRun({ text: v.pembuka, size: 21, color: '000000', font: 'Calibri' })]
                 }),
                 itemsTable,
                 new Paragraph({
@@ -2706,6 +2747,7 @@
                     new TextRun({
                       text: 'Demikian surat permohonan pengadaan logistik dan alat kebersihan ini kami sampaikan. Besar harapan kami agar permohonan ini dapat segera diproses dan direalisasikan demi menjaga standar kebersihan serta kenyamanan seluruh sivitas akademika di lingkungan kampus. Atas perhatian, dukungan, dan kerja sama Bapak/Ibu, kami ucapkan terima kasih.',
                       size: 21,
+                      color: '000000',
                       font: 'Calibri'
                     })
                   ]
@@ -2775,7 +2817,7 @@
         doc.line(18, 31.2, 192, 31.2);
 
         doc.setFontSize(9.5);
-        doc.setTextColor(30, 41, 59);
+        doc.setTextColor(0, 0, 0);
         doc.text(v.dateText, 192, 38, { align: 'right' });
 
         let y = 45;
@@ -2785,19 +2827,17 @@
         y += 5;
         doc.text('Perihal', 18, y); doc.text(':', 40, y);
         doc.setFont('helvetica', 'bold');
-        doc.setTextColor(15, 41, 74);
+        doc.setTextColor(0, 0, 0);
         const perihalLines = doc.splitTextToSize(v.perihal, 149);
         doc.text(perihalLines, 43, y);
         y += perihalLines.length * 4.5 + 4;
 
         doc.setFont('helvetica', 'normal');
-        doc.setTextColor(30, 41, 59);
+        doc.setTextColor(0, 0, 0);
         doc.text('Kepada Yth.', 18, y); y += 4.5;
         doc.setFont('helvetica', 'bold');
-        doc.setTextColor(15, 41, 74);
         doc.text(v.tujuan, 18, y); y += 4.5;
         doc.setFont('helvetica', 'normal');
-        doc.setTextColor(30, 41, 59);
         doc.text(INSTITUTION_NAME, 18, y); y += 4.5;
         doc.text('Di Tempat', 18, y); y += 8;
 
@@ -2817,19 +2857,19 @@
 
         const colStyles = showPhotoCol
           ? {
-              0: { cellWidth: 10, halign: 'center', fontStyle: 'bold', textColor: [15, 41, 74] },
-              1: { cellWidth: 53 },
-              2: { cellWidth: 26, halign: 'center' },
-              3: { cellWidth: 16, halign: 'center', fontStyle: 'bold', textColor: [15, 41, 74] },
-              4: { cellWidth: 21, minCellHeight: 15, halign: 'center' },
-              5: { cellWidth: 48 }
+              0: { cellWidth: 10, halign: 'center', fontStyle: 'bold', textColor: [0, 0, 0] },
+              1: { cellWidth: 53, textColor: [0, 0, 0] },
+              2: { cellWidth: 26, halign: 'center', textColor: [0, 0, 0] },
+              3: { cellWidth: 16, halign: 'center', fontStyle: 'bold', textColor: [0, 0, 0] },
+              4: { cellWidth: 21, minCellHeight: 15, halign: 'center', textColor: [0, 0, 0] },
+              5: { cellWidth: 48, textColor: [0, 0, 0] }
             }
           : {
-              0: { cellWidth: 11, halign: 'center', fontStyle: 'bold', textColor: [15, 41, 74] },
-              1: { cellWidth: 62 },
-              2: { cellWidth: 30, halign: 'center' },
-              3: { cellWidth: 18, halign: 'center', fontStyle: 'bold', textColor: [15, 41, 74] },
-              4: { cellWidth: 53 }
+              0: { cellWidth: 11, halign: 'center', fontStyle: 'bold', textColor: [0, 0, 0] },
+              1: { cellWidth: 62, textColor: [0, 0, 0] },
+              2: { cellWidth: 30, halign: 'center', textColor: [0, 0, 0] },
+              3: { cellWidth: 18, halign: 'center', fontStyle: 'bold', textColor: [0, 0, 0] },
+              4: { cellWidth: 53, textColor: [0, 0, 0] }
             };
 
         doc.autoTable({
@@ -2838,9 +2878,9 @@
           head: headCols,
           body: bodyRows,
           theme: 'grid',
-          styles: { fontSize: 8.5, cellPadding: 2.6, valign: 'middle', textColor: [30, 41, 59], lineColor: [203, 213, 225] },
-          headStyles: { fillColor: [255, 255, 255], textColor: [15, 41, 74], fontStyle: 'bold', halign: 'center', lineColor: [15, 41, 74], lineWidth: 0.35 },
-          alternateRowStyles: { fillColor: [248, 250, 252] },
+          styles: { fontSize: 8.5, cellPadding: 2.6, valign: 'middle', textColor: [0, 0, 0], lineColor: [0, 0, 0], lineWidth: 0.25 },
+          headStyles: { fillColor: [255, 255, 255], textColor: [0, 0, 0], fontStyle: 'bold', halign: 'center', lineColor: [0, 0, 0], lineWidth: 0.25 },
+          bodyStyles: { fillColor: [255, 255, 255], textColor: [0, 0, 0], lineColor: [0, 0, 0], lineWidth: 0.25 },
           columnStyles: colStyles,
           didDrawCell: function (data) {
             if (showPhotoCol && data.section === 'body' && data.column.index === 4) {
@@ -2867,7 +2907,7 @@
 
         doc.setFontSize(9.5);
         doc.setFont('helvetica', 'normal');
-        doc.setTextColor(30, 41, 59);
+        doc.setTextColor(0, 0, 0);
         doc.text(closeLines, 18, finalY);
         finalY += closeLines.length * 4.5 + 9;
 
@@ -2881,12 +2921,10 @@
         signCols.forEach(([topLbl, roleLbl, nameLbl], i) => {
           const cx = colCenters[i];
           doc.setFont('helvetica', 'normal');
-          doc.setTextColor(30, 41, 59);
+          doc.setTextColor(0, 0, 0);
           doc.text(topLbl, cx, finalY, { align: 'center' });
           doc.setFont('helvetica', 'bold');
-          doc.setTextColor(15, 41, 74);
           doc.text(roleLbl, cx, finalY + 4.5, { align: 'center' });
-          doc.setTextColor(30, 41, 59);
           doc.text(nameLbl, cx, finalY + 22, { align: 'center' });
         });
 
@@ -2910,4 +2948,3 @@
   </script>
 </body>
 </html>
-
