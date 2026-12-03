@@ -200,7 +200,7 @@
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
             <div class="lg:col-span-7">
               <label class="block text-[11px] font-semibold text-slate-700 mb-1">Endpoint Web App Google Apps Script</label>
-              <input type="url" id="gasWebhookUrl" value="https://script.google.com/macros/s/AKfycbwzBXio7V2fG5Z2_-MtS8hrra9Yt4_lmwuTrmhe-QPk3Ie5yi6yEqNerqPYw_37ckg-sw/exec" placeholder="https://script.google.com/macros/s/.../exec" onchange="saveDriveConfig()" class="w-full text-xs bg-white border border-slate-300 rounded-lg px-3 py-2 font-mono text-slate-700 focus:ring-2 focus:ring-[#0F294A] focus:outline-none" />
+              <input type="url" id="gasWebhookUrl" value="" placeholder="https://script.google.com/macros/s/.../exec" onchange="saveDriveConfig()" class="w-full text-xs bg-white border border-slate-300 rounded-lg px-3 py-2 font-mono text-slate-700 focus:ring-2 focus:ring-[#0F294A] focus:outline-none" />
             </div>
             <div class="lg:col-span-5">
               <label class="block text-[11px] font-semibold text-slate-700 mb-1">Tautan Folder Induk Dokumentasi Google Drive</label>
@@ -210,7 +210,7 @@
 
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
             <span class="text-[11px] text-slate-600">
-              Subfolder area dibuat otomatis sesuai kategori: <code>Area Umum Dalam</code>, <code>Area Umum Luar</code>, <code>Ruangan Kantor</code>, <code>Ruang Khusus</code>, <code>General Cleaning</code>.
+              Arsip Google Drive tersusun otomatis: <code>Folder Induk</code> &rarr; <code id="previewMonthFolder">Bulan Tahun</code> &rarr; <code id="previewDailyFolder">Hari, Tanggal</code> (tanpa folder kategori area).
             </span>
             <div class="flex items-center gap-2">
               <button type="button" onclick="applyRootLinkToEmpty()" class="bg-[#0F294A] hover:bg-[#08182E] text-white text-[11px] font-semibold px-3 py-1.5 rounded-md transition">
@@ -237,7 +237,7 @@
       <div class="p-5">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <p class="text-xs text-slate-600 leading-relaxed max-w-3xl">
-            Pilih beberapa foto dokumentasi kebersihan sekaligus dari galeri perangkat. Sistem akan menganalisis kategori area, memasang <strong>1 foto sampel representatif</strong> pada tabel laporan, serta mengunggah berkas asli ke subfolder Google Drive terkait.
+            Pilih beberapa foto dokumentasi kebersihan sekaligus dari galeri perangkat atau file <code>.zip</code>. Sistem tetap memasang <strong>1 foto sampel representatif per area</strong> untuk tabel laporan bulanan, sementara seluruh foto harian diunggah otomatis ke Google Drive dalam struktur <strong>Folder Induk &rarr; Bulan &rarr; Hari &amp; Tanggal</strong>.
           </p>
           <div class="flex flex-wrap items-center gap-2.5 shrink-0">
             <input type="file" id="batchUploadInput" accept="image/*" multiple class="hidden" onchange="handleBatchUpload(event)" />
@@ -473,7 +473,7 @@
   </div>
 
   <script>
-    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbwzBXio7V2fG5Z2_-MtS8hrra9Yt4_lmwuTrmhe-QPk3Ie5yi6yEqNerqPYw_37ckg-sw/exec";
+    const DEFAULT_GAS_URL = ""; // Tempel URL Web App (/exec) baru Anda di sini atau di kolom pengaturan web
     const REPORT_TITLE_TEXT = "LAPORAN BULANAN KEBERSIHAN (CS-INKES)";
     const INSTITUTION_NAME = "Institut Kesehatan Widya Dharma Husada Tangerang";
 
@@ -880,10 +880,38 @@
       return { areaId: 'area-dalam', activityTag: 'Pembersihan Rutin Area Umum Dalam' };
     }
 
+    function getAutoDriveFolderHierarchy(dateObj = new Date()) {
+      const namaHari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const namaBulan = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      ];
+      const hari = namaHari[dateObj.getDay()];
+      const dd = String(dateObj.getDate()).padStart(2, '0');
+      const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const yyyy = dateObj.getFullYear();
+      const bulanNama = namaBulan[dateObj.getMonth()];
+
+      return {
+        monthFolder: `${bulanNama} ${yyyy}`,
+        dailyFolder: `${hari}, ${dd}-${mm}-${yyyy}`,
+        dateISO: `${yyyy}-${mm}-${dd}`
+      };
+    }
+
+    function updateDriveFolderPreviewBadge() {
+      const { monthFolder, dailyFolder } = getAutoDriveFolderHierarchy(new Date());
+      const mEl = document.getElementById('previewMonthFolder');
+      const dEl = document.getElementById('previewDailyFolder');
+      if (mEl) mEl.textContent = monthFolder;
+      if (dEl) dEl.textContent = dailyFolder;
+    }
+
     async function uploadPhotoToDrive(areaName, fileName, base64DataUrl) {
       const gasUrl = document.getElementById('gasWebhookUrl').value.trim();
       const autoUpload = document.getElementById('autoUploadToggle').checked;
       const rootFolderInput = document.getElementById('rootDriveFolderInput').value.trim();
+      const folderHierarchy = getAutoDriveFolderHierarchy(new Date());
 
       if (!autoUpload || !gasUrl) {
         return { uploaded: false, skipped: true, reason: 'Auto-upload nonaktif / URL Apps Script belum diisi' };
@@ -903,6 +931,10 @@
           signal: controller.signal,
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
+            useDailyHierarchy: true,
+            monthFolder: folderHierarchy.monthFolder,
+            dailyFolder: folderHierarchy.dailyFolder,
+            dateISO: folderHierarchy.dateISO,
             areaName: areaName,
             fileName: fileName,
             mimeType: 'image/jpeg',
@@ -911,7 +943,11 @@
           })
         });
         clearTimeout(timeoutId);
-        return { uploaded: true };
+        return {
+          uploaded: true,
+          monthFolder: folderHierarchy.monthFolder,
+          dailyFolder: folderHierarchy.dailyFolder
+        };
       } catch (err) {
         clearTimeout(timeoutId);
         const msg = err.name === 'AbortError'
@@ -959,7 +995,7 @@
             const uploadRes = await uploadPhotoToDrive(target.category, f.name, dataUrl);
             if (uploadRes.uploaded) {
               uploadedCount++;
-              logEl.innerHTML += `<div>✓ <strong>${f.name}</strong> &rarr; <span class="text-[#7A1420] font-bold">${target.category}</span> &rarr; <span class="text-emerald-700 font-semibold">Dikirim ke Endpoint Apps Script</span></div>`;
+              logEl.innerHTML += `<div>✓ <strong>${f.name}</strong> &rarr; Sampel: <span class="text-[#7A1420] font-bold">${target.category}</span> &rarr; Drive: <span class="text-emerald-700 font-semibold">${uploadRes.monthFolder} / ${uploadRes.dailyFolder}</span></div>`;
             } else if (uploadRes.error) {
               failedCount++;
               lastErrorReason = uploadRes.reason;
@@ -2945,6 +2981,7 @@
     }
 
     loadDriveConfig();
+    updateDriveFolderPreviewBadge();
     renderAreas();
     loadLogistikState();
     renderQuickPresets();
@@ -2956,4 +2993,5 @@
   </script>
 </body>
 </html>
+
 
