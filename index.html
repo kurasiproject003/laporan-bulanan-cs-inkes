@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sistem Laporan Bulanan Kebersihan & Pemeliharaan Sarpras — CS-INKES</title>
+  <title>Sistem Laporan Mingguan Kebersihan & Pemeliharaan Sarpras — CS-INKES</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Lucide Icons -->
@@ -111,8 +111,8 @@
           </svg>
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-snug">Sistem Pelaporan Bulanan Kebersihan (CS-INKES)</h1>
-          <p class="text-[11px] text-slate-300">Klasifikasi Visual Area &bull; Arsip Otomatis Google Drive &bull; Ekspor Resmi Word, Excel &amp; PDF</p>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-snug">Sistem Pelaporan Mingguan Kebersihan (CS-INKES)</h1>
+          <p class="text-[11px] text-slate-300">Rekap Mingguan (MINGGU-1 s.d. MINGGU-4) &bull; Klasifikasi Visual Area &bull; Arsip Google Drive &bull; Word, Excel &amp; PDF</p>
         </div>
       </div>
 
@@ -143,7 +143,7 @@
     <div class="bg-[#08182E]/90 border-t border-white/10">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-2 overflow-x-auto">
         <button type="button" id="tabBtnLaporan" onclick="switchMainTab('laporan')" class="py-2.5 px-4 text-xs sm:text-sm font-bold border-b-2 border-[#D49B1A] text-[#F5C84C] flex items-center gap-2 whitespace-nowrap transition">
-          <i data-lucide="clipboard-check" class="w-4 h-4"></i> 1. Laporan Bulanan Kebersihan
+          <i data-lucide="clipboard-check" class="w-4 h-4"></i> 1. Laporan Mingguan Kebersihan
         </button>
         <button type="button" id="tabBtnLogistik" onclick="switchMainTab('logistik')" class="py-2.5 px-4 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-300 hover:text-white flex items-center gap-2 whitespace-nowrap transition">
           <i data-lucide="package-plus" class="w-4 h-4"></i> 2. Surat Pengajuan Logistik &amp; Alat Kebersihan
@@ -170,13 +170,22 @@
       </div>
 
       <div class="p-5 space-y-4">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div>
-            <label class="block text-xs font-bold text-[#0F294A] mb-1">Periode Bulan / Tahun Laporan</label>
-            <input type="text" id="reportPeriod" value="November 2026" class="w-full text-xs sm:text-sm font-semibold text-[#0F294A] border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#0F294A] focus:border-[#0F294A] focus:outline-none" />
+            <label class="block text-xs font-bold text-[#0F294A] mb-1">Minggu Ke- (Periode Mingguan)</label>
+            <select id="reportWeekSelect" onchange="onReportWeekChange()" class="w-full text-xs sm:text-sm font-semibold text-[#0F294A] bg-white border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#0F294A] focus:border-[#0F294A] focus:outline-none">
+              <option value="MINGGU-1">Minggu ke-1 (MINGGU-1)</option>
+              <option value="MINGGU-2">Minggu ke-2 (MINGGU-2)</option>
+              <option value="MINGGU-3">Minggu ke-3 (MINGGU-3)</option>
+              <option value="MINGGU-4">Minggu ke-4 (MINGGU-4)</option>
+            </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-[#0F294A] mb-1">Penyusun / Supervisor CS-INKES</label>
+            <label class="block text-xs font-bold text-[#0F294A] mb-1">Bulan / Tahun &amp; Rentang Minggu</label>
+            <input type="text" id="reportPeriod" value="Desember 2026" class="w-full text-xs sm:text-sm font-semibold text-[#0F294A] border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#0F294A] focus:border-[#0F294A] focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#0F294A] mb-1">Penyusun (CS-INKES)</label>
             <input type="text" id="reportAuthor" value="Khusnul Adim" class="w-full text-xs sm:text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#0F294A] focus:border-[#0F294A] focus:outline-none" />
           </div>
           <div>
@@ -278,7 +287,7 @@
       <div class="p-5">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <p class="text-xs text-slate-600 leading-relaxed max-w-3xl">
-            Pilih beberapa foto dokumentasi kebersihan sekaligus dari galeri perangkat atau file <code>.zip</code>. Sistem tetap memasang <strong>1 foto sampel representatif per area</strong> untuk tabel laporan bulanan, sementara seluruh foto harian diunggah otomatis ke Google Drive dalam struktur <strong>Folder Induk &rarr; MINGGU-1..MINGGU-4 &rarr; SENIN..MINGGU / EVENT</strong> sesuai tanggal &amp; dropdown pilihan.
+            Pilih beberapa foto dokumentasi kebersihan sekaligus dari galeri perangkat atau berkas <code>.zip</code>. Sistem memasang <strong>1 foto sampel per area</strong> pada rekap mingguan, dan seluruh foto otomatis dikirim ke Google Drive pada jalur <strong>Folder Induk &rarr; MINGGU-1..MINGGU-4 &rarr; SENIN..MINGGU / EVENT</strong>.
           </p>
           <div class="flex flex-wrap items-center gap-2.5 shrink-0">
             <input type="file" id="batchUploadInput" accept="image/*" multiple class="hidden" onchange="handleBatchUpload(event)" />
@@ -312,7 +321,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white rounded-xl border border-slate-300 px-5 py-3.5 shadow-xs">
         <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#0F294A] flex items-center gap-2">
           <span class="w-5 h-5 rounded bg-[#0F294A] text-white text-[11px] flex items-center justify-center font-bold">3</span>
-          Rekapitulasi Area Pelayanan &amp; Sampel Dokumentasi (1 Foto / Area)
+          Rekapitulasi Mingguan Area Pelayanan &amp; Sampel Foto (1 Sampel / Area)
         </h2>
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" onclick="openAddModal()" class="bg-[#0F294A] hover:bg-[#08182E] text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-xs flex items-center gap-1.5 transition">
@@ -364,7 +373,7 @@
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label class="block text-xs font-bold text-[#0F294A] mb-1">Perihal Surat</label>
-              <input type="text" id="logPerihal" value="Permohonan Pengadaan Logistik & Alat Kebersihan Periode Desember 2026" onchange="saveLogistikState()" oninput="renderLogistikPreview()" class="w-full text-xs sm:text-sm font-semibold text-[#0F294A] border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#0F294A] focus:outline-none" />
+              <input type="text" id="logPerihal" value="Permohonan Pengadaan Logistik & Alat Kebersihan Operasional Mingguan" onchange="saveLogistikState()" oninput="renderLogistikPreview()" class="w-full text-xs sm:text-sm font-semibold text-[#0F294A] border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#0F294A] focus:outline-none" />
             </div>
             <div>
               <label class="block text-xs font-bold text-[#0F294A] mb-1">Kepada Yth. (Tujuan Jabatan / Unit)</label>
@@ -374,7 +383,7 @@
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1 border-t border-slate-200">
             <div>
-              <label class="block text-xs font-bold text-[#0F294A] mb-1">Pemohon (Supervisor CS-INKES)</label>
+              <label class="block text-xs font-bold text-[#0F294A] mb-1">Pemohon (CS-INKES)</label>
               <input type="text" id="logPemohon" value="Khusnul Adim" onchange="saveLogistikState()" oninput="renderLogistikPreview()" class="w-full text-xs sm:text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#0F294A] focus:outline-none" />
             </div>
             <div>
@@ -515,7 +524,7 @@
 
   <script>
     const DEFAULT_GAS_URL = ""; // Tempel URL Web App (/exec) baru Anda di sini atau di kolom pengaturan web
-    const REPORT_TITLE_TEXT = "LAPORAN BULANAN KEBERSIHAN (CS-INKES)";
+    const REPORT_TITLE_TEXT = "LAPORAN MINGGUAN KEBERSIHAN (CS-INKES)";
     const INSTITUTION_NAME = "Institut Kesehatan Widya Dharma Husada Tangerang";
 
     const DEFAULT_AREAS = [
@@ -569,7 +578,7 @@
         subAreas: ['General Cleaning Terjadwal'],
         editableTitle: true,
         customSubText: 'Pembersihan kaca tinggi, pembersihan sarang laba-laba plafon, pencucian keset, dan deep cleaning area prioritas.',
-        activity: 'Pelaksanaan general cleaning berkala meliputi pembersihan noda membandel pada dinding/lantai, pembersihan kisi AC, serta perawatan menyeluruh fasilitas gedung.',
+        activity: 'Pelaksanaan general cleaning mingguan meliputi pembersihan kaca, plafon, keset, kisi AC, dan perapian menyeluruh area prioritas.',
         detectedTag: 'Deep & General Cleaning',
         sampleImage: null,
         driveLink: '',
@@ -991,9 +1000,31 @@
       if (dEl) dEl.textContent = info.dayFolder;
     }
 
+    function formatWeeklyPeriodText(weekCode, monthYearLabel) {
+      const num = (weekCode || 'MINGGU-1').replace('MINGGU-', '');
+      return `Minggu ke-${num} (${weekCode || 'MINGGU-1'}) — ${monthYearLabel}`;
+    }
+
+    function onReportWeekChange() {
+      const repWeekEl = document.getElementById('reportWeekSelect');
+      const upWeekEl = document.getElementById('uploadWeekFolder');
+      const periodEl = document.getElementById('reportPeriod');
+      const dateEl = document.getElementById('uploadTargetDate');
+      const derived = computeScheduleFromISO(dateEl ? dateEl.value : formatTodayWIBISO());
+
+      const chosenWeek = repWeekEl ? repWeekEl.value : derived.weekFolder;
+      if (upWeekEl) upWeekEl.value = chosenWeek;
+      isManualFolderOverride = true;
+      if (periodEl) {
+        periodEl.value = formatWeeklyPeriodText(chosenWeek, derived.monthYearLabel);
+      }
+      updateDriveFolderPreviewBadge();
+    }
+
     function syncScheduleFromDateInput(forceSync = true) {
       const dateEl = document.getElementById('uploadTargetDate');
       const weekEl = document.getElementById('uploadWeekFolder');
+      const repWeekEl = document.getElementById('reportWeekSelect');
       const dayEl = document.getElementById('uploadDayFolder');
       const periodEl = document.getElementById('reportPeriod');
 
@@ -1004,17 +1035,32 @@
 
       if (forceSync || !isManualFolderOverride) {
         if (weekEl) weekEl.value = derived.weekFolder;
+        if (repWeekEl) repWeekEl.value = derived.weekFolder;
         if (dayEl) dayEl.value = derived.dayFolder;
         isManualFolderOverride = false;
+      } else if (repWeekEl && weekEl) {
+        repWeekEl.value = weekEl.value;
       }
+
+      const activeWeek = (weekEl && weekEl.value) ? weekEl.value : derived.weekFolder;
       if (periodEl && forceSync) {
-        periodEl.value = derived.monthYearLabel;
+        periodEl.value = formatWeeklyPeriodText(activeWeek, derived.monthYearLabel);
       }
       updateDriveFolderPreviewBadge();
     }
 
     function onManualFolderDropdownChange() {
+      const weekEl = document.getElementById('uploadWeekFolder');
+      const repWeekEl = document.getElementById('reportWeekSelect');
+      const periodEl = document.getElementById('reportPeriod');
+      const dateEl = document.getElementById('uploadTargetDate');
+      const derived = computeScheduleFromISO(dateEl ? dateEl.value : formatTodayWIBISO());
+
       isManualFolderOverride = true;
+      if (repWeekEl && weekEl) repWeekEl.value = weekEl.value;
+      if (periodEl && weekEl) {
+        periodEl.value = formatWeeklyPeriodText(weekEl.value, derived.monthYearLabel);
+      }
       updateDriveFolderPreviewBadge();
     }
 
@@ -1376,11 +1422,11 @@
     }
 
     function resetToDefault() {
-      if (confirm('Kembalikan daftar area ke 5 kategori standar awal?')) {
+      if (confirm('Kembalikan daftar area mingguan ke 5 kategori standar?')) {
         areasData = JSON.parse(JSON.stringify(DEFAULT_AREAS));
         persistData();
         renderAreas();
-        showToast('Daftar Area Direset', 'Daftar area dikembalikan ke 5 kategori standar CS-INKES.', 'success');
+        showToast('Daftar Area Direset', 'Daftar area mingguan dikembalikan ke 5 kategori standar.', 'success');
       }
     }
 
@@ -1819,7 +1865,7 @@
                   borders: noBorders,
                   children: [
                     new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'Dibuat oleh,', size: 21, color: '000000', font: 'Calibri' })] }),
-                    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 720 }, children: [new TextRun({ text: 'Supervisor CS-INKES', bold: true, size: 21, color: '000000', font: 'Calibri' })] }),
+                    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 720 }, children: [new TextRun({ text: 'CS-INKES', bold: true, size: 21, color: '000000', font: 'Calibri' })] }),
                     new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `( ${author} )`, bold: true, size: 21, color: '000000', font: 'Calibri' })] })
                   ]
                 })
@@ -1849,7 +1895,7 @@
         });
 
         const blob = await Packer.toBlob(doc);
-        saveAs(blob, `Laporan_CS_INKES_${period.replace(/\s+/g, '_')}.docx`);
+        saveAs(blob, `Laporan_Mingguan_CS_INKES_${period.replace(/[^a-zA-Z0-9_-]+/g, '_')}.docx`);
         showToast('Download Word (.docx) Berhasil', 'Dokumen Word resmi lengkap dengan kop logo, foto sampel & link aktif berhasil diunduh.', 'success');
       } catch (err) {
         showToast('Gagal Membuat File Word', err.message || 'Terjadi kesalahan saat menyusun dokumen Word (.docx).', 'error');
@@ -1993,10 +2039,10 @@
         doc.setFont('helvetica', 'normal');
         doc.text('Dibuat oleh,', 228, finalY, { align: 'center' });
         doc.setFont('helvetica', 'bold');
-        doc.text('Supervisor CS-INKES', 228, finalY + 5, { align: 'center' });
+        doc.text('CS-INKES', 228, finalY + 5, { align: 'center' });
         doc.text(`( ${author} )`, 228, finalY + 23, { align: 'center' });
 
-        doc.save(`Laporan_CS_INKES_${period.replace(/\s+/g, '_')}.pdf`);
+        doc.save(`Laporan_Mingguan_CS_INKES_${period.replace(/[^a-zA-Z0-9_-]+/g, '_')}.pdf`);
         showToast('Download PDF Berhasil', 'Dokumen laporan PDF formal berhasil diunduh ke perangkat Anda.', 'success');
       } catch (err) {
         showToast('Gagal Membuat File PDF', err.message || 'Terjadi kesalahan saat membuat berkas PDF.', 'error');
@@ -2009,7 +2055,7 @@
     async function exportToExcel() {
       try {
         const workbook = new ExcelJS.Workbook();
-        const sheet = workbook.addWorksheet('Laporan Bulanan CS-INKES');
+        const sheet = workbook.addWorksheet('Laporan Mingguan CS-INKES');
 
         const period = document.getElementById('reportPeriod').value.trim() || '-';
         const author = document.getElementById('reportAuthor').value.trim() || '-';
@@ -2161,7 +2207,7 @@
         sheet.getCell(`D${signStartRow}`).value = 'Dibuat oleh,';
         sheet.getCell(`D${signStartRow}`).font = { color: { argb: 'FF000000' } };
         sheet.getCell(`D${signStartRow}`).alignment = { horizontal: 'center' };
-        sheet.getCell(`D${signStartRow + 1}`).value = 'Supervisor CS-INKES';
+        sheet.getCell(`D${signStartRow + 1}`).value = 'CS-INKES';
         sheet.getCell(`D${signStartRow + 1}`).font = { bold: true, color: { argb: 'FF000000' } };
         sheet.getCell(`D${signStartRow + 1}`).alignment = { horizontal: 'center' };
         sheet.getCell(`D${signStartRow + 5}`).value = `( ${author} )`;
@@ -2169,7 +2215,7 @@
         sheet.getCell(`D${signStartRow + 5}`).alignment = { horizontal: 'center' };
 
         const buffer = await workbook.xlsx.writeBuffer();
-        saveAs(new Blob([buffer]), `Laporan_CS_INKES_${period.replace(/\s+/g, '_')}.xlsx`);
+        saveAs(new Blob([buffer]), `Laporan_Mingguan_CS_INKES_${period.replace(/[^a-zA-Z0-9_-]+/g, '_')}.xlsx`);
         showToast('Download Excel (.xlsx) Berhasil', 'Dokumen laporan Excel formal lengkap dengan logo & foto sampel berhasil diunduh.', 'success');
       } catch (err) {
         showToast('Gagal Membuat File Excel', err.message || 'Terjadi kesalahan saat membuat berkas Excel.', 'error');
@@ -2501,7 +2547,7 @@
         <div class="grid grid-cols-3 gap-4 text-center text-xs pt-2 text-black">
           <div>
             <div>Pemohon,</div>
-            <div class="font-bold text-black">Supervisor CS-INKES</div>
+            <div class="font-bold text-black">CS-INKES</div>
             <div class="h-16"></div>
             <div class="font-bold text-black">( ${v.pemohon} )</div>
           </div>
@@ -2822,7 +2868,7 @@
 
         // Blok Tanda Tangan 3 Kolom
         const signBlocks = [
-          ['Pemohon,', 'Supervisor CS-INKES', `( ${v.pemohon} )`],
+          ['Pemohon,', 'CS-INKES', `( ${v.pemohon} )`],
           ['Diperiksa oleh,', 'Kepala Bagian Sarpras', `( ${v.pemeriksa} )`],
           ['Menyetujui,', 'Pimpinan', `( ${v.pimpinan} )`]
         ];
@@ -3067,7 +3113,7 @@
 
         const colCenters = [46, 105, 164];
         const signCols = [
-          ['Pemohon,', 'Supervisor CS-INKES', `( ${v.pemohon} )`],
+          ['Pemohon,', 'CS-INKES', `( ${v.pemohon} )`],
           ['Diperiksa oleh,', 'Kepala Bagian Sarpras', `( ${v.pemeriksa} )`],
           ['Menyetujui,', 'Pimpinan', `( ${v.pimpinan} )`]
         ];
