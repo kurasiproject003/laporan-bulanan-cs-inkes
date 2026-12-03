@@ -154,7 +154,7 @@
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 mt-6">
 
-    <!-- TAB PANEL 1: LAPORAN BULANAN KEBERSIHAN -->
+    <!-- TAB PANEL 1: LAPORAN MINGGUAN KEBERSIHAN -->
     <div id="tabPanelLaporan" class="space-y-6">
 
     <!-- Bagian 1: Identitas Administrasi Laporan & Konfigurasi Google Drive -->
@@ -586,7 +586,7 @@
       }
     ];
 
-    let areasData = JSON.parse(localStorage.getItem('cs_inkes_areas_v5')) || JSON.parse(JSON.stringify(DEFAULT_AREAS));
+    let areasData = JSON.parse(localStorage.getItem('cs_inkes_areas_mingguan_v1')) || JSON.parse(JSON.stringify(DEFAULT_AREAS));
     const LEFT_LOGO_CANDIDATES = ['./LOGO INKES PNG.png', './inkes.png', './logo-inkes.png'];
     const RIGHT_LOGO_CANDIDATES = ['./Picsart_26-11-02_07-27-49-998.png', './logo Picsart_26-11-02_07-27-49-998.png'];
 
@@ -677,7 +677,7 @@
 
     function persistData() {
       try {
-        localStorage.setItem('cs_inkes_areas_v5', JSON.stringify(areasData));
+        localStorage.setItem('cs_inkes_areas_mingguan_v1', JSON.stringify(areasData));
       } catch (e) {
         console.warn('Kapasitas localStorage penuh, data tetap aktif pada sesi berjalan.');
       }
@@ -1531,6 +1531,20 @@
       return bytes;
     }
 
+    function getFormattedExportPeriod() {
+      const weekCode = (document.getElementById('reportWeekSelect')?.value || 'MINGGU-1').trim();
+      const rawPeriod = (document.getElementById('reportPeriod')?.value || '').trim();
+      const weekNum = weekCode.replace('MINGGU-', '');
+      if (!rawPeriod) {
+        const derived = computeScheduleFromISO(document.getElementById('uploadTargetDate')?.value || formatTodayWIBISO());
+        return `Minggu ke-${weekNum} (${weekCode}) — ${derived.monthYearLabel}`;
+      }
+      if (/minggu/i.test(rawPeriod)) {
+        return rawPeriod;
+      }
+      return `Minggu ke-${weekNum} (${weekCode}) — ${rawPeriod}`;
+    }
+
     // ========================================================================
     // 1. EKSPOR RESMI MICROSOFT WORD (.docx) DENGAN HYPERLINK AKTIF
     // ========================================================================
@@ -1546,7 +1560,7 @@
           ExternalHyperlink, ShadingType, PageOrientation
         } = window.docx;
 
-        const period = document.getElementById('reportPeriod').value.trim() || '-';
+        const period = getFormattedExportPeriod();
         const author = document.getElementById('reportAuthor').value.trim() || '-';
         const leader = document.getElementById('reportLeader').value.trim() || '....................................';
         const rootLink = document.getElementById('rootDriveFolderInput').value.trim();
@@ -1910,7 +1924,7 @@
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
 
-        const period = document.getElementById('reportPeriod').value.trim() || '-';
+        const period = getFormattedExportPeriod();
         const author = document.getElementById('reportAuthor').value.trim() || '-';
         const leader = document.getElementById('reportLeader').value.trim() || '....................................';
         const rootLink = document.getElementById('rootDriveFolderInput').value.trim();
@@ -2057,7 +2071,7 @@
         const workbook = new ExcelJS.Workbook();
         const sheet = workbook.addWorksheet('Laporan Mingguan CS-INKES');
 
-        const period = document.getElementById('reportPeriod').value.trim() || '-';
+        const period = getFormattedExportPeriod();
         const author = document.getElementById('reportAuthor').value.trim() || '-';
         const leader = document.getElementById('reportLeader').value.trim() || '....................................';
         const rootLink = document.getElementById('rootDriveFolderInput').value.trim();
@@ -3149,6 +3163,7 @@
   </script>
 </body>
 </html>
+
 
 
 
