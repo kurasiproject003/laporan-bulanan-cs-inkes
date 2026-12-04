@@ -3,1253 +3,691 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sistem Laporan Mingguan Kebersihan &amp; Pemeliharaan Sarpras — CS-INKES</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf-autotable.min.js"></script>
+  <title>Sistem Pelaporan Mingguan Kebersihan (CS-INKES)</title>
+  <!-- Libraries for ZIP, DOCX, XLSX, PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
     :root {
-      --cs-navy: #0F294A;
-      --cs-navy-dark: #08182E;
-      --cs-maroon: #7A1420;
-      --cs-maroon-dark: #580D16;
-      --cs-gold: #D49B1A;
-      --cs-bg: #F3F5F8;
+      --primary: #163a5f;
+      --primary-dark: #0e2640;
+      --accent: #b8860b;
+      --accent-soft: #fdf8eb;
+      --success: #1b6b43;
+      --danger: #9e2a2b;
+      --bg: #f3f5f8;
+      --card: #ffffff;
+      --border: #d8dee6;
+      --text: #1e293b;
+      --muted: #64748b;
     }
-    body {
-      font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
-      background-color: var(--cs-bg);
-      color: #0F294A;
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 48px; }
+
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 20px 16px;
+      border-bottom: 4px solid var(--accent);
+      box-shadow: 0 3px 10px rgba(0,0,0,0.12);
     }
-    .topbar-formal {
-      background: linear-gradient(125deg, var(--cs-navy-dark) 0%, var(--cs-navy) 68%, var(--cs-maroon-dark) 100%);
-      border-bottom: 3px solid var(--cs-gold);
+    .header-inner { max-width: 1080px; margin: 0 auto; }
+    .header-top { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+    .logo-badge {
+      width: 52px; height: 52px; border-radius: 12px;
+      background: #fff; color: var(--primary-dark);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 16px; flex-shrink: 0;
+      border: 2px solid var(--accent);
     }
-    .sample-preview {
-      width: 100%;
-      max-height: 190px;
-      object-fit: cover;
-      border-radius: 0.5rem;
-      border: 1px solid #CBD5E1;
+    .header-title h1 { font-size: 1.25rem; line-height: 1.3; margin-bottom: 4px; }
+    .header-title p { font-size: 0.82rem; color: #dbeafe; }
+
+    .export-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      border: none; border-radius: 8px; padding: 10px 14px;
+      font-size: 0.85rem; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: opacity 0.15s, transform 0.1s;
     }
-    @keyframes slideDownBanner {
-      from { opacity: 0; transform: translate(-50%, -18px); }
-      to { opacity: 1; transform: translate(-50%, 0); }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-word { background: #2563eb; color: #fff; }
+    .btn-excel { background: #15803d; color: #fff; }
+    .btn-pdf { background: #b91c1c; color: #fff; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--border); }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+
+    .tabs {
+      background: #fff; border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 20;
     }
-    .toast-top-banner {
-      animation: slideDownBanner 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    .tabs-inner { max-width: 1080px; margin: 0 auto; display: flex; overflow-x: auto; }
+    .tab-btn {
+      padding: 13px 18px; border: none; background: transparent;
+      font-weight: 600; font-size: 0.88rem; color: var(--muted);
+      cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap;
+    }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--accent); }
+
+    .container { max-width: 1080px; margin: 18px auto; padding: 0 14px; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px; margin-bottom: 16px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+    .card-header {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .step-badge {
+      width: 26px; height: 26px; border-radius: 6px;
+      background: var(--primary); color: #fff;
+      font-size: 0.8rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .card-header h2 { font-size: 0.98rem; color: var(--primary-dark); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    label { font-size: 0.8rem; font-weight: 600; color: #334155; }
+    input, select, textarea {
+      width: 100%; padding: 9px 11px; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 0.86rem; color: var(--text); background: #fff;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(22, 58, 95, 0.12);
+    }
+    .hint { font-size: 0.75rem; color: var(--muted); line-height: 1.4; }
+    .path-preview {
+      margin-top: 10px; padding: 10px 12px; border-radius: 8px;
+      background: var(--accent-soft); border: 1px solid #ead79c;
+      font-size: 0.8rem; color: #5c4304;
+    }
+
+    .upload-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .progress-box {
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; background: #f8fafc; display: none;
+    }
+    .progress-box.show { display: block; }
+    .progress-top { display: flex; justify-content: space-between; font-size: 0.83rem; font-weight: 700; margin-bottom: 8px; }
+    .progress-bar-bg { width: 100%; height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-bottom: 10px; }
+    .progress-bar-fill { height: 100%; width: 0%; background: #881337; transition: width 0.2s; }
+    .upload-log {
+      max-height: 190px; overflow-y: auto; font-size: 0.78rem;
+      display: flex; flex-direction: column; gap: 4px; font-family: monospace;
+    }
+    .log-ok { color: var(--success); }
+    .log-err { color: var(--danger); }
+
+    .area-item {
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; margin-bottom: 12px; background: #fcfcfd;
+    }
+    .area-top {
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: center; gap: 8px; margin-bottom: 10px;
+    }
+    .area-name { font-weight: 700; font-size: 0.92rem; color: var(--primary-dark); }
+    .photo-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+      gap: 8px; margin-top: 10px;
+    }
+    .photo-card {
+      position: relative; border: 1px solid var(--border);
+      border-radius: 8px; overflow: hidden; background: #fff;
+    }
+    .photo-card img { width: 100%; height: 88px; object-fit: cover; display: block; }
+    .photo-card .del-photo {
+      position: absolute; top: 4px; right: 4px;
+      background: rgba(185, 28, 28, 0.9); color: #fff;
+      border: none; border-radius: 50%; width: 22px; height: 22px;
+      font-size: 12px; cursor: pointer;
+    }
+    .photo-caption {
+      font-size: 0.7rem; padding: 4px 6px; color: var(--muted);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
   </style>
 </head>
-<body class="pb-16 antialiased">
+<body>
 
-  <!-- Notifikasi Pop-Up Atas Layar -->
-  <div id="csToast" role="status" aria-live="polite" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[94%] max-w-lg rounded-xl px-4 py-3.5 shadow-2xl border-2 hidden toast-top-banner backdrop-blur-md">
-    <div class="flex items-start gap-3">
-      <div id="csToastIconWrap" class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 bg-emerald-500/20 text-emerald-300">
-        <i id="csToastIcon" data-lucide="check-circle-2" class="w-5 h-5"></i>
+<header>
+  <div class="header-inner">
+    <div class="header-top">
+      <div class="logo-badge">CS<br>INKES</div>
+      <div class="header-title">
+        <h1>Sistem Pelaporan Mingguan Kebersihan (CS-INKES)</h1>
+        <p>Folder Mingguan ("MINGGU 1" s.d. "MINGGU 4") &bull; Subfolder Hari &amp; Tanggal Otomatis &bull; Word, Excel &amp; PDF</p>
       </div>
-      <div class="flex-1 min-w-0">
-        <div class="flex items-center justify-between gap-2">
-          <span id="csToastTitle" class="text-xs sm:text-sm font-bold tracking-wide text-white">Notifikasi Sistem</span>
-          <button type="button" onclick="hideToast()" aria-label="Tutup notifikasi" class="text-white/75 hover:text-white text-base font-bold leading-none px-1">&times;</button>
-        </div>
-        <p id="csToastMsg" class="text-xs text-slate-100 mt-0.5 leading-relaxed"></p>
-      </div>
+    </div>
+    <div class="export-bar">
+      <button class="btn btn-word" onclick="exportWord()">Download Word (.docx)</button>
+      <button class="btn btn-excel" onclick="exportExcel()">Download Excel (.xlsx)</button>
+      <button class="btn btn-pdf" onclick="exportPDF()">Download PDF</button>
     </div>
   </div>
+</header>
 
-  <!-- Header Utama -->
-  <header class="topbar-formal text-white shadow-md sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
-      <div class="flex items-center gap-3.5">
-        <div id="headerLogoContainer" class="w-14 h-14 bg-white rounded-lg p-1.5 border-2 border-[#D49B1A] shadow-sm flex items-center justify-center shrink-0 overflow-hidden">
-          <img id="repoLogoImg" src="./Picsart_26-11-02_07-27-49-998.png" alt="Logo CS In-House" class="w-full h-full object-contain" onerror="this.classList.add('hidden'); document.getElementById('defaultInkesSvg').classList.remove('hidden');" />
-          <svg id="defaultInkesSvg" viewBox="0 0 220 220" width="46" height="46" xmlns="http://www.w3.org/2000/svg" class="hidden">
-            <circle cx="110" cy="110" r="96" fill="#0F294A" stroke="#D49B1A" stroke-width="8" />
-            <text x="110" y="122" text-anchor="middle" fill="#FFFFFF" font-size="34" font-weight="bold">CS</text>
-          </svg>
-        </div>
-        <div>
-          <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-snug">Sistem Pelaporan Mingguan Kebersihan (CS-INKES)</h1>
-          <p class="text-[11px] text-slate-300">Folder Mingguan ("MINGGU 1" s.d. "MINGGU 4") &bull; Folder Induk Manual &bull; Foto Manual per Area &bull; Word, Excel &amp; PDF</p>
-        </div>
-      </div>
-
-      <div id="headerActionsLaporan" class="flex flex-wrap items-center gap-2">
-        <button type="button" onclick="exportToWord()" class="bg-[#1D4ED8] hover:bg-[#1E40AF] border border-white/25 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-sm flex items-center gap-1.5 transition">
-          <i data-lucide="file-type-2" class="w-4 h-4"></i> Download Word (.docx)
-        </button>
-        <button type="button" onclick="exportToExcel()" class="bg-[#0F766E] hover:bg-[#115E59] border border-white/25 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-sm flex items-center gap-1.5 transition">
-          <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Download Excel (.xlsx)
-        </button>
-        <button type="button" onclick="exportToPDF()" class="bg-[#7A1420] hover:bg-[#580D16] border border-[#D49B1A]/70 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-sm flex items-center gap-1.5 transition">
-          <i data-lucide="file-text" class="w-4 h-4"></i> Download PDF
-        </button>
-      </div>
-
-      <div id="headerActionsLogistik" class="hidden flex flex-wrap items-center gap-2">
-        <button type="button" onclick="exportLogistikToWord()" class="bg-[#1D4ED8] hover:bg-[#1E40AF] border border-white/25 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-sm flex items-center gap-1.5 transition">
-          <i data-lucide="file-type-2" class="w-4 h-4"></i> Download Surat Word (.docx)
-        </button>
-        <button type="button" onclick="exportLogistikToPDF()" class="bg-[#7A1420] hover:bg-[#580D16] border border-[#D49B1A]/70 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-sm flex items-center gap-1.5 transition">
-          <i data-lucide="file-text" class="w-4 h-4"></i> Download Surat PDF
-        </button>
-      </div>
-    </div>
-
-    <!-- Navigasi Tab Utama -->
-    <div class="bg-[#08182E]/90 border-t border-white/10">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-2 overflow-x-auto">
-        <button type="button" id="tabBtnLaporan" onclick="switchMainTab('laporan')" class="py-2.5 px-4 text-xs sm:text-sm font-bold border-b-2 border-[#D49B1A] text-[#F5C84C] flex items-center gap-2 whitespace-nowrap transition">
-          <i data-lucide="clipboard-check" class="w-4 h-4"></i> 1. Laporan Mingguan Kebersihan
-        </button>
-        <button type="button" id="tabBtnLogistik" onclick="switchMainTab('logistik')" class="py-2.5 px-4 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-300 hover:text-white flex items-center gap-2 whitespace-nowrap transition">
-          <i data-lucide="package-plus" class="w-4 h-4"></i> 2. Surat Pengajuan Logistik &amp; Alat Kebersihan
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 mt-6">
-    <!-- TAB PANEL 1: LAPORAN MINGGUAN KEBERSIHAN -->
-    <div id="tabPanelLaporan" class="space-y-6">
-
-      <!-- Bagian 1: Identitas & Pengaturan Folder Induk Manual -->
-      <section class="bg-white rounded-xl shadow-xs border border-slate-300 overflow-hidden">
-        <div class="bg-slate-50 border-b border-slate-200 px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#0F294A] flex items-center gap-2">
-            <span class="w-5 h-5 rounded bg-[#0F294A] text-white text-[11px] flex items-center justify-center font-bold">1</span>
-            Identitas Dokumen &amp; Folder Induk Google Drive
-          </h2>
-          <span class="text-[11px] font-semibold px-2.5 py-1 rounded-md bg-white border border-slate-300 text-[#0F294A]">
-            Kompresi Foto Manual: Maks 900px, JPEG 0.8
-          </span>
-        </div>
-
-        <div class="p-5 space-y-4">
-          <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div>
-              <label class="block text-xs font-bold text-[#0F294A] mb-1">Minggu Ke-</label>
-              <select id="reportWeekSelect" onchange="onReportWeekChange()" class="w-full text-xs sm:text-sm font-semibold text-[#0F294A] bg-white border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#0F294A] focus:outline-none">
-                <option value="MINGGU 1">"MINGGU 1" (Tgl 1–7)</option>
-                <option value="MINGGU 2">"MINGGU 2" (Tgl 8–14)</option>
-                <option value="MINGGU 3">"MINGGU 3" (Tgl 15–21)</option>
-                <option value="MINGGU 4">"MINGGU 4" (Tgl 22–Akhir)</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-[#0F294A] mb-1">Periode Bulan / Tahun</label>
-              <input type="text" id="reportPeriod" value="Desember 2026" class="w-full text-xs sm:text-sm font-semibold text-[#0F294A] border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#0F294A] focus:outline-none" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-[#0F294A] mb-1">Penyusun (CS-INKES)</label>
-              <input type="text" id="reportAuthor" value="Khusnul Adim" class="w-full text-xs sm:text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#0F294A] focus:outline-none" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-[#0F294A] mb-1">Mengetahui / Pimpinan Unit</label>
-              <input type="text" id="reportLeader" placeholder="Nama Pimpinan / Kepala Bagian" class="w-full text-xs sm:text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#0F294A] focus:outline-none" />
-            </div>
-          </div>
-
-          <div class="bg-slate-50/90 border border-slate-300 rounded-lg p-4 space-y-3">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-200">
-              <div class="text-xs font-bold text-[#0F294A] flex items-center gap-1.5">
-                <i data-lucide="folder-git-2" class="w-4 h-4 text-[#7A1420]"></i> Folder Induk Manual &amp; Subfolder Minggu ("MINGGU 1" s.d. "MINGGU 4")
-              </div>
-              <label class="inline-flex items-center gap-2 text-xs font-semibold text-[#0F294A] cursor-pointer">
-                <input type="checkbox" id="autoUploadToggle" checked class="w-4 h-4 accent-[#7A1420] rounded" onchange="saveDriveConfig()" />
-                Kirim Foto Upload / Ekstrak ZIP ke Drive
-              </label>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
-              <div class="lg:col-span-6">
-                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Link Folder Induk Google Drive (Dibuat Manual)</label>
-                <input type="url" id="rootDriveFolderInput" placeholder="https://drive.google.com/drive/folders/..." onchange="saveDriveConfig()" class="w-full text-xs bg-white border border-slate-300 rounded-lg px-3 py-2 text-blue-700 focus:ring-2 focus:ring-[#0F294A] focus:outline-none" />
-              </div>
-              <div class="lg:col-span-6">
-                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Endpoint Web App Google Apps Script</label>
-                <input type="url" id="gasWebhookUrl" value="" placeholder="https://script.google.com/macros/s/.../exec" onchange="saveDriveConfig()" class="w-full text-xs bg-white border border-slate-300 rounded-lg px-3 py-2 font-mono text-slate-700 focus:ring-2 focus:ring-[#0F294A] focus:outline-none" />
-              </div>
-            </div>
-
-            <div class="bg-white border border-slate-300 rounded-lg p-3.5 space-y-2">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-xs font-bold text-[#0F294A]">Tanggal Foto &amp; Penentuan Folder Minggu</span>
-                <button type="button" onclick="resetToTodayDate()" class="bg-[#0F294A] hover:bg-[#08182E] text-white text-[11px] font-semibold px-2.5 py-1 rounded-md transition flex items-center gap-1">
-                  <i data-lucide="rotate-ccw" class="w-3 h-3 text-[#F5C84C]"></i> Tanggal Hari Ini
-                </button>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
-                <div class="sm:col-span-4">
-                  <label for="uploadTargetDate" class="block text-[11px] font-semibold text-slate-700 mb-1">Tanggal Dokumentasi</label>
-                  <input type="date" id="uploadTargetDate" onchange="syncScheduleFromDateInput(true)" class="w-full text-xs bg-white border border-slate-300 rounded-lg px-3 py-2 text-[#0F294A] font-bold focus:ring-2 focus:ring-[#0F294A] focus:outline-none" />
-                </div>
-                <div class="sm:col-span-8 text-[11px] text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-2.5 leading-relaxed">
-                  Kelipatan 7 hari per bulan: <strong>"MINGGU 1"</strong> (tgl 1–7) &bull; <strong>"MINGGU 2"</strong> (tgl 8–14) &bull; <strong>"MINGGU 3"</strong> (tgl 15–21) &bull; <strong>"MINGGU 4"</strong> (tgl 22–akhir bulan).
-                </div>
-              </div>
-            </div>
-
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-              <span class="text-[11px] text-slate-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-md">
-                <strong>Folder Tujuan (<span id="previewSyncDateLabel">Jumat, 04-12-2026</span>):</strong>
-                <code>Folder Induk Manual</code> &rarr; <code id="previewWeekFolder" class="font-bold text-[#7A1420]">"MINGGU 1"</code>
-              </span>
-              <button type="button" onclick="openRootDrive()" class="bg-white hover:bg-slate-100 text-[#0F294A] border border-slate-300 text-[11px] font-semibold px-3 py-1.5 rounded-md transition">
-                Buka Folder Induk Manual
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Bagian 2: Unggah Foto & Ekstrak ZIP ke Folder Minggu -->
-      <section class="bg-white rounded-xl shadow-xs border border-slate-300 overflow-hidden">
-        <div class="bg-slate-50 border-b border-slate-200 px-5 py-3.5">
-          <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#0F294A] flex items-center gap-2">
-            <span class="w-5 h-5 rounded bg-[#7A1420] text-white text-[11px] flex items-center justify-center font-bold">2</span>
-            Unggah Foto &amp; Ekstrak File .ZIP ke Folder Minggu (Tanpa Mengisi Foto Sampel Area)
-          </h2>
-        </div>
-
-        <div class="p-5">
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <p class="text-xs text-slate-600 leading-relaxed max-w-3xl">
-              Pilih foto dari galeri atau unggah berkas <code>.zip</code>. Foto yang diunggah atau diekstrak dari <code>.zip</code> dikirim ke folder <strong id="inlineWeekHelp">"MINGGU 1"</strong> di dalam <strong>Folder Induk Manual</strong> dan <strong>tidak mengisi foto sampel pada kartu area secara otomatis</strong>.
-            </p>
-            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-              <input type="file" id="batchUploadInput" accept="image/*" multiple class="hidden" onchange="handleBatchUpload(event)" />
-              <button type="button" onclick="document.getElementById('batchUploadInput').click()" class="bg-[#7A1420] hover:bg-[#580D16] text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-lg shadow-xs flex items-center gap-2 transition">
-                <i data-lucide="upload-cloud" class="w-4 h-4"></i> Pilih Foto
-              </button>
-
-              <input type="file" id="zipUploadInput" accept=".zip,application/zip,application/x-zip-compressed" class="hidden" onchange="handleZipUpload(event)" />
-              <button type="button" onclick="document.getElementById('zipUploadInput').click()" class="bg-[#0F294A] hover:bg-[#08182E] border border-[#D49B1A]/70 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-lg shadow-xs flex items-center gap-2 transition">
-                <i data-lucide="folder-archive" class="w-4 h-4 text-[#F5C84C]"></i> Upload &amp; Ekstrak .ZIP
-              </button>
-            </div>
-          </div>
-
-          <div id="progressWrapper" class="hidden mt-4 p-4 bg-slate-50 border border-slate-300 border-l-4 border-l-[#0F294A] rounded-lg">
-            <div class="flex justify-between text-xs font-bold text-[#0F294A] mb-1.5">
-              <span id="progressTitle">Memproses foto...</span>
-              <span id="progressPct">0%</span>
-            </div>
-            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
-              <div id="progressFill" class="h-full bg-gradient-to-r from-[#0F294A] to-[#7A1420] transition-all duration-200" style="width: 0%"></div>
-            </div>
-            <div id="detectionLog" class="mt-3 text-[11px] font-mono text-slate-700 max-h-40 overflow-y-auto space-y-1"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Bagian 3: Rekapitulasi Area & Input Foto Manual per Area -->
-      <section class="space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white rounded-xl border border-slate-300 px-5 py-3.5 shadow-xs">
-          <div>
-            <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#0F294A] flex items-center gap-2">
-              <span class="w-5 h-5 rounded bg-[#0F294A] text-white text-[11px] flex items-center justify-center font-bold">3</span>
-              Rekapitulasi Mingguan Area Kebersihan &amp; Foto Manual per Area
-            </h2>
-            <p class="text-[11px] text-slate-500 mt-0.5">Foto manual per area dikompresi ringan (lebar maks 900 px, JPEG kualitas 0.8) agar tetap jelas dan ringan saat diekspor ke Word, Excel, maupun PDF.</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="openAddModal()" class="bg-[#0F294A] hover:bg-[#08182E] text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-xs flex items-center gap-1.5 transition">
-              <i data-lucide="plus-circle" class="w-4 h-4 text-[#F5C84C]"></i> Tambah Area
-            </button>
-            <button type="button" onclick="resetToDefault()" class="bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold px-3 py-2 rounded-lg border border-slate-300 transition">
-              Reset Standar
-            </button>
-          </div>
-        </div>
-        <div id="areaContainer" class="space-y-4"></div>
-      </section>
-    </div>
-
-    <!-- TAB PANEL 2: SURAT PENGAJUAN LOGISTIK -->
-    <div id="tabPanelLogistik" class="hidden space-y-6">
-      <section class="bg-white rounded-xl shadow-xs border border-slate-300 p-5 space-y-4">
-        <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#0F294A]">Surat Pengajuan Logistik &amp; Alat Kebersihan</h2>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div>
-            <label class="block text-xs font-bold text-[#0F294A] mb-1">Tempat &amp; Tanggal Surat</label>
-            <input type="text" id="logDateText" value="Tangerang Selatan, 04 Desember 2026" oninput="renderLogistikPreview()" class="w-full text-xs sm:text-sm border border-slate-300 rounded-lg px-3 py-2" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-[#0F294A] mb-1">Nomor Surat</label>
-            <input type="text" id="logNomor" value="001/CS-INKES/LOG/XII/2026" oninput="renderLogistikPreview()" class="w-full text-xs sm:text-sm border border-slate-300 rounded-lg px-3 py-2" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-[#0F294A] mb-1">Lampiran</label>
-            <input type="text" id="logLampiran" value="1 (Satu) Berkas Rincian Kebutuhan" oninput="renderLogistikPreview()" class="w-full text-xs sm:text-sm border border-slate-300 rounded-lg px-3 py-2" />
-          </div>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-bold text-[#0F294A] mb-1">Perihal Surat</label>
-            <input type="text" id="logPerihal" value="Permohonan Pengadaan Logistik & Alat Kebersihan Operasional Mingguan" oninput="renderLogistikPreview()" class="w-full text-xs sm:text-sm font-semibold border border-slate-300 rounded-lg px-3 py-2" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-[#0F294A] mb-1">Kepada Yth.</label>
-            <input type="text" id="logTujuan" value="Kepala Bagian Sarana & Prasarana / Keuangan" oninput="renderLogistikPreview()" class="w-full text-xs sm:text-sm border border-slate-300 rounded-lg px-3 py-2" />
-          </div>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div>
-            <label class="block text-xs font-bold text-[#0F294A] mb-1">Pemohon (CS-INKES)</label>
-            <input type="text" id="logPemohon" value="Khusnul Adim" oninput="renderLogistikPreview()" class="w-full text-xs sm:text-sm border border-slate-300 rounded-lg px-3 py-2" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-[#0F294A] mb-1">Diperiksa oleh</label>
-            <input type="text" id="logPemeriksa" placeholder="Kepala Bagian Sarpras" oninput="renderLogistikPreview()" class="w-full text-xs sm:text-sm border border-slate-300 rounded-lg px-3 py-2" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-[#0F294A] mb-1">Menyetujui</label>
-            <input type="text" id="logPimpinan" placeholder="Pimpinan" oninput="renderLogistikPreview()" class="w-full text-xs sm:text-sm border border-slate-300 rounded-lg px-3 py-2" />
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-[#0F294A] mb-1">Paragraf Pembuka</label>
-          <textarea id="logPembuka" rows="2" oninput="renderLogistikPreview()" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2">Sehubungan dengan pelaksanaan kegiatan operasional kebersihan, sanitasi, serta pemeliharaan fasilitas di lingkungan Institut Kesehatan Widya Dharma Husada Tangerang, bersama ini kami mengajukan permohonan pengadaan logistik dan perlengkapan kebersihan dengan rincian sebagai berikut:</textarea>
-        </div>
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-[#0F294A]">Rincian Barang</span>
-          <button type="button" onclick="addLogistikRow()" class="bg-[#0F294A] text-white text-xs font-semibold px-3 py-1.5 rounded-lg">+ Tambah Baris</button>
-        </div>
-        <div class="overflow-x-auto border border-slate-300 rounded-lg">
-          <table class="w-full text-xs border-collapse">
-            <thead>
-              <tr class="bg-slate-100 border-b border-slate-300 text-[#0F294A]">
-                <th class="py-2 px-2 w-10 text-center">No</th>
-                <th class="py-2 px-3 text-left">Nama Barang</th>
-                <th class="py-2 px-2 w-28 text-center">Satuan</th>
-                <th class="py-2 px-2 w-16 text-center">Jumlah</th>
-                <th class="py-2 px-3 text-left">Keterangan</th>
-                <th class="py-2 px-2 w-12 text-center">Hapus</th>
-              </tr>
-            </thead>
-            <tbody id="logistikItemsBody" class="divide-y divide-slate-200"></tbody>
-          </table>
-        </div>
-        <div id="logistikPaperPreview" class="border border-slate-300 rounded-lg p-6 bg-white text-xs leading-relaxed"></div>
-      </section>
-    </div>
-  </main>
-
-  <!-- Modal Tambah Area -->
-  <div id="addAreaModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 space-y-4 border-t-4 border-[#0F294A]">
-      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-        <h3 class="text-sm font-bold uppercase text-[#0F294A]">Tambah Area / Kegiatan</h3>
-        <button type="button" onclick="closeAddModal()" class="text-slate-400 hover:text-slate-600">&times;</button>
-      </div>
-      <div class="space-y-3">
-        <div>
-          <label class="block text-xs font-semibold text-[#0F294A] mb-1">Nama Area / Kegiatan</label>
-          <input type="text" id="newAreaName" placeholder="Contoh: Event Kampus / Lantai 8" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-[#0F294A] mb-1">Sub-Area / Cakupan</label>
-          <input type="text" id="newSubAreas" placeholder="Contoh: Ruangan, Sanitasi & Pembersihan" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-[#0F294A] mb-1">Uraian Aktivitas</label>
-          <textarea id="newActivityDesc" rows="2" placeholder="Uraian pekerjaan kebersihan..." class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2"></textarea>
-        </div>
-      </div>
-      <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
-        <button type="button" onclick="closeAddModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg">Batal</button>
-        <button type="button" onclick="saveNewArea()" class="px-4 py-2 text-xs font-semibold bg-[#0F294A] text-white rounded-lg">Simpan</button>
-      </div>
-    </div>
+<nav class="tabs">
+  <div class="tabs-inner">
+    <button class="tab-btn active" onclick="switchTab('laporan', this)">1. Laporan Mingguan Kebersihan</button>
+    <button class="tab-btn" onclick="switchTab('pengantar', this)">2. Surat Pengantar</button>
   </div>
-
-  <script>
-    const REPORT_TITLE_TEXT = "LAPORAN MINGGUAN KEBERSIHAN (CS-INKES)";
-    const INSTITUTION_NAME = "Institut Kesehatan Widya Dharma Husada Tangerang";
-
-    // Parameter kompresi ringan foto manual per area
-    const MANUAL_PHOTO_MAX_WIDTH = 900;
-    const MANUAL_PHOTO_JPEG_QUALITY = 0.8;
-
-    const DEFAULT_AREAS = [
-      { id: 'area-dalam', category: 'Area Umum Dalam', subAreas: ['Toilet', 'Perpustakaan', 'Mushola', 'Koridor', 'Lobi'], activity: 'Penyapuan dan pengepelan lantai rutin, sanitasi toilet, pembersihan kaca lobi/koridor, serta perawatan mushola dan perpustakaan.', manualPhoto: null, isCustom: false },
-      { id: 'area-luar', category: 'Area Umum Luar', subAreas: ['Parkiran', 'Halaman', 'Taman', 'Teras'], activity: 'Penyapuan area parkir dan halaman kampus, pembersihan guguran daun di taman, serta penyapuan dan pengepelan area teras.', manualPhoto: null, isCustom: false },
-      { id: 'ruang-kantor', category: 'Ruangan Kantor', subAreas: ['Ruang Dosen', 'Ruang TU / Administrasi / Tendik', 'Ruang Laboratorium'], activity: 'Dusting meja kerja dosen dan staf tendik, pengosongan tempat sampah, penyapuan lantai, serta pembersihan area praktikum laboratorium.', manualPhoto: null, isCustom: false },
-      { id: 'ruang-khusus', category: 'Ruang Khusus', subAreas: ['Aula', 'Teleconference', 'CBT Center', 'OSCE Center'], activity: 'Pembersihan menyeluruh dan perawatan ruangan sebelum serta sesudah kegiatan akademik, ujian CBT, ujian praktik OSCE, dan rapat teleconference.', manualPhoto: null, isCustom: false },
-      { id: 'general-cleaning', category: 'General Cleaning', subAreas: ['Kaca tinggi', 'Plafon', 'Pencucian keset', 'Deep cleaning area prioritas'], activity: 'Pelaksanaan general cleaning mingguan meliputi pembersihan kaca, plafon, keset, kisi AC, dan perapian menyeluruh area prioritas.', manualPhoto: null, isCustom: false },
-      { id: 'event-khusus', category: 'Event / Kegiatan Khusus', subAreas: ['Penyesuaian kegiatan / acara kampus', 'Standby & pembersihan pasca-event'], activity: 'Pelaksanaan dukungan kebersihan, penyiapan area, serta pembersihan lanjutan sebelum dan sesudah event atau kegiatan khusus di lingkungan kampus.', manualPhoto: null, isCustom: false }
-    ];
-
-    let areasData = JSON.parse(localStorage.getItem('cs_inkes_areas_manual_v1') || 'null') || JSON.parse(JSON.stringify(DEFAULT_AREAS));
-
-    function formatTodayWIBISO() {
-      const parts = new Intl.DateTimeFormat('en-CA', {
-        timeZone: 'Asia/Jakarta',
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit'
-      }).formatToParts(new Date());
-      const map = {};
-      parts.forEach(p => { map[p.type] = p.value; });
-      return `${map.year}-${map.month}-${map.day}`;
-    }
-
-    // Aturan folder simpel per bulan:
-    // "MINGGU 1" = tgl 1..7
-    // "MINGGU 2" = tgl 8..14
-    // "MINGGU 3" = tgl 15..21
-    // "MINGGU 4" = tgl 22..akhir bulan
-    function getWeekFolderFromDay(dayNumber) {
-      const d = Number(dayNumber) || 1;
-      if (d <= 7) return 'MINGGU 1';
-      if (d <= 14) return 'MINGGU 2';
-      if (d <= 21) return 'MINGGU 3';
-      return 'MINGGU 4';
-    }
-
-    function computeScheduleFromISO(isoStr) {
-      const cleanISO = (isoStr && /^\d{4}-\d{2}-\d{2}$/.test(isoStr)) ? isoStr : formatTodayWIBISO();
-      const [y, m, d] = cleanISO.split('-').map(Number);
-      const utcDate = new Date(Date.UTC(y, m - 1, d, 5, 0, 0));
-      const namaHariTitle = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-      const namaBulan = [
-        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
-      ];
-      const shortEng = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Jakarta', weekday: 'short' }).format(utcDate);
-      const dayIdx = Math.max(0, ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(shortEng));
-      const dd = String(d).padStart(2, '0');
-      const mm = String(m).padStart(2, '0');
-      const weekFolder = getWeekFolderFromDay(d);
-
-      return {
-        selectedDate: cleanISO,
-        ddmmyyyy: `${dd}-${mm}-${y}`,
-        monthYearLabel: `${namaBulan[m - 1]} ${y}`,
-        humanDateLabel: `${namaHariTitle[dayIdx]}, ${dd}-${mm}-${y}`,
-        weekFolder
-      };
-    }
-
-    function getCurrentWeekFolder() {
-      const dateEl = document.getElementById('uploadTargetDate');
-      return computeScheduleFromISO(dateEl ? dateEl.value : formatTodayWIBISO()).weekFolder;
-    }
-
-    function updateFolderPreview() {
-      const dateEl = document.getElementById('uploadTargetDate');
-      const info = computeScheduleFromISO(dateEl ? dateEl.value : formatTodayWIBISO());
-      const sEl = document.getElementById('previewSyncDateLabel');
-      const wEl = document.getElementById('previewWeekFolder');
-      const hEl = document.getElementById('inlineWeekHelp');
-      if (sEl) sEl.textContent = info.humanDateLabel;
-      if (wEl) wEl.textContent = `"${info.weekFolder}"`;
-      if (hEl) hEl.textContent = `"${info.weekFolder}"`;
-    }
-
-    function resetToTodayDate() {
-      const dateEl = document.getElementById('uploadTargetDate');
-      if (dateEl) dateEl.value = formatTodayWIBISO();
-      syncScheduleFromDateInput(true);
-      const info = computeScheduleFromISO(dateEl ? dateEl.value : formatTodayWIBISO());
-      showToast('Tanggal Hari Ini', `Tanggal ${info.humanDateLabel} -> folder "${info.weekFolder}".`, 'success');
-    }
-
-    function onReportWeekChange() {
-      const repWeekEl = document.getElementById('reportWeekSelect');
-      const periodEl = document.getElementById('reportPeriod');
-      const dateEl = document.getElementById('uploadTargetDate');
-      const derived = computeScheduleFromISO(dateEl ? dateEl.value : formatTodayWIBISO());
-      const chosen = repWeekEl ? repWeekEl.value : derived.weekFolder;
-      if (periodEl) {
-        periodEl.value = `${chosen} — ${derived.monthYearLabel}`;
-      }
-      updateFolderPreview();
-    }
-
-    function syncScheduleFromDateInput(forceSync = true) {
-      const dateEl = document.getElementById('uploadTargetDate');
-      const repWeekEl = document.getElementById('reportWeekSelect');
-      const periodEl = document.getElementById('reportPeriod');
-      if (dateEl && !dateEl.value) dateEl.value = formatTodayWIBISO();
-      const derived = computeScheduleFromISO(dateEl ? dateEl.value : formatTodayWIBISO());
-      if (repWeekEl) repWeekEl.value = derived.weekFolder;
-      if (periodEl && forceSync) {
-        periodEl.value = `${derived.weekFolder} — ${derived.monthYearLabel}`;
-      }
-      updateFolderPreview();
-    }
-
-    function loadDriveConfig() {
-      const cfg = JSON.parse(localStorage.getItem('cs_inkes_drive_manual_cfg_v1') || '{}');
-      if (cfg.gasUrl) document.getElementById('gasWebhookUrl').value = cfg.gasUrl;
-      if (cfg.rootFolder) document.getElementById('rootDriveFolderInput').value = cfg.rootFolder;
-      if (typeof cfg.autoUpload === 'boolean') document.getElementById('autoUploadToggle').checked = cfg.autoUpload;
-    }
-
-    function saveDriveConfig() {
-      const cfg = {
-        gasUrl: document.getElementById('gasWebhookUrl').value.trim(),
-        rootFolder: document.getElementById('rootDriveFolderInput').value.trim(),
-        autoUpload: document.getElementById('autoUploadToggle').checked
-      };
-      localStorage.setItem('cs_inkes_drive_manual_cfg_v1', JSON.stringify(cfg));
-    }
-
-    function openRootDrive() {
-      const url = document.getElementById('rootDriveFolderInput').value.trim();
-      if (!url) {
-        showToast('Folder Induk Kosong', 'Masukkan link folder induk Google Drive terlebih dahulu.', 'warning');
-        return;
-      }
-      window.open(url, '_blank', 'noopener,noreferrer');
-    }
-
-    let toastTimer = null;
-    function showToast(title, msg, type = 'success') {
-      const el = document.getElementById('csToast');
-      const titleEl = document.getElementById('csToastTitle');
-      const msgEl = document.getElementById('csToastMsg');
-      const iconWrap = document.getElementById('csToastIconWrap');
-      const iconEl = document.getElementById('csToastIcon');
-
-      el.classList.remove('bg-[#08182E]', 'border-[#D49B1A]', 'bg-[#450A0A]', 'border-red-400', 'bg-[#451A03]', 'border-amber-400');
-      iconWrap.classList.remove('bg-emerald-500/20', 'text-emerald-300', 'bg-red-500/25', 'text-red-300', 'bg-amber-500/25', 'text-amber-300');
-
-      if (type === 'error') {
-        el.classList.add('bg-[#450A0A]', 'border-red-400');
-        iconWrap.classList.add('bg-red-500/25', 'text-red-300');
-        iconEl.setAttribute('data-lucide', 'alert-octagon');
-        titleEl.className = 'text-xs sm:text-sm font-bold tracking-wide text-red-200';
-      } else if (type === 'warning') {
-        el.classList.add('bg-[#451A03]', 'border-amber-400');
-        iconWrap.classList.add('bg-amber-500/25', 'text-amber-300');
-        iconEl.setAttribute('data-lucide', 'alert-triangle');
-        titleEl.className = 'text-xs sm:text-sm font-bold tracking-wide text-amber-200';
-      } else {
-        el.classList.add('bg-[#08182E]', 'border-[#D49B1A]');
-        iconWrap.classList.add('bg-emerald-500/20', 'text-emerald-300');
-        iconEl.setAttribute('data-lucide', 'check-circle-2');
-        titleEl.className = 'text-xs sm:text-sm font-bold tracking-wide text-[#F5C84C]';
-      }
-
-      titleEl.textContent = title;
-      msgEl.textContent = msg;
-      el.classList.remove('hidden');
-      lucide.createIcons();
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('hidden'), 4500);
-    }
-
-    function hideToast() {
-      document.getElementById('csToast').classList.add('hidden');
-    }
-
-    // Kompresi ringan di browser menggunakan canvas (lebar maks 900px, JPEG 0.8)
-    function compressPhotoLight(file, maxWidth = MANUAL_PHOTO_MAX_WIDTH, quality = MANUAL_PHOTO_JPEG_QUALITY) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = () => reject(new Error('Gagal membaca file gambar'));
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onerror = () => reject(new Error('Format gambar tidak didukung'));
-          img.onload = () => {
-            const canvas = document.createElement('canvas');
-            let w = img.width || maxWidth;
-            let h = img.height || maxWidth;
-            if (w > maxWidth) {
-              h = Math.round((h * maxWidth) / w);
-              w = maxWidth;
-            }
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            ctx.fillStyle = '#FFFFFF';
-            ctx.fillRect(0, 0, w, h);
-            ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', quality));
-          };
-          img.src = e.target.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function uploadSinglePhotoToWeekFolder(file, base64DataUrl, weekFolder) {
-      const gasUrl = document.getElementById('gasWebhookUrl').value.trim();
-      const autoUpload = document.getElementById('autoUploadToggle').checked;
-      const rootFolderUrl = document.getElementById('rootDriveFolderInput').value.trim();
-
-      if (!autoUpload || !gasUrl) {
-        return { sent: false, skipped: true };
-      }
-      if (!navigator.onLine) {
-        return { sent: false, error: 'Offline' };
-      }
-
-      try {
-        await fetch(gasUrl, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            parentFolderUrl: rootFolderUrl,
-            targetFolderName: weekFolder,
-            weekFolder: weekFolder,
-            fileName: file.name,
-            mimeType: 'image/jpeg',
-            base64Data: base64DataUrl
-          })
-        });
-        return { sent: true, weekFolder };
-      } catch (err) {
-        return { sent: false, error: err.message || 'Gagal kirim' };
-      }
-    }
-
-    // Upload massal & ekstrak ZIP: hanya memproses ke folder minggu ("MINGGU 1".."MINGGU 4")
-    // dan TIDAK mengisi manualPhoto / foto sampel pada kartu area secara otomatis.
-    async function processPhotosToWeekFolder(files, sourceLabel) {
-      if (!files.length) {
-        showToast('Tidak Ada Foto', `Tidak ditemukan foto pada ${sourceLabel}.`, 'warning');
-        return;
-      }
-
-      const weekFolder = getCurrentWeekFolder();
-      const wrap = document.getElementById('progressWrapper');
-      const fill = document.getElementById('progressFill');
-      const pctEl = document.getElementById('progressPct');
-      const titleEl = document.getElementById('progressTitle');
-      const logEl = document.getElementById('detectionLog');
-
-      wrap.classList.remove('hidden');
-      logEl.innerHTML = '';
-
-      let okCount = 0;
-      let errCount = 0;
-
-      for (let i = 0; i < files.length; i++) {
-        const f = files[i];
-        const pct = Math.round(((i + 1) / files.length) * 100);
-        fill.style.width = pct + '%';
-        pctEl.textContent = pct + '%';
-        titleEl.textContent = `Mengirim ${i + 1}/${files.length}: ${f.name} -> "${weekFolder}"`;
-
-        try {
-          const dataUrl = await compressPhotoLight(f);
-          const res = await uploadSinglePhotoToWeekFolder(f, dataUrl, weekFolder);
-          if (res.sent) {
-            okCount++;
-            logEl.innerHTML += `<div>✓ <strong>${f.name}</strong> &rarr; folder <span class="font-bold text-[#7A1420]">"${weekFolder}"</span></div>`;
-          } else if (res.error) {
-            errCount++;
-            logEl.innerHTML += `<div>✗ <strong>${f.name}</strong> &rarr; gagal kirim (${res.error})</div>`;
-          } else {
-            okCount++;
-            logEl.innerHTML += `<div>• <strong>${f.name}</strong> siap untuk folder <span class="font-bold">"${weekFolder}"</span> (URL Apps Script belum diisi)</div>`;
-          }
-        } catch (err) {
-          errCount++;
-          logEl.innerHTML += `<div>✗ <strong>${f.name}</strong> &rarr; gagal dibaca</div>`;
-        }
-      }
-
-      titleEl.textContent = `Selesai: ${okCount} foto diproses ke folder "${weekFolder}"` + (errCount ? `, ${errCount} gagal.` : '.');
-      showToast('Proses Selesai', `${okCount} foto diproses ke folder "${weekFolder}" (foto sampel area tidak diubah otomatis).`, errCount ? 'warning' : 'success');
-    }
-
-    async function handleBatchUpload(event) {
-      const files = Array.from(event.target.files || []).filter(f =>
-        (f.type && f.type.startsWith('image/')) || /\.(jpe?g|png|webp|bmp|heic)$/i.test(f.name)
-      );
-      event.target.value = '';
-      await processPhotosToWeekFolder(files, 'galeri');
-    }
-
-    async function handleZipUpload(event) {
-      const zipFile = event.target.files && event.target.files[0];
-      event.target.value = '';
-      if (!zipFile) return;
-
-      if (!window.JSZip) {
-        showToast('JSZip Belum Siap', 'Pustaka ekstrak .ZIP belum termuat.', 'error');
-        return;
-      }
-
-      const wrap = document.getElementById('progressWrapper');
-      const fill = document.getElementById('progressFill');
-      const pctEl = document.getElementById('progressPct');
-      const titleEl = document.getElementById('progressTitle');
-      wrap.classList.remove('hidden');
-      fill.style.width = '15%';
-      pctEl.textContent = '15%';
-      titleEl.textContent = `Mengekstrak ${zipFile.name}...`;
-
-      try {
-        const zip = await JSZip.loadAsync(zipFile);
-        const extracted = [];
-        for (const entry of Object.values(zip.files)) {
-          if (entry.dir) continue;
-          const baseName = entry.name.split('/').pop();
-          if (!baseName || baseName.startsWith('.') || entry.name.startsWith('__MACOSX/')) continue;
-          if (!/\.(jpe?g|png|webp|bmp)$/i.test(baseName)) continue;
-          const blob = await entry.async('blob');
-          extracted.push(new File([blob], baseName, { type: 'image/jpeg' }));
-        }
-        await processPhotosToWeekFolder(extracted, `ZIP "${zipFile.name}"`);
-      } catch (err) {
-        showToast('Gagal Ekstrak .ZIP', err.message || 'File .ZIP tidak valid.', 'error');
-      }
-    }
-
-    // Input foto manual per area dengan kompresi ringan (lebar maks 900px, JPEG 0.8)
-    async function handleManualAreaPhoto(areaId, event) {
-      const file = event.target.files && event.target.files[0];
-      event.target.value = '';
-      if (!file) return;
-
-      try {
-        const compressedDataUrl = await compressPhotoLight(file, MANUAL_PHOTO_MAX_WIDTH, MANUAL_PHOTO_JPEG_QUALITY);
-        const item = areasData.find(a => a.id === areaId);
-        if (item) {
-          item.manualPhoto = compressedDataUrl;
-          persistAreas();
-          renderAreas();
-          showToast('Foto Manual Tersimpan', `Foto untuk "${item.category}" dikompresi ringan dan siap diekspor.`, 'success');
-        }
-      } catch (err) {
-        showToast('Gagal Memuat Foto', err.message || 'File gambar tidak dapat diproses.', 'error');
-      }
-    }
-
-    function removeManualAreaPhoto(areaId) {
-      const item = areasData.find(a => a.id === areaId);
-      if (item) {
-        item.manualPhoto = null;
-        persistAreas();
-        renderAreas();
-        showToast('Foto Dihapus', `Foto manual pada "${item.category}" telah dihapus.`, 'success');
-      }
-    }
-
-    function persistAreas() {
-      try {
-        localStorage.setItem('cs_inkes_areas_manual_v1', JSON.stringify(areasData));
-      } catch (e) {
-        showToast('Penyimpanan Penuh', 'Sebagian data foto manual mungkin melebihi batas penyimpanan browser, namun tetap aktif pada sesi ini.', 'warning');
-      }
-    }
-
-    function updateAreaField(id, field, val) {
-      const item = areasData.find(a => a.id === id);
-      if (item) {
-        item[field] = val;
-        persistAreas();
-      }
-    }
-
-    function openAddModal() {
-      const m = document.getElementById('addAreaModal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-    }
-
-    function closeAddModal() {
-      const m = document.getElementById('addAreaModal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    }
-
-    function saveNewArea() {
-      const name = document.getElementById('newAreaName').value.trim();
-      const sub = document.getElementById('newSubAreas').value.trim();
-      const act = document.getElementById('newActivityDesc').value.trim();
-      if (!name) {
-        showToast('Nama Kosong', 'Isi nama area atau kegiatan terlebih dahulu.', 'warning');
-        return;
-      }
-      areasData.push({
-        id: 'custom-' + Date.now(),
-        category: name,
-        subAreas: sub ? sub.split(',').map(s => s.trim()).filter(Boolean) : [name],
-        activity: act || `Pelaksanaan kebersihan area ${name}.`,
-        manualPhoto: null,
-        isCustom: true
-      });
-      document.getElementById('newAreaName').value = '';
-      document.getElementById('newSubAreas').value = '';
-      document.getElementById('newActivityDesc').value = '';
-      closeAddModal();
-      persistAreas();
-      renderAreas();
-    }
-
-    function deleteArea(id) {
-      areasData = areasData.filter(a => a.id !== id);
-      persistAreas();
-      renderAreas();
-    }
-
-    function resetToDefault() {
-      areasData = JSON.parse(JSON.stringify(DEFAULT_AREAS));
-      persistAreas();
-      renderAreas();
-      showToast('Direset', 'Daftar area dikembalikan ke standar.', 'success');
-    }
-
-    function renderAreas() {
-      const container = document.getElementById('areaContainer');
-      container.innerHTML = '';
-      areasData.forEach((item, idx) => {
-        const subText = item.subAreas.join(', ');
-        const div = document.createElement('div');
-        div.className = 'bg-white rounded-xl shadow-xs border border-slate-300 p-4 space-y-3';
-        div.innerHTML = `
-          <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
-            <div class="flex items-center gap-2.5">
-              <span class="bg-[#0F294A] text-[#F5C84C] text-xs font-bold w-6 h-6 rounded-md flex items-center justify-center">${idx + 1}</span>
-              <input type="text" value="${item.category}" onchange="updateAreaField('${item.id}', 'category', this.value)" class="font-bold text-[#0F294A] text-sm bg-transparent border-b border-dashed border-slate-300 focus:outline-none" />
-            </div>
-            ${item.isCustom ? `<button type="button" onclick="deleteArea('${item.id}')" class="text-xs text-[#7A1420] font-semibold">Hapus</button>` : ''}
-          </div>
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Sub-Area / Cakupan:</label>
-            <input type="text" value="${subText}" onchange="updateAreaField('${item.id}', 'subAreas', this.value.split(',').map(s => s.trim()).filter(Boolean))" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-1.5 bg-slate-50" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Deskripsi Aktivitas:</label>
-            <textarea rows="2" onchange="updateAreaField('${item.id}', 'activity', this.value)" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2">${item.activity}</textarea>
-          </div>
-          <div class="pt-1 border-t border-slate-100 space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-[11px] font-bold text-[#0F294A]">Foto Manual Area (Kompresi Ringan 900px / JPEG 0.8):</span>
-              <div class="flex items-center gap-2">
-                <input type="file" id="manualPhotoInput-${item.id}" accept="image/*" class="hidden" onchange="handleManualAreaPhoto('${item.id}', event)" />
-                <button type="button" onclick="document.getElementById('manualPhotoInput-${item.id}').click()" class="bg-[#0F294A] hover:bg-[#08182E] text-white text-[11px] font-semibold px-3 py-1 rounded-md transition">
-                  ${item.manualPhoto ? 'Ganti Foto Manual' : '+ Pilih Foto Manual'}
-                </button>
-                ${item.manualPhoto ? `<button type="button" onclick="removeManualAreaPhoto('${item.id}')" class="bg-red-50 hover:bg-red-100 text-[#7A1420] border border-red-200 text-[11px] font-semibold px-2.5 py-1 rounded-md transition">Hapus</button>` : ''}
-              </div>
-            </div>
-            ${item.manualPhoto
-              ? `<img src="${item.manualPhoto}" alt="Foto Manual ${item.category}" class="sample-preview" />`
-              : `<div class="text-[11px] text-slate-400 italic bg-slate-50 border border-dashed border-slate-200 rounded-lg px-3 py-2.5 text-center">Belum ada foto manual dipilih untuk area ini.</div>`
-            }
-          </div>
-        `;
-        container.appendChild(div);
-      });
-      lucide.createIcons();
-    }
-
-    function getFormattedPeriod() {
-      const week = (document.getElementById('reportWeekSelect')?.value || getCurrentWeekFolder()).trim();
-      const monthYear = (document.getElementById('reportPeriod')?.value || '').trim();
-      if (!monthYear) return week;
-      if (monthYear.toLowerCase().includes(week.toLowerCase())) return monthYear;
-      return `${week} — ${monthYear}`;
-    }
-
-    function getImageDimensionsFromDataUrl(dataUrl) {
-      return new Promise((resolve) => {
-        const img = new Image();
-        img.onload = () => resolve({ w: img.naturalWidth || 400, h: img.naturalHeight || 300 });
-        img.onerror = () => resolve({ w: 400, h: 300 });
-        img.src = dataUrl;
-      });
-    }
-
-    async function exportToPDF() {
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-      const period = getFormattedPeriod();
-      const author = document.getElementById('reportAuthor').value.trim() || '-';
-      const leader = document.getElementById('reportLeader').value.trim() || '....................';
-      const rootLink = document.getElementById('rootDriveFolderInput').value.trim();
-
-      const dims = await Promise.all(
-        areasData.map(it => it.manualPhoto ? getImageDimensionsFromDataUrl(it.manualPhoto) : Promise.resolve(null))
-      );
-
-      doc.setFontSize(13);
-      doc.setFont('helvetica', 'bold');
-      doc.setTextColor(15, 41, 74);
-      doc.text(REPORT_TITLE_TEXT, 105, 16, { align: 'center' });
-
-      doc.setFontSize(9.5);
-      doc.setTextColor(122, 20, 32);
-      doc.text(INSTITUTION_NAME.toUpperCase(), 105, 21.5, { align: 'center' });
-
-      doc.setFontSize(9.5);
-      doc.setTextColor(0, 0, 0);
-      doc.text(`Periode: ${period}`, 105, 27, { align: 'center' });
-
-      let startY = 33;
-      if (rootLink) {
-        doc.setFontSize(8.5);
-        doc.setTextColor(29, 78, 216);
-        doc.textWithLink(`Folder Induk Drive: ${rootLink}`, 14, startY, { url: rootLink });
-        startY += 5;
-      }
-
-      doc.autoTable({
-        startY,
-        head: [['No', 'Kategori Area', 'Sub-Area / Cakupan', 'Deskripsi Aktivitas', 'Foto Manual']],
-        body: areasData.map((it, i) => [
-          i + 1,
-          it.category,
-          it.subAreas.join(', '),
-          it.activity,
-          it.manualPhoto ? '' : '-'
-        ]),
-        theme: 'grid',
-        styles: { fontSize: 8.5, cellPadding: 2.5, textColor: [0, 0, 0], lineColor: [0, 0, 0], lineWidth: 0.25, minCellHeight: 24, valign: 'middle' },
-        headStyles: { fillColor: [255, 255, 255], textColor: [0, 0, 0], fontStyle: 'bold', minCellHeight: 9 },
-        columnStyles: {
-          0: { cellWidth: 9, halign: 'center' },
-          1: { cellWidth: 32, fontStyle: 'bold' },
-          2: { cellWidth: 40 },
-          3: { cellWidth: 67 },
-          4: { cellWidth: 34, halign: 'center' }
-        },
-        didDrawCell: (data) => {
-          if (data.section === 'body' && data.column.index === 4) {
-            const it = areasData[data.row.index];
-            const d = dims[data.row.index];
-            if (it && it.manualPhoto && d) {
-              const maxW = data.cell.width - 4;
-              const maxH = Math.max(14, data.cell.height - 4);
-              const ratio = Math.min(maxW / d.w, maxH / d.h);
-              const drawW = d.w * ratio;
-              const drawH = d.h * ratio;
-              const drawX = data.cell.x + (data.cell.width - drawW) / 2;
-              const drawY = data.cell.y + (data.cell.height - drawH) / 2;
-              doc.addImage(it.manualPhoto, 'JPEG', drawX, drawY, drawW, drawH);
-            }
-          }
-        }
-      });
-
-      const y = doc.lastAutoTable.finalY + 14;
-      doc.setFontSize(9.5);
-      doc.setFont('helvetica', 'normal');
-      doc.text('Mengetahui,', 55, y, { align: 'center' });
-      doc.setFont('helvetica', 'bold');
-      doc.text('Pimpinan / Kepala Bagian', 55, y + 5, { align: 'center' });
-      doc.text(`( ${leader} )`, 55, y + 22, { align: 'center' });
-
-      doc.setFont('helvetica', 'normal');
-      doc.text('Dibuat oleh,', 155, y, { align: 'center' });
-      doc.setFont('helvetica', 'bold');
-      doc.text('CS-INKES', 155, y + 5, { align: 'center' });
-      doc.text(`( ${author} )`, 155, y + 22, { align: 'center' });
-
-      doc.save(`Laporan_${period.replace(/[^a-zA-Z0-9_-]+/g, '_')}.pdf`);
-      showToast('PDF Diunduh', 'Laporan mingguan beserta foto manual berhasil disimpan sebagai PDF.', 'success');
-    }
-
-    async function exportToWord() {
-      if (!window.docx) return;
-      const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, BorderStyle, PageOrientation, ImageRun } = window.docx;
-      const period = getFormattedPeriod();
-      const author = document.getElementById('reportAuthor').value.trim() || '-';
-      const leader = document.getElementById('reportLeader').value.trim() || '....................';
-      const border = {
-        top: { style: BorderStyle.SINGLE, size: 6, color: '000000' },
-        bottom: { style: BorderStyle.SINGLE, size: 6, color: '000000' },
-        left: { style: BorderStyle.SINGLE, size: 6, color: '000000' },
-        right: { style: BorderStyle.SINGLE, size: 6, color: '000000' }
-      };
-
-      const rows = [
-        new TableRow({
-          tableHeader: true,
-          children: ['No', 'Kategori Area', 'Sub-Area / Cakupan', 'Deskripsi Aktivitas', 'Foto Manual'].map((h, i) =>
-            new TableCell({
-              width: { size: [6, 18, 22, 34, 20][i], type: WidthType.PERCENTAGE },
-              borders: border,
-              children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: h, bold: true, size: 19 })] })]
-            })
-          )
-        })
-      ];
-
-      for (let idx = 0; idx < areasData.length; idx++) {
-        const it = areasData[idx];
-        let photoChild;
-        if (it.manualPhoto) {
-          const base64 = it.manualPhoto.split(',')[1];
-          const bin = atob(base64);
-          const bytes = new Uint8Array(bin.length);
-          for (let k = 0; k < bin.length; k++) bytes[k] = bin.charCodeAt(k);
-          const d = await getImageDimensionsFromDataUrl(it.manualPhoto);
-          const maxW = 120, maxH = 85;
-          const ratio = Math.min(maxW / d.w, maxH / d.h);
-          photoChild = new Paragraph({
-            alignment: AlignmentType.CENTER,
-            children: [
-              new ImageRun({
-                data: bytes,
-                transformation: { width: Math.max(40, Math.round(d.w * ratio)), height: Math.max(30, Math.round(d.h * ratio)) }
-              })
-            ]
-          });
-        } else {
-          photoChild = new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: '-', size: 19 })] });
-        }
-
-        rows.push(
-          new TableRow({
-            children: [
-              new TableCell({ width: { size: 6, type: WidthType.PERCENTAGE }, borders: border, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: String(idx + 1), bold: true, size: 19 })] })] }),
-              new TableCell({ width: { size: 18, type: WidthType.PERCENTAGE }, borders: border, children: [new Paragraph({ children: [new TextRun({ text: it.category, bold: true, size: 19 })] })] }),
-              new TableCell({ width: { size: 22, type: WidthType.PERCENTAGE }, borders: border, children: [new Paragraph({ children: [new TextRun({ text: it.subAreas.join(', '), size: 19 })] })] }),
-              new TableCell({ width: { size: 34, type: WidthType.PERCENTAGE }, borders: border, children: [new Paragraph({ children: [new TextRun({ text: it.activity, size: 19 })] })] }),
-              new TableCell({ width: { size: 20, type: WidthType.PERCENTAGE }, borders: border, children: [photoChild] })
-            ]
-          })
-        );
-      }
-
-      const doc = new Document({
-        sections: [{
-          properties: { page: { size: { orientation: PageOrientation.PORTRAIT }, margin: { top: 720, bottom: 720, left: 720, right: 720 } } },
-          children: [
-            new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: REPORT_TITLE_TEXT, bold: true, size: 28 })] }),
-            new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 60 }, children: [new TextRun({ text: INSTITUTION_NAME.toUpperCase(), bold: true, size: 20 })] }),
-            new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 200 }, children: [new TextRun({ text: `Periode: ${period}`, bold: true, size: 20 })] }),
-            new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows }),
-            new Paragraph({ spacing: { before: 320 }, children: [new TextRun({ text: `Mengetahui: ( ${leader} )          Dibuat oleh: ( ${author} )`, bold: true, size: 20 })] })
-          ]
-        }]
-      });
-
-      const blob = await Packer.toBlob(doc);
-      saveAs(blob, `Laporan_${period.replace(/[^a-zA-Z0-9_-]+/g, '_')}.docx`);
-      showToast('Word Diunduh', 'Laporan mingguan beserta foto manual berhasil disimpan sebagai .docx.', 'success');
-    }
-
-    async function exportToExcel() {
-      const workbook = new ExcelJS.Workbook();
-      const sheet = workbook.addWorksheet('Laporan Mingguan');
-      const period = getFormattedPeriod();
-      sheet.columns = [{ width: 8 }, { width: 26 }, { width: 34 }, { width: 50 }, { width: 24 }];
-      sheet.mergeCells('A1:E1');
-      sheet.getCell('A1').value = `${REPORT_TITLE_TEXT} — ${period}`;
-      sheet.getCell('A1').font = { bold: true, size: 12 };
-      const hdr = sheet.getRow(3);
-      hdr.values = ['No', 'Kategori Area', 'Sub-Area / Cakupan', 'Deskripsi Aktivitas', 'Foto Manual'];
-      hdr.font = { bold: true };
-
-      for (let i = 0; i < areasData.length; i++) {
-        const it = areasData[i];
-        const row = sheet.addRow([i + 1, it.category, it.subAreas.join(', '), it.activity, it.manualPhoto ? '' : '-']);
-        if (it.manualPhoto) {
-          row.height = 75;
-          const base64 = it.manualPhoto.split(',')[1];
-          const imgId = workbook.addImage({ base64, extension: 'jpeg' });
-          sheet.addImage(imgId, {
-            tl: { col: 4.15, row: row.number - 0.85 },
-            ext: { width: 110, height: 80 }
-          });
-        }
-      }
-
-      const buf = await workbook.xlsx.writeBuffer();
-      saveAs(new Blob([buf]), `Laporan_${period.replace(/[^a-zA-Z0-9_-]+/g, '_')}.xlsx`);
-      showToast('Excel Diunduh', 'Laporan mingguan beserta foto manual berhasil disimpan sebagai .xlsx.', 'success');
-    }
-
-    let logistikItems = [
-      { name: 'Cairan Pembersih Lantai', unit: 'Jerigen (5L)', qty: '4', note: 'Pengepelan rutin' },
-      { name: 'Plastik Sampah Besar', unit: 'Pack', qty: '8', note: 'Kebutuhan mingguan' }
-    ];
-
-    function switchMainTab(tab) {
-      const isLap = tab === 'laporan';
-      document.getElementById('tabPanelLaporan').classList.toggle('hidden', !isLap);
-      document.getElementById('tabPanelLogistik').classList.toggle('hidden', isLap);
-      document.getElementById('headerActionsLaporan').classList.toggle('hidden', !isLap);
-      document.getElementById('headerActionsLogistik').classList.toggle('hidden', isLap);
-      if (!isLap) renderLogistikPreview();
-    }
-
-    function addLogistikRow() {
-      logistikItems.push({ name: '', unit: 'Pcs', qty: '1', note: '' });
-      renderLogistikTable();
-      renderLogistikPreview();
-    }
-
-    function removeLogistikRow(idx) {
-      logistikItems.splice(idx, 1);
-      renderLogistikTable();
-      renderLogistikPreview();
-    }
-
-    function updateLogistik(idx, key, val) {
-      if (logistikItems[idx]) {
-        logistikItems[idx][key] = val;
-        renderLogistikPreview();
-      }
-    }
-
-    function renderLogistikTable() {
-      const tb = document.getElementById('logistikItemsBody');
-      tb.innerHTML = '';
-      logistikItems.forEach((it, idx) => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td class="py-1.5 px-2 text-center font-bold">${idx + 1}</td>
-          <td class="py-1.5 px-2"><input type="text" value="${it.name}" oninput="updateLogistik(${idx}, 'name', this.value)" class="w-full border border-slate-200 rounded px-2 py-1" /></td>
-          <td class="py-1.5 px-2"><input type="text" value="${it.unit}" oninput="updateLogistik(${idx}, 'unit', this.value)" class="w-full border border-slate-200 rounded px-2 py-1 text-center" /></td>
-          <td class="py-1.5 px-2"><input type="text" value="${it.qty}" oninput="updateLogistik(${idx}, 'qty', this.value)" class="w-full border border-slate-200 rounded px-2 py-1 text-center font-bold" /></td>
-          <td class="py-1.5 px-2"><input type="text" value="${it.note}" oninput="updateLogistik(${idx}, 'note', this.value)" class="w-full border border-slate-200 rounded px-2 py-1" /></td>
-          <td class="py-1.5 px-2 text-center"><button type="button" onclick="removeLogistikRow(${idx})" class="text-red-600 font-bold">&times;</button></td>
-        `;
-        tb.appendChild(tr);
-      });
-    }
-
-    function renderLogistikPreview() {
-      const el = document.getElementById('logistikPaperPreview');
-      if (!el) return;
-      const dateText = document.getElementById('logDateText').value;
-      const nomor = document.getElementById('logNomor').value;
-      const lampiran = document.getElementById('logLampiran').value;
-      const perihal = document.getElementById('logPerihal').value;
-      const tujuan = document.getElementById('logTujuan').value;
-      const pemohon = document.getElementById('logPemohon').value;
-      const pemeriksa = document.getElementById('logPemeriksa').value || '....................';
-      const pimpinan = document.getElementById('logPimpinan').value || '....................';
-      const pembuka = document.getElementById('logPembuka').value;
-
-      el.innerHTML = `
-        <div class="text-center font-bold border-b-2 border-black pb-2 mb-3">
-          <div>${INSTITUTION_NAME.toUpperCase()}</div>
-          <div class="text-[11px]">CS-INKES</div>
+</nav>
+
+<main class="container">
+  <!-- TAB 1 -->
+  <section id="tab-laporan" class="tab-pane active">
+    <!-- STEP 1: IDENTITAS & TANGGAL -->
+    <div class="card">
+      <div class="card-header">
+        <div class="step-badge">1</div>
+        <h2>Identitas Laporan &amp; Tanggal Dokumentasi</h2>
+      </div>
+      <div class="grid-3">
+        <div class="form-group">
+          <label for="unitKerja">Institusi / Lokasi</label>
+          <input type="text" id="unitKerja" value="Institut Kesehatan Widya Dharma Husada Tangerang" />
         </div>
-        <div class="text-right mb-2">${dateText}</div>
-        <div class="mb-3">
-          <div>Nomor: ${nomor}</div>
-          <div>Lampiran: ${lampiran}</div>
-          <div><strong>Perihal: ${perihal}</strong></div>
+        <div class="form-group">
+          <label for="weekFolder">Folder Minggu Target</label>
+          <select id="weekFolder" onchange="updatePathPreview()">
+            <option value="MINGGU 1">MINGGU 1</option>
+            <option value="MINGGU 2">MINGGU 2</option>
+            <option value="MINGGU 3">MINGGU 3</option>
+            <option value="MINGGU 4">MINGGU 4</option>
+          </select>
         </div>
-        <div class="mb-3">Kepada Yth. <strong>${tujuan}</strong><br/>Di Tempat</div>
-        <p class="mb-3">${pembuka}</p>
-        <table class="w-full border-collapse border border-black mb-4">
-          <thead>
-            <tr>
-              <th class="border border-black px-2 py-1 w-10">No</th>
-              <th class="border border-black px-2 py-1 text-left">Nama Barang</th>
-              <th class="border border-black px-2 py-1 w-24">Satuan</th>
-              <th class="border border-black px-2 py-1 w-16">Jumlah</th>
-              <th class="border border-black px-2 py-1 text-left">Keterangan</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${logistikItems.map((it, i) => `
-              <tr>
-                <td class="border border-black px-2 py-1 text-center">${i + 1}</td>
-                <td class="border border-black px-2 py-1">${it.name || '-'}</td>
-                <td class="border border-black px-2 py-1 text-center">${it.unit || '-'}</td>
-                <td class="border border-black px-2 py-1 text-center font-bold">${it.qty || '-'}</td>
-                <td class="border border-black px-2 py-1">${it.note || '-'}</td>
-              </tr>
-            `).join('')}
-          </tbody>
-        </table>
-        <div class="grid grid-cols-3 gap-4 text-center pt-4">
-          <div>Pemohon,<br/><strong>CS-INKES</strong><div class="h-12"></div><strong>( ${pemohon} )</strong></div>
-          <div>Diperiksa oleh,<br/><strong>Kabag Sarpras</strong><div class="h-12"></div><strong>( ${pemeriksa} )</strong></div>
-          <div>Menyetujui,<br/><strong>Pimpinan</strong><div class="h-12"></div><strong>( ${pimpinan} )</strong></div>
+        <div class="form-group">
+          <label for="docDate">Tanggal Dokumentasi</label>
+          <div style="display:flex; gap:6px;">
+            <input type="date" id="docDate" onchange="updatePathPreview()" />
+            <button type="button" class="btn btn-outline btn-sm" onclick="setTodayDate()">Hari Ini</button>
+          </div>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:12px;">
+        <div class="form-group">
+          <label for="periodeLabel">Keterangan Periode Laporan</label>
+          <input type="text" id="periodeLabel" placeholder="Contoh: Minggu ke-1 Bulan Desember 2026" />
+        </div>
+        <div class="form-group">
+          <label for="petugasPelapor">Nama Pelapor / Koordinator</label>
+          <input type="text" id="petugasPelapor" value="Khusnul Adim" />
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2: GOOGLE DRIVE & UPLOAD -->
+    <div class="card">
+      <div class="card-header">
+        <div class="step-badge">2</div>
+        <h2>Konfigurasi Google Drive &amp; Upload Dokumentasi Otomatis</h2>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="gasEndpoint">Endpoint Web App Google Apps Script (/exec)</label>
+          <input type="url" id="gasEndpoint" placeholder="https://script.google.com/macros/s/.../exec" onchange="saveConfig()" />
+          <span class="hint">Pastikan deployment diatur ke <b>Akses: Siapa saja</b>.</span>
+        </div>
+        <div class="form-group">
+          <label for="parentFolderUrl">Link / ID Folder Induk Google Drive (Manual)</label>
+          <input type="text" id="parentFolderUrl" placeholder="https://drive.google.com/drive/folders/..." onchange="saveConfig()" />
+          <span class="hint">Folder utama tempat subfolder MINGGU 1–4 dibuat otomatis.</span>
+        </div>
+      </div>
+
+      <div class="path-preview" id="pathPreview">
+        Target Folder Drive: <b>Folder Induk Manual</b> &rarr; <b>MINGGU 1</b> &rarr; <b>-</b>
+      </div>
+
+      <div class="upload-actions" style="margin-top:14px;">
+        <input type="file" id="batchPhotoInput" accept="image/*" multiple hidden onchange="handleBatchPhotos(this.files)" />
+        <input type="file" id="zipInput" accept=".zip,application/zip" hidden onchange="handleZipUpload(this.files)" />
+        <button type="button" class="btn btn-primary" onclick="document.getElementById('batchPhotoInput').click()">
+          Pilih Foto (Upload ke Drive)
+        </button>
+        <button type="button" class="btn btn-accent" onclick="document.getElementById('zipInput').click()">
+          Upload &amp; Ekstrak .ZIP ke Drive
+        </button>
+      </div>
+
+      <div id="progressBox" class="progress-box">
+        <div class="progress-top">
+          <span id="progressSummary">Memproses...</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div id="progressFill" class="progress-bar-fill"></div>
+        </div>
+        <div id="uploadLog" class="upload-log"></div>
+      </div>
+    </div>
+
+    <!-- STEP 3: REKAPITULASI AREA & FOTO MANUAL PER AREA -->
+    <div class="card">
+      <div class="card-header" style="justify-content:space-between;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div class="step-badge">3</div>
+          <h2>Rekapitulasi Mingguan Area Kebersihan &amp; Foto Manual per Area</h2>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="addArea()">+ Tambah Area</button>
+      </div>
+      <div id="areaList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: SURAT PENGANTAR -->
+  <section id="tab-pengantar" class="tab-pane">
+    <div class="card">
+      <div class="card-header">
+        <div class="step-badge">SP</div>
+        <h2>Data Surat Pengantar Laporan Mingguan</h2>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="nomorSurat">Nomor Surat</label>
+          <input type="text" id="nomorSurat" value="001/CS-INKES/XII/2026" />
+        </div>
+        <div class="form-group">
+          <label for="tujuanSurat">Kepada Yth.</label>
+          <input type="text" id="tujuanSurat" value="Bagian Sarana & Prasarana / Pimpinan Institut Kesehatan Widya Dharma Husada Tangerang" />
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:12px;">
+        <label for="isiPengantar">Isi Ringkas Surat Pengantar</label>
+        <textarea id="isiPengantar" rows="4">Dengan hormat, bersama ini kami sampaikan Laporan Pelaksanaan Kebersihan dan Perawatan Area Kampus Institut Kesehatan Widya Dharma Husada Tangerang sebagai bahan evaluasi dan dokumentasi rutin.</textarea>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  const DEFAULT_AREAS = [
+    { name: 'Area Lobi & Resepsionis', status: 'Bersih & Terawat', catatan: 'Pengepelan lantai, pembersihan kaca pintu utama, dan penataan meja resepsionis.' },
+    { name: 'Ruang Kelas & Laboratorium', status: 'Bersih & Terawat', catatan: 'Sapu & pel lantai, pembersihan papan tulis, meja dosen, serta kursi mahasiswa.' },
+    { name: 'Toilet & Area Sanitasi', status: 'Bersih & Higienis', catatan: 'Pembersihan kloset, wastafel, cermin, pengisian ulang sabun, dan pengharum ruangan.' },
+    { name: 'Koridor, Tangga & Area Luar', status: 'Bersih & Rapi', catatan: 'Penyaponan selasar, pegangan tangga, serta pengangkutan sampah harian.' }
+  ];
+
+  let areas = JSON.parse(JSON.stringify(DEFAULT_AREAS)).map(a => ({ ...a, photos: [] }));
+
+  function init() {
+    const savedGas = localStorage.getItem('cs_inkes_gas_endpoint') || '';
+    const savedParent = localStorage.getItem('cs_inkes_parent_folder') || '';
+    document.getElementById('gasEndpoint').value = savedGas;
+    document.getElementById('parentFolderUrl').value = savedParent;
+    setTodayDate();
+    renderAreas();
+  }
+
+  function saveConfig() {
+    localStorage.setItem('cs_inkes_gas_endpoint', document.getElementById('gasEndpoint').value.trim());
+    localStorage.setItem('cs_inkes_parent_folder', document.getElementById('parentFolderUrl').value.trim());
+  }
+
+  function setTodayDate() {
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+    document.getElementById('docDate').value = `${yyyy}-${mm}-${dd}`;
+    updatePathPreview();
+  }
+
+  function formatHariTanggal(dateStr) {
+    if (!dateStr) return '(Tanpa subfolder tanggal)';
+    const parts = dateStr.split('-');
+    if (parts.length !== 3) return dateStr;
+    const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]), 12, 0, 0);
+    if (isNaN(d.getTime())) return dateStr;
+    const hariList = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    const hari = hariList[d.getDay()];
+    const dd = String(d.getDate()).padStart(2, '0');
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const yyyy = d.getFullYear();
+    return `${hari}, ${dd}-${mm}-${yyyy}`;
+  }
+
+  function updatePathPreview() {
+    const week = document.getElementById('weekFolder').value;
+    const docDate = document.getElementById('docDate').value;
+    const dayFolder = formatHariTanggal(docDate);
+    document.getElementById('pathPreview').innerHTML =
+      `Target Folder Drive: <b>Folder Induk Manual</b> &rarr; <b>${week}</b> &rarr; <b>${dayFolder}</b>`;
+  }
+
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + tabId).classList.add('active');
+  }
+
+  function renderAreas() {
+    const container = document.getElementById('areaList');
+    container.innerHTML = '';
+    areas.forEach((area, idx) => {
+      const div = document.createElement('div');
+      div.className = 'area-item';
+      div.innerHTML = `
+        <div class="area-top">
+          <div class="area-name">${idx + 1}. ${escapeHtml(area.name)}</div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <input type="file" id="areaPhotoInput-${idx}" accept="image/*" multiple hidden onchange="handleAreaPhotos(${idx}, this.files)" />
+            <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('areaPhotoInput-${idx}').click()">+ Foto Area</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="removeArea(${idx})">Hapus</button>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="form-group">
+            <label>Nama Area</label>
+            <input type="text" value="${escapeHtml(area.name)}" onchange="areas[${idx}].name = this.value" />
+          </div>
+          <div class="form-group">
+            <label>Status Kebersihan</label>
+            <select onchange="areas[${idx}].status = this.value">
+              <option value="Bersih & Terawat" ${area.status === 'Bersih & Terawat' ? 'selected' : ''}>Bersih &amp; Terawat</option>
+              <option value="Bersih & Higienis" ${area.status === 'Bersih & Higienis' ? 'selected' : ''}>Bersih &amp; Higienis</option>
+              <option value="Bersih & Rapi" ${area.status === 'Bersih & Rapi' ? 'selected' : ''}>Bersih &amp; Rapi</option>
+              <option value="Perlu Tindak Lanjut" ${area.status === 'Perlu Tindak Lanjut' ? 'selected' : ''}>Perlu Tindak Lanjut</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Keterangan Kegiatan</label>
+            <input type="text" value="${escapeHtml(area.catatan)}" onchange="areas[${idx}].catatan = this.value" />
+          </div>
+        </div>
+        <div class="photo-grid">
+          ${area.photos.map((p, pIdx) => `
+            <div class="photo-card">
+              <img src="${p.dataUrl}" alt="${escapeHtml(p.name)}" />
+              <button type="button" class="del-photo" title="Hapus foto" onclick="removeAreaPhoto(${idx}, ${pIdx})">&times;</button>
+              <div class="photo-caption">${escapeHtml(p.name)}</div>
+            </div>
+          `).join('')}
         </div>
       `;
-    }
+      container.appendChild(div);
+    });
+  }
 
-    async function exportLogistikToPDF() {
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-      doc.setFontSize(12);
-      doc.setFont('helvetica', 'bold');
-      doc.text('SURAT PENGAJUAN LOGISTIK & ALAT KEBERSIHAN', 105, 18, { align: 'center' });
-      doc.setFontSize(9.5);
-      doc.setFont('helvetica', 'normal');
-      doc.text(`Nomor: ${document.getElementById('logNomor').value}`, 18, 28);
-      doc.text(`Perihal: ${document.getElementById('logPerihal').value}`, 18, 34);
-      doc.autoTable({
-        startY: 42,
-        head: [['No', 'Nama Barang', 'Satuan', 'Jumlah', 'Keterangan']],
-        body: logistikItems.map((it, i) => [i + 1, it.name, it.unit, it.qty, it.note]),
-        theme: 'grid',
-        styles: { fontSize: 8.5, textColor: [0, 0, 0], lineColor: [0, 0, 0], lineWidth: 0.25 },
-        headStyles: { fillColor: [255, 255, 255], textColor: [0, 0, 0], fontStyle: 'bold' }
-      });
-      doc.save('Surat_Pengajuan_Logistik_CS_INKES.pdf');
-      showToast('Surat PDF Diunduh', 'Surat pengajuan logistik berhasil disimpan sebagai PDF.', 'success');
-    }
-
-    async function exportLogistikToWord() {
-      if (!window.docx) return;
-      const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, BorderStyle } = window.docx;
-      const border = {
-        top: { style: BorderStyle.SINGLE, size: 6, color: '000000' },
-        bottom: { style: BorderStyle.SINGLE, size: 6, color: '000000' },
-        left: { style: BorderStyle.SINGLE, size: 6, color: '000000' },
-        right: { style: BorderStyle.SINGLE, size: 6, color: '000000' }
-      };
-      const rows = [
-        new TableRow({
-          tableHeader: true,
-          children: ['No', 'Nama Barang', 'Satuan', 'Jumlah', 'Keterangan'].map((h, i) =>
-            new TableCell({
-              width: { size: [8, 34, 18, 12, 28][i], type: WidthType.PERCENTAGE },
-              borders: border,
-              children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: h, bold: true, size: 19 })] })]
-            })
-          )
-        }),
-        ...logistikItems.map((it, idx) =>
-          new TableRow({
-            children: [String(idx + 1), it.name, it.unit, it.qty, it.note].map((v, cIdx) =>
-              new TableCell({
-                width: { size: [8, 34, 18, 12, 28][cIdx], type: WidthType.PERCENTAGE },
-                borders: border,
-                children: [new Paragraph({ alignment: (cIdx === 0 || cIdx === 2 || cIdx === 3) ? AlignmentType.CENTER : AlignmentType.LEFT, children: [new TextRun({ text: v || '-', size: 19 })] })]
-              })
-            )
-          })
-        )
-      ];
-      const doc = new Document({
-        sections: [{
-          children: [
-            new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 160 }, children: [new TextRun({ text: 'SURAT PENGAJUAN LOGISTIK & ALAT KEBERSIHAN', bold: true, size: 24 })] }),
-            new Paragraph({ spacing: { after: 140 }, children: [new TextRun({ text: `Nomor: ${document.getElementById('logNomor').value} | Perihal: ${document.getElementById('logPerihal').value}`, size: 20 })] }),
-            new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows })
-          ]
-        }]
-      });
-      const blob = await Packer.toBlob(doc);
-      saveAs(blob, 'Surat_Pengajuan_Logistik_CS_INKES.docx');
-      showToast('Surat Word Diunduh', 'Surat pengajuan logistik berhasil disimpan sebagai .docx.', 'success');
-    }
-
-    loadDriveConfig();
-    syncScheduleFromDateInput(true);
+  function addArea() {
+    const nama = prompt('Masukkan nama area baru:', 'Area Tambahan');
+    if (!nama || !nama.trim()) return;
+    areas.push({ name: nama.trim(), status: 'Bersih & Terawat', catatan: 'Pembersihan rutin.', photos: [] });
     renderAreas();
-    renderLogistikTable();
-    renderLogistikPreview();
-    lucide.createIcons();
-  </script>
+  }
+
+  function removeArea(idx) {
+    if (!confirm('Hapus area ini dari rekap?')) return;
+    areas.splice(idx, 1);
+    renderAreas();
+  }
+
+  function removeAreaPhoto(areaIdx, photoIdx) {
+    areas[areaIdx].photos.splice(photoIdx, 1);
+    renderAreas();
+  }
+
+  function fileToDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function handleAreaPhotos(areaIdx, fileList) {
+    const files = Array.from(fileList || []);
+    if (!files.length) return;
+    for (const file of files) {
+      const dataUrl = await fileToDataUrl(file);
+      areas[areaIdx].photos.push({ name: file.name, mimeType: file.type || 'image/jpeg', dataUrl });
+    }
+    renderAreas();
+    // Jika endpoint & parent folder terisi, otomatis ikut unggah ke Google Drive
+    const gasUrl = document.getElementById('gasEndpoint').value.trim();
+    const parentUrl = document.getElementById('parentFolderUrl').value.trim();
+    if (gasUrl && parentUrl) {
+      await uploadItemsToDrive(areas[areaIdx].photos.slice(-files.length));
+    }
+  }
+
+  async function handleBatchPhotos(fileList) {
+    const files = Array.from(fileList || []);
+    if (!files.length) return;
+    const items = [];
+    for (const file of files) {
+      const dataUrl = await fileToDataUrl(file);
+      items.push({ name: file.name, mimeType: file.type || 'image/jpeg', dataUrl });
+    }
+    await uploadItemsToDrive(items);
+    document.getElementById('batchPhotoInput').value = '';
+  }
+
+  async function handleZipUpload(fileList) {
+    const file = (fileList || [])[0];
+    if (!file) return;
+    try {
+      const zip = await JSZip.loadAsync(file);
+      const imageEntries = [];
+      zip.forEach((relativePath, zipEntry) => {
+        if (!zipEntry.dir && /\.(jpe?g|png|webp)$/i.test(zipEntry.name)) {
+          imageEntries.push(zipEntry);
+        }
+      });
+      if (!imageEntries.length) {
+        alert('Tidak ada file gambar (.jpg/.png/.webp) di dalam file ZIP tersebut.');
+        return;
+      }
+      const items = [];
+      for (const entry of imageEntries) {
+        const base64 = await entry.async('base64');
+        const cleanName = entry.name.split('/').pop();
+        const mime = /\.png$/i.test(cleanName) ? 'image/png' : 'image/jpeg';
+        items.push({
+          name: cleanName,
+          mimeType: mime,
+          dataUrl: `data:${mime};base64,${base64}`
+        });
+      }
+      await uploadItemsToDrive(items);
+    } catch (err) {
+      alert('Gagal membaca file ZIP: ' + (err.message || err));
+    } finally {
+      document.getElementById('zipInput').value = '';
+    }
+  }
+
+  async function uploadItemsToDrive(items) {
+    const gasUrl = document.getElementById('gasEndpoint').value.trim();
+    const parentFolderUrl = document.getElementById('parentFolderUrl').value.trim();
+    const weekFolder = document.getElementById('weekFolder').value;
+    const docDate = document.getElementById('docDate').value;
+
+    if (!gasUrl || !parentFolderUrl) {
+      alert('Isi terlebih dahulu Endpoint Web App (/exec) dan Link/ID Folder Induk Google Drive pada Langkah 2.');
+      return;
+    }
+
+    const box = document.getElementById('progressBox');
+    const summary = document.getElementById('progressSummary');
+    const percent = document.getElementById('progressPercent');
+    const fill = document.getElementById('progressFill');
+    const log = document.getElementById('uploadLog');
+
+    box.classList.add('show');
+    log.innerHTML = '';
+    let successCount = 0;
+
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i];
+      const pct = Math.round(((i) / items.length) * 100);
+      summary.textContent = `Mengunggah ${i + 1} dari ${items.length} foto ke "${weekFolder}"...`;
+      percent.textContent = `${pct}%`;
+      fill.style.width = `${pct}%`;
+
+      const payload = {
+        parentFolderUrl: parentFolderUrl,
+        targetFolderName: weekFolder,
+        weekFolder: weekFolder,
+        docDate: docDate,
+        fileName: item.name,
+        mimeType: item.mimeType,
+        base64Data: item.dataUrl
+      };
+
+      try {
+        const res = await fetch(gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+        if (result.status === 'success') {
+          successCount++;
+          const line = document.createElement('div');
+          line.className = 'log-ok';
+          line.textContent = `✓ ${item.name} -> "${result.weekFolder || weekFolder}" / "${result.folderName}"`;
+          log.appendChild(line);
+        } else {
+          throw new Error(result.message || 'Gagal upload');
+        }
+      } catch (err) {
+        const line = document.createElement('div');
+        line.className = 'log-err';
+        line.textContent = `✗ ${item.name} -> Gagal: ${err.message || err}`;
+        log.appendChild(line);
+      }
+      log.scrollTop = log.scrollHeight;
+    }
+
+    summary.textContent = `Selesai: ${successCount} dari ${items.length} foto diproses ke folder "${weekFolder}".`;
+    percent.textContent = '100%';
+    fill.style.width = '100%';
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // EXPORT EXCEL (.xlsx)
+  async function exportExcel() {
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet('Laporan Mingguan');
+    const unit = document.getElementById('unitKerja').value;
+    const week = document.getElementById('weekFolder').value;
+    const docDate = formatHariTanggal(document.getElementById('docDate').value);
+    const pelapor = document.getElementById('petugasPelapor').value;
+
+    ws.addRow(['LAPORAN MINGGUAN KEBERSIHAN (CS-INKES)']);
+    ws.addRow(['Institusi', unit]);
+    ws.addRow(['Folder Minggu', week]);
+    ws.addRow(['Tanggal Dokumentasi', docDate]);
+    ws.addRow(['Pelapor', pelapor]);
+    ws.addRow([]);
+    const headerRow = ws.addRow(['No', 'Area Kebersihan', 'Status', 'Keterangan Kegiatan', 'Jumlah Foto']);
+    headerRow.font = { bold: true };
+
+    areas.forEach((a, i) => {
+      ws.addRow([i + 1, a.name, a.status, a.catatan, a.photos.length]);
+    });
+
+    ws.columns = [
+      { width: 6 }, { width: 32 }, { width: 22 }, { width: 48 }, { width: 14 }
+    ];
+
+    const buf = await wb.xlsx.writeBuffer();
+    saveAs(new Blob([buf]), `Laporan_Kebersihan_${week.replace(/\s+/g, '_')}.xlsx`);
+  }
+
+  // EXPORT PDF
+  function exportPDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    const unit = document.getElementById('unitKerja').value;
+    const week = document.getElementById('weekFolder').value;
+    const docDate = formatHariTanggal(document.getElementById('docDate').value);
+    const pelapor = document.getElementById('petugasPelapor').value;
+
+    doc.setFontSize(13);
+    doc.text('LAPORAN MINGGUAN KEBERSIHAN (CS-INKES)', 14, 16);
+    doc.setFontSize(9.5);
+    doc.text(`Institusi: ${unit}`, 14, 23);
+    doc.text(`Periode / Folder: ${week} | Tanggal: ${docDate}`, 14, 29);
+    doc.text(`Pelapor: ${pelapor}`, 14, 35);
+
+    doc.autoTable({
+      startY: 41,
+      head: [['No', 'Area Kebersihan', 'Status', 'Keterangan Kegiatan', 'Foto']],
+      body: areas.map((a, i) => [i + 1, a.name, a.status, a.catatan, `${a.photos.length} foto`]),
+      styles: { fontSize: 8.5 }
+    });
+
+    doc.save(`Laporan_Kebersihan_${week.replace(/\s+/g, '_')}.pdf`);
+  }
+
+  // EXPORT WORD (.docx)
+  async function exportWord() {
+    const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType } = window.docx;
+    const unit = document.getElementById('unitKerja').value;
+    const week = document.getElementById('weekFolder').value;
+    const docDate = formatHariTanggal(document.getElementById('docDate').value);
+    const pelapor = document.getElementById('petugasPelapor').value;
+
+    const rows = [
+      new TableRow({
+        children: ['No', 'Area Kebersihan', 'Status', 'Keterangan'].map(t =>
+          new TableCell({ children: [new Paragraph({ children: [new TextRun({ text: t, bold: true })] })] })
+        )
+      }),
+      ...areas.map((a, i) => new TableRow({
+        children: [String(i + 1), a.name, a.status, a.catatan].map(t =>
+          new TableCell({ children: [new Paragraph(t)] })
+        )
+      }))
+    ];
+
+    const doc = new Document({
+      sections: [{
+        children: [
+          new Paragraph({ children: [new TextRun({ text: 'LAPORAN MINGGUAN KEBERSIHAN (CS-INKES)', bold: true, size: 28 })] }),
+          new Paragraph(`Institusi: ${unit}`),
+          new Paragraph(`Folder Minggu: ${week}`),
+          new Paragraph(`Tanggal Dokumentasi: ${docDate}`),
+          new Paragraph(`Pelapor: ${pelapor}`),
+          new Paragraph(''),
+          new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows })
+        ]
+      }]
+    });
+
+    const blob = await Packer.toBlob(doc);
+    saveAs(blob, `Laporan_Kebersihan_${week.replace(/\s+/g, '_')}.docx`);
+  }
+
+  init();
+</script>
 </body>
 </html>
 
