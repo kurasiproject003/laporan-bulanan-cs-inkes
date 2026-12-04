@@ -204,7 +204,7 @@
           <input type="text" id="unitKerja" value="Institut Kesehatan Widya Dharma Husada Tangerang" />
         </div>
         <div class="form-group">
-          <label for="weekFolder">Folder Minggu Target</label>
+          <label for="weekFolder">Folder Minggu Target (Google Drive)</label>
           <select id="weekFolder" onchange="updatePathPreview()">
             <option value="MINGGU 1">MINGGU 1</option>
             <option value="MINGGU 2">MINGGU 2</option>
@@ -213,17 +213,18 @@
           </select>
         </div>
         <div class="form-group">
-          <label for="docDate">Tanggal Dokumentasi</label>
+          <label for="docDate">Tanggal Dokumentasi (Subfolder Drive)</label>
           <div style="display:flex; gap:6px;">
-            <input type="date" id="docDate" onchange="updatePathPreview()" />
+            <input type="date" id="docDate" onchange="onDocDateChange()" />
             <button type="button" class="btn btn-outline btn-sm" onclick="setTodayDate()">Hari Ini</button>
           </div>
         </div>
       </div>
       <div class="grid-2" style="margin-top:12px;">
         <div class="form-group">
-          <label for="periodeLabel">Keterangan Periode Laporan</label>
-          <input type="text" id="periodeLabel" placeholder="Contoh: Minggu ke-1 Bulan Desember 2026" />
+          <label for="periodeLabel">Tanggal Laporan (Teks Lampiran Word/Excel/PDF)</label>
+          <select id="periodeLabel"></select>
+          <span class="hint">Khusus teks periode pada lampiran dokumen ekspor; tidak mengubah folder Google Drive.</span>
         </div>
         <div class="form-group">
           <label for="petugasPelapor">Nama Pelapor / Koordinator</label>
@@ -317,6 +318,11 @@
 </main>
 
 <script>
+  const BULAN_INDO = [
+    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+  ];
+
   const DEFAULT_AREAS = [
     { name: 'Area Lobi & Resepsionis', status: 'Bersih & Terawat', catatan: 'Pengepelan lantai, pembersihan kaca pintu utama, dan penataan meja resepsionis.' },
     { name: 'Ruang Kelas & Laboratorium', status: 'Bersih & Terawat', catatan: 'Sapu & pel lantai, pembersihan papan tulis, meja dosen, serta kursi mahasiswa.' },
@@ -340,12 +346,59 @@
     localStorage.setItem('cs_inkes_parent_folder', document.getElementById('parentFolderUrl').value.trim());
   }
 
+  function buildPeriodeDropdown(dateStr) {
+    const select = document.getElementById('periodeLabel');
+    const prevValue = select.value;
+    let d = new Date();
+    if (dateStr) {
+      const parts = dateStr.split('-');
+      if (parts.length === 3) {
+        d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]), 12, 0, 0);
+      }
+    }
+    const bulanNama = BULAN_INDO[d.getMonth()];
+    const tahun = d.getFullYear();
+
+    // Tampilkan opsi untuk bulan terpilih + bulan sebelum & sesudahnya agar fleksibel
+    const monthOffsets = [0, -1, 1];
+    const options = [];
+    monthOffsets.forEach(offset => {
+      const ref = new Date(tahun, d.getMonth() + offset, 1);
+      const bName = BULAN_INDO[ref.getMonth()];
+      const yVal = ref.getFullYear();
+      for (let w = 1; w <= 4; w++) {
+        options.push(`(Minggu ke-${w}, ${bName}/${yVal})`);
+      }
+    });
+
+    select.innerHTML = options.map(opt => `<option value="${opt}">${opt}</option>`).join('');
+
+    if (prevValue && options.includes(prevValue)) {
+      select.value = prevValue;
+    } else {
+      const weekSelect = document.getElementById('weekFolder').value || 'MINGGU 1';
+      const weekNum = weekSelect.replace(/\D/g, '') || '1';
+      const defaultOpt = `(Minggu ke-${weekNum}, ${bulanNama}/${tahun})`;
+      if (options.includes(defaultOpt)) {
+        select.value = defaultOpt;
+      }
+    }
+  }
+
   function setTodayDate() {
     const now = new Date();
     const yyyy = now.getFullYear();
     const mm = String(now.getMonth() + 1).padStart(2, '0');
     const dd = String(now.getDate()).padStart(2, '0');
-    document.getElementById('docDate').value = `${yyyy}-${mm}-${dd}`;
+    const dateVal = `${yyyy}-${mm}-${dd}`;
+    document.getElementById('docDate').value = dateVal;
+    buildPeriodeDropdown(dateVal);
+    updatePathPreview();
+  }
+
+  function onDocDateChange() {
+    const dateVal = document.getElementById('docDate').value;
+    buildPeriodeDropdown(dateVal);
     updatePathPreview();
   }
 
@@ -461,7 +514,6 @@
       areas[areaIdx].photos.push({ name: file.name, mimeType: file.type || 'image/jpeg', dataUrl });
     }
     renderAreas();
-    // Jika endpoint & parent folder terisi, otomatis ikut unggah ke Google Drive
     const gasUrl = document.getElementById('gasEndpoint').value.trim();
     const parentUrl = document.getElementById('parentFolderUrl').value.trim();
     if (gasUrl && parentUrl) {
@@ -515,6 +567,7 @@
     }
   }
 
+  // FUNGSI UPLOAD GOOGLE DRIVE (TIDAK DIUBAH)
   async function uploadItemsToDrive(items) {
     const gasUrl = document.getElementById('gasEndpoint').value.trim();
     const parentFolderUrl = document.getElementById('parentFolderUrl').value.trim();
@@ -597,11 +650,13 @@
     const ws = wb.addWorksheet('Laporan Mingguan');
     const unit = document.getElementById('unitKerja').value;
     const week = document.getElementById('weekFolder').value;
+    const periodeTeks = document.getElementById('periodeLabel').value;
     const docDate = formatHariTanggal(document.getElementById('docDate').value);
     const pelapor = document.getElementById('petugasPelapor').value;
 
     ws.addRow(['LAPORAN MINGGUAN KEBERSIHAN (CS-INKES)']);
     ws.addRow(['Institusi', unit]);
+    ws.addRow(['Tanggal Laporan', periodeTeks]);
     ws.addRow(['Folder Minggu', week]);
     ws.addRow(['Tanggal Dokumentasi', docDate]);
     ws.addRow(['Pelapor', pelapor]);
@@ -627,6 +682,7 @@
     const doc = new jsPDF();
     const unit = document.getElementById('unitKerja').value;
     const week = document.getElementById('weekFolder').value;
+    const periodeTeks = document.getElementById('periodeLabel').value;
     const docDate = formatHariTanggal(document.getElementById('docDate').value);
     const pelapor = document.getElementById('petugasPelapor').value;
 
@@ -634,11 +690,12 @@
     doc.text('LAPORAN MINGGUAN KEBERSIHAN (CS-INKES)', 14, 16);
     doc.setFontSize(9.5);
     doc.text(`Institusi: ${unit}`, 14, 23);
-    doc.text(`Periode / Folder: ${week} | Tanggal: ${docDate}`, 14, 29);
-    doc.text(`Pelapor: ${pelapor}`, 14, 35);
+    doc.text(`Tanggal Laporan: ${periodeTeks}`, 14, 29);
+    doc.text(`Periode / Folder: ${week} | Tanggal Dokumentasi: ${docDate}`, 14, 35);
+    doc.text(`Pelapor: ${pelapor}`, 14, 41);
 
     doc.autoTable({
-      startY: 41,
+      startY: 47,
       head: [['No', 'Area Kebersihan', 'Status', 'Keterangan Kegiatan', 'Foto']],
       body: areas.map((a, i) => [i + 1, a.name, a.status, a.catatan, `${a.photos.length} foto`]),
       styles: { fontSize: 8.5 }
@@ -652,6 +709,7 @@
     const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType } = window.docx;
     const unit = document.getElementById('unitKerja').value;
     const week = document.getElementById('weekFolder').value;
+    const periodeTeks = document.getElementById('periodeLabel').value;
     const docDate = formatHariTanggal(document.getElementById('docDate').value);
     const pelapor = document.getElementById('petugasPelapor').value;
 
@@ -673,6 +731,7 @@
         children: [
           new Paragraph({ children: [new TextRun({ text: 'LAPORAN MINGGUAN KEBERSIHAN (CS-INKES)', bold: true, size: 28 })] }),
           new Paragraph(`Institusi: ${unit}`),
+          new Paragraph(`Tanggal Laporan: ${periodeTeks}`),
           new Paragraph(`Folder Minggu: ${week}`),
           new Paragraph(`Tanggal Dokumentasi: ${docDate}`),
           new Paragraph(`Pelapor: ${pelapor}`),
