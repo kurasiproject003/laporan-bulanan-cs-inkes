@@ -457,7 +457,6 @@
   let barangAjuan = JSON.parse(JSON.stringify(DEFAULT_BARANG_AJUAN));
   let activeTab = 'laporan';
 
-  // DataURL logo untuk disematkan ke ekspor PDF & Word
   let logoKiriDataUrl = null;
   let logoKananDataUrl = null;
 
@@ -473,7 +472,6 @@
     preloadRepoLogos();
   }
 
-  // Muat logo dari repositori menjadi DataURL agar otomatis masuk ke PDF & Word
   async function urlToDataUrl(url) {
     const res = await fetch(url);
     if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -487,7 +485,6 @@
   }
 
   async function preloadRepoLogos() {
-    // Logo Kanan: Picsart_26-11-02_07-27-49-998.png
     const kananCandidates = ['Picsart_26-11-02_07-27-49-998.png'];
     for (const path of kananCandidates) {
       try {
@@ -503,7 +500,6 @@
       document.getElementById('statusLogoKanan').innerHTML = `Logo Kanan: <span style="color:var(--danger)">Belum terbaca otomatis (gunakan upload cadangan jika perlu)</span>`;
     }
 
-    // Logo Kiri: LOGO INKES PNG (coba beberapa variasi nama file umum di repo)
     const kiriCandidates = [
       'LOGO INKES PNG.png',
       'LOGO INKES.png',
@@ -625,6 +621,10 @@
     return `${d.getDate()} ${BULAN_INDO[d.getMonth()]} ${d.getFullYear()}`;
   }
 
+  function formatPeriodeTanpaKurung(periodeStr) {
+    return String(periodeStr || '').replace(/^\(\s*|\s*\)$/g, '').replace(/\//g, ' ');
+  }
+
   function updatePathPreview() {
     const week = document.getElementById('weekFolder').value;
     const docDate = document.getElementById('docDate').value;
@@ -641,7 +641,6 @@
     document.getElementById('tab-' + tabId).classList.add('active');
   }
 
-  // TOMBOL HEADER UTAMA MENGIKUTI TAB AKTIF
   function exportActiveWord() {
     if (activeTab === 'pengajuan') return exportSuratPengajuanWord();
     return exportWord();
@@ -792,7 +791,6 @@
     }
   }
 
-  // FUNGSI UPLOAD GOOGLE DRIVE (TIDAK DIUBAH)
   async function uploadItemsToDrive(items) {
     const gasUrl = document.getElementById('gasEndpoint').value.trim();
     const parentFolderUrl = document.getElementById('parentFolderUrl').value.trim();
@@ -962,125 +960,319 @@
     return bytes;
   }
 
-  // ==================== EKSPOR TAB 1: LAPORAN MINGGUAN ====================
+  function getImageFormatForPdf(dataUrl, mimeType) {
+    if ((mimeType && mimeType.includes('png')) || (dataUrl && dataUrl.startsWith('data:image/png'))) return 'PNG';
+    return 'JPEG';
+  }
+
+  // ==================== EKSPOR TAB 1: LAPORAN MINGGUAN (SESUAI GAMBAR 2) ====================
   async function exportExcel() {
     const wb = new ExcelJS.Workbook();
     const ws = wb.addWorksheet('Laporan Mingguan');
     const unit = document.getElementById('unitKerja').value;
     const week = document.getElementById('weekFolder').value;
-    const periodeTeks = document.getElementById('periodeLabel').value;
+    const periodeTeks = formatPeriodeTanpaKurung(document.getElementById('periodeLabel').value);
     const docDate = formatHariTanggal(document.getElementById('docDate').value);
     const pelapor = document.getElementById('petugasPelapor').value;
+    const parentUrl = document.getElementById('parentFolderUrl').value.trim();
 
     ws.addRow(['LAPORAN MINGGUAN KEBERSIHAN (CS-INKES)']);
-    ws.addRow(['Institusi', unit]);
-    ws.addRow(['Tanggal Laporan', periodeTeks]);
-    ws.addRow(['Folder Minggu', week]);
-    ws.addRow(['Tanggal Dokumentasi', docDate]);
-    ws.addRow(['Pelapor', pelapor]);
+    ws.addRow([unit]);
+    ws.addRow([`Periode Laporan ${periodeTeks} (${week} - ${docDate})`]);
+    if (parentUrl) ws.addRow([`Arsip Dokumentasi Lengkap (Google Drive): ${parentUrl}`]);
     ws.addRow([]);
-    const headerRow = ws.addRow(['No', 'Area Kebersihan', 'Status', 'Keterangan Kegiatan', 'Jumlah Foto']);
+    const headerRow = ws.addRow(['No', 'Kategori Area', 'Sub-Area / Cakupan', 'Deskripsi Aktivitas', 'Contoh Foto']);
     headerRow.font = { bold: true };
 
     areas.forEach((a, i) => {
-      ws.addRow([i + 1, a.name, a.status, a.catatan, a.photos.length]);
+      ws.addRow([i + 1, a.name, a.status, a.catatan, a.photos.length > 0 ? `${a.photos.length} foto terlampir` : '-']);
     });
 
+    ws.addRow([]);
+    ws.addRow(['Mengetahui, Pimpinan / Kepala Bagian', '', '', '', `Dibuat oleh, Koordinator CS-INKES (${pelapor})`]);
+
     ws.columns = [
-      { width: 6 }, { width: 32 }, { width: 22 }, { width: 48 }, { width: 14 }
+      { width: 6 }, { width: 26 }, { width: 22 }, { width: 48 }, { width: 22 }
     ];
 
     const buf = await wb.xlsx.writeBuffer();
     saveAs(new Blob([buf]), `Laporan_Kebersihan_${week.replace(/\s+/g, '_')}.xlsx`);
   }
 
+  // Tata letak PDF Laporan Mingguan mengikuti gaya Gambar 2 (Kop tengah rapi, link arsip Drive, tabel ber-grid dengan thumbnail foto di kolom kanan, dan tanda tangan kiri/kanan di bawah)
   function exportPDF() {
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF();
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const margin = 14;
+    const usableWidth = pageWidth - margin * 2;
+
     const unit = document.getElementById('unitKerja').value;
     const week = document.getElementById('weekFolder').value;
-    const periodeTeks = document.getElementById('periodeLabel').value;
+    const periodeTeks = formatPeriodeTanpaKurung(document.getElementById('periodeLabel').value);
     const docDate = formatHariTanggal(document.getElementById('docDate').value);
     const pelapor = document.getElementById('petugasPelapor').value;
+    const parentUrl = document.getElementById('parentFolderUrl').value.trim();
 
-    // Logo Kop Kiri & Kanan pada PDF Laporan
+    // Logo Kiri & Kanan
     if (logoKiriDataUrl) {
-      try { doc.addImage(logoKiriDataUrl, 'PNG', 14, 10, 18, 18); } catch (_) {}
+      try {
+        doc.addImage(logoKiriDataUrl, getImageFormatForPdf(logoKiriDataUrl), margin, 10, 22, 22);
+      } catch (_) {}
     }
     if (logoKananDataUrl) {
-      try { doc.addImage(logoKananDataUrl, 'PNG', 178, 10, 18, 18); } catch (_) {}
+      try {
+        doc.addImage(logoKananDataUrl, getImageFormatForPdf(logoKananDataUrl), pageWidth - margin - 22, 10, 22, 22);
+      } catch (_) {}
     }
 
-    doc.setFontSize(12);
+    // Judul Tengah seperti Gambar 2
     doc.setFont(undefined, 'bold');
-    doc.text('INSTITUT KESEHATAN WIDYA DHARMA HUSADA TANGERANG', 105, 16, { align: 'center' });
-    doc.setFontSize(10.5);
-    doc.text('LAPORAN MINGGUAN KEBERSIHAN (CS-INKES)', 105, 22, { align: 'center' });
-    doc.setLineWidth(0.6);
-    doc.line(14, 30, 196, 30);
+    doc.setFontSize(12);
+    doc.text('LAPORAN MINGGUAN KEBERSIHAN (CS-INKES)', pageWidth / 2, 16, { align: 'center' });
+
+    doc.setFontSize(9.5);
+    doc.setTextColor(153, 27, 27);
+    doc.text(String(unit || '').toUpperCase(), pageWidth / 2, 22, { align: 'center' });
 
     doc.setFont(undefined, 'normal');
-    doc.setFontSize(9.5);
-    doc.text(`Institusi: ${unit}`, 14, 37);
-    doc.text(`Tanggal Laporan: ${periodeTeks}`, 14, 43);
-    doc.text(`Periode / Folder: ${week} | Tanggal Dokumentasi: ${docDate}`, 14, 49);
-    doc.text(`Pelapor: ${pelapor}`, 14, 55);
+    doc.setFontSize(9);
+    doc.setTextColor(51, 65, 85);
+    doc.text(`Periode Laporan ${periodeTeks}  |  ${week} (${docDate})`, pageWidth / 2, 27.5, { align: 'center' });
+    doc.setTextColor(15, 23, 42);
+
+    let y = 36;
+    if (parentUrl) {
+      doc.setFontSize(8);
+      doc.setFont(undefined, 'bold');
+      doc.text('Arsip Dokumentasi Lengkap (Google Drive): ', margin, y);
+      const labelW = doc.getTextWidth('Arsip Dokumentasi Lengkap (Google Drive): ');
+      doc.setFont(undefined, 'normal');
+      doc.setTextColor(37, 99, 235);
+      const urlLines = doc.splitTextToSize(parentUrl, usableWidth - labelW);
+      doc.text(urlLines, margin + labelW, y);
+      doc.setTextColor(15, 23, 42);
+      y += Math.max(urlLines.length * 3.8, 5);
+    }
+
+    const tableBody = areas.map((a, i) => [
+      String(i + 1),
+      a.name || '-',
+      a.status || '-',
+      a.catatan || '-',
+      ''
+    ]);
 
     doc.autoTable({
-      startY: 61,
-      head: [['No', 'Area Kebersihan', 'Status', 'Keterangan Kegiatan', 'Foto']],
-      body: areas.map((a, i) => [i + 1, a.name, a.status, a.catatan, `${a.photos.length} foto`]),
-      styles: { fontSize: 8.5 }
+      startY: y + 1,
+      margin: { left: margin, right: margin },
+      theme: 'grid',
+      headStyles: {
+        fillColor: [255, 255, 255],
+        textColor: [15, 23, 42],
+        fontStyle: 'bold',
+        lineColor: [30, 41, 59],
+        lineWidth: 0.35
+      },
+      bodyStyles: {
+        textColor: [15, 23, 42],
+        lineColor: [30, 41, 59],
+        lineWidth: 0.35,
+        minCellHeight: 24,
+        valign: 'middle'
+      },
+      styles: { fontSize: 8.2, cellPadding: 2.5 },
+      columnStyles: {
+        0: { cellWidth: 10, halign: 'center' },
+        1: { cellWidth: 34, fontStyle: 'bold' },
+        2: { cellWidth: 30 },
+        3: { cellWidth: usableWidth - 10 - 34 - 30 - 34 },
+        4: { cellWidth: 34, halign: 'center' }
+      },
+      head: [['No', 'Kategori Area', 'Sub-Area / Status', 'Deskripsi Aktivitas', 'Contoh Foto']],
+      body: tableBody,
+      didDrawCell: (data) => {
+        if (data.section === 'body' && data.column.index === 4) {
+          const areaObj = areas[data.row.index];
+          const firstPhoto = areaObj && areaObj.photos && areaObj.photos[0];
+          if (firstPhoto && firstPhoto.dataUrl) {
+            try {
+              const imgW = 28;
+              const imgH = 19;
+              const imgX = data.cell.x + (data.cell.width - imgW) / 2;
+              const imgY = data.cell.y + (data.cell.height - imgH) / 2;
+              doc.addImage(
+                firstPhoto.dataUrl,
+                getImageFormatForPdf(firstPhoto.dataUrl, firstPhoto.mimeType),
+                imgX,
+                imgY,
+                imgW,
+                imgH
+              );
+            } catch (_) {}
+          } else {
+            doc.setFontSize(7.5);
+            doc.setTextColor(100, 116, 139);
+            doc.text('Tidak ada foto', data.cell.x + data.cell.width / 2, data.cell.y + data.cell.height / 2 + 2, { align: 'center' });
+            doc.setTextColor(15, 23, 42);
+          }
+        }
+      }
     });
+
+    // Blok Tanda Tangan Kiri & Kanan seperti Gambar 2
+    let sigY = doc.lastAutoTable.finalY + 14;
+    if (sigY > 248) {
+      doc.addPage();
+      sigY = 24;
+    }
+    doc.setFont(undefined, 'normal');
+    doc.setFontSize(9);
+    doc.text('Mengetahui,', margin + 32, sigY, { align: 'center' });
+    doc.text('Dibuat oleh,', pageWidth - margin - 32, sigY, { align: 'center' });
+    sigY += 4.5;
+    doc.setFont(undefined, 'bold');
+    doc.text('Pimpinan / Kepala Bagian', margin + 32, sigY, { align: 'center' });
+    doc.text('Koordinator CS-INKES', pageWidth - margin - 32, sigY, { align: 'center' });
+
+    sigY += 22;
+    doc.setFont(undefined, 'normal');
+    doc.text('( ........................................ )', margin + 32, sigY, { align: 'center' });
+    doc.setFont(undefined, 'bold');
+    doc.text(`( ${pelapor || 'Khusnul Adim'} )`, pageWidth - margin - 32, sigY, { align: 'center' });
 
     doc.save(`Laporan_Kebersihan_${week.replace(/\s+/g, '_')}.pdf`);
   }
 
+  // Ekspor Word Laporan Mingguan mengikuti struktur Gambar 2
   async function exportWord() {
     const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, ImageRun, AlignmentType, BorderStyle } = window.docx;
     const unit = document.getElementById('unitKerja').value;
     const week = document.getElementById('weekFolder').value;
-    const periodeTeks = document.getElementById('periodeLabel').value;
+    const periodeTeks = formatPeriodeTanpaKurung(document.getElementById('periodeLabel').value);
     const docDate = formatHariTanggal(document.getElementById('docDate').value);
     const pelapor = document.getElementById('petugasPelapor').value;
+    const parentUrl = document.getElementById('parentFolderUrl').value.trim();
 
-    const kopTable = buildWordKopTable(Document, Table, TableRow, TableCell, Paragraph, TextRun, ImageRun, WidthType, AlignmentType, BorderStyle, 'LAPORAN MINGGUAN KEBERSIHAN (CS-INKES)');
+    const kopTable = buildWordKopTable(
+      Document, Table, TableRow, TableCell, Paragraph, TextRun, ImageRun, WidthType, AlignmentType, BorderStyle,
+      'LAPORAN MINGGUAN KEBERSIHAN (CS-INKES)',
+      `Periode Laporan ${periodeTeks}  |  ${week} (${docDate})`
+    );
 
-    const rows = [
-      new TableRow({
-        children: ['No', 'Area Kebersihan', 'Status', 'Keterangan'].map(t =>
-          new TableCell({ children: [new Paragraph({ children: [new TextRun({ text: t, bold: true })] })] })
-        )
-      }),
-      ...areas.map((a, i) => new TableRow({
-        children: [String(i + 1), a.name, a.status, a.catatan].map(t =>
-          new TableCell({ children: [new Paragraph(t)] })
-        )
-      }))
-    ];
+    const gridBorder = { style: BorderStyle.SINGLE, size: 4, color: '1E293B' };
+    const cellBorders = { top: gridBorder, bottom: gridBorder, left: gridBorder, right: gridBorder };
 
-    const doc = new Document({
-      sections: [{
-        children: [
-          kopTable,
-          new Paragraph(''),
-          new Paragraph(`Institusi: ${unit}`),
-          new Paragraph(`Tanggal Laporan: ${periodeTeks}`),
-          new Paragraph(`Folder Minggu: ${week}`),
-          new Paragraph(`Tanggal Dokumentasi: ${docDate}`),
-          new Paragraph(`Pelapor: ${pelapor}`),
-          new Paragraph(''),
-          new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows })
-        ]
-      }]
+    const headerRow = new TableRow({
+      tableHeader: true,
+      children: ['No', 'Kategori Area', 'Sub-Area / Status', 'Deskripsi Aktivitas', 'Contoh Foto'].map((t, idx) => {
+        const widths = [7, 22, 18, 35, 18];
+        return new TableCell({
+          width: { size: widths[idx], type: WidthType.PERCENTAGE },
+          borders: cellBorders,
+          children: [new Paragraph({
+            alignment: idx === 0 || idx === 4 ? AlignmentType.CENTER : AlignmentType.LEFT,
+            children: [new TextRun({ text: t, bold: true, size: 18 })]
+          })]
+        });
+      })
     });
 
+    const dataRows = areas.map((a, i) => {
+      const photoCellChildren = [];
+      const firstPhoto = a.photos && a.photos[0];
+      if (firstPhoto && firstPhoto.dataUrl) {
+        try {
+          photoCellChildren.push(new Paragraph({
+            alignment: AlignmentType.CENTER,
+            children: [new ImageRun({ data: dataUrlToUint8Array(firstPhoto.dataUrl), transformation: { width: 95, height: 68 } })]
+          }));
+        } catch (_) {}
+      }
+      if (!photoCellChildren.length) {
+        photoCellChildren.push(new Paragraph({
+          alignment: AlignmentType.CENTER,
+          children: [new TextRun({ text: 'Tidak ada foto', size: 16, color: '64748B' })]
+        }));
+      }
+
+      const cellTexts = [String(i + 1), a.name || '-', a.status || '-', a.catatan || '-'];
+      const widths = [7, 22, 18, 35, 18];
+      const textCells = cellTexts.map((txt, cIdx) => new TableCell({
+        width: { size: widths[cIdx], type: WidthType.PERCENTAGE },
+        borders: cellBorders,
+        children: [new Paragraph({
+          alignment: cIdx === 0 ? AlignmentType.CENTER : AlignmentType.LEFT,
+          children: [new TextRun({ text: txt, bold: cIdx === 1, size: 18 })]
+        })]
+      }));
+
+      return new TableRow({
+        children: [
+          ...textCells,
+          new TableCell({
+            width: { size: widths[4], type: WidthType.PERCENTAGE },
+            borders: cellBorders,
+            children: photoCellChildren
+          })
+        ]
+      });
+    });
+
+    const noBorder = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' };
+    const sigTable = new Table({
+      width: { size: 100, type: WidthType.PERCENTAGE },
+      rows: [
+        new TableRow({
+          children: [
+            new TableCell({
+              width: { size: 50, type: WidthType.PERCENTAGE },
+              borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder },
+              children: [
+                new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'Mengetahui,', size: 18 })] }),
+                new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'Pimpinan / Kepala Bagian', bold: true, size: 18 })] }),
+                new Paragraph(''),
+                new Paragraph(''),
+                new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: '( ........................................ )', size: 18 })] })
+              ]
+            }),
+            new TableCell({
+              width: { size: 50, type: WidthType.PERCENTAGE },
+              borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder },
+              children: [
+                new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'Dibuat oleh,', size: 18 })] }),
+                new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'Koordinator CS-INKES', bold: true, size: 18 })] }),
+                new Paragraph(''),
+                new Paragraph(''),
+                new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `( ${pelapor || 'Khusnul Adim'} )`, bold: true, size: 18 })] })
+              ]
+            })
+          ]
+        })
+      ]
+    });
+
+    const children = [kopTable, new Paragraph('')];
+    if (parentUrl) {
+      children.push(new Paragraph({
+        children: [
+          new TextRun({ text: 'Arsip Dokumentasi Lengkap (Google Drive): ', bold: true, size: 17 }),
+          new TextRun({ text: parentUrl, size: 17, color: '2563EB' })
+        ]
+      }));
+      children.push(new Paragraph(''));
+    }
+    children.push(new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: [headerRow, ...dataRows] }));
+    children.push(new Paragraph(''));
+    children.push(sigTable);
+
+    const doc = new Document({ sections: [{ children }] });
     const blob = await Packer.toBlob(doc);
     saveAs(blob, `Laporan_Kebersihan_${week.replace(/\s+/g, '_')}.docx`);
   }
 
-  // ==================== EKSPOR TAB 2: SURAT PENGAJUAN PENGADAAN BARANG ====================
-  function buildWordKopTable(Document, Table, TableRow, TableCell, Paragraph, TextRun, ImageRun, WidthType, AlignmentType, BorderStyle, subTitle) {
+  // ==================== EKSPOR TAB 2: SURAT PENGAJUAN (DISESUAIKAN GAYA GAMBAR 2) ====================
+  function buildWordKopTable(Document, Table, TableRow, TableCell, Paragraph, TextRun, ImageRun, WidthType, AlignmentType, BorderStyle, subTitle, extraSubline) {
     const noBorder = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' };
     const bottomDouble = { style: BorderStyle.DOUBLE, size: 12, color: '1E293B' };
 
@@ -1089,7 +1281,7 @@
       try {
         leftCellChildren.push(new Paragraph({
           alignment: AlignmentType.CENTER,
-          children: [new ImageRun({ data: dataUrlToUint8Array(logoKiriDataUrl), transformation: { width: 58, height: 58 } })]
+          children: [new ImageRun({ data: dataUrlToUint8Array(logoKiriDataUrl), transformation: { width: 62, height: 62 } })]
         }));
       } catch (_) {}
     }
@@ -1100,11 +1292,26 @@
       try {
         rightCellChildren.push(new Paragraph({
           alignment: AlignmentType.CENTER,
-          children: [new ImageRun({ data: dataUrlToUint8Array(logoKananDataUrl), transformation: { width: 58, height: 58 } })]
+          children: [new ImageRun({ data: dataUrlToUint8Array(logoKananDataUrl), transformation: { width: 62, height: 62 } })]
         }));
       } catch (_) {}
     }
     if (!rightCellChildren.length) rightCellChildren.push(new Paragraph(''));
+
+    const centerParas = [
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        children: [new TextRun({ text: subTitle, bold: true, size: 22 })]
+      }),
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        children: [new TextRun({ text: 'INSTITUT KESEHATAN WIDYA DHARMA HUSADA TANGERANG', bold: true, size: 19, color: '991B1B' })]
+      }),
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        children: [new TextRun({ text: extraSubline || 'Jl. Pajajaran No. 1, Pamulang, Kota Tangerang Selatan, Banten', size: 17 })]
+      })
+    ];
 
     return new Table({
       width: { size: 100, type: WidthType.PERCENTAGE },
@@ -1119,20 +1326,7 @@
             new TableCell({
               width: { size: 68, type: WidthType.PERCENTAGE },
               borders: { top: noBorder, left: noBorder, right: noBorder, bottom: bottomDouble },
-              children: [
-                new Paragraph({
-                  alignment: AlignmentType.CENTER,
-                  children: [new TextRun({ text: 'INSTITUT KESEHATAN WIDYA DHARMA HUSADA TANGERANG', bold: true, size: 22 })]
-                }),
-                new Paragraph({
-                  alignment: AlignmentType.CENTER,
-                  children: [new TextRun({ text: subTitle, bold: true, size: 20 })]
-                }),
-                new Paragraph({
-                  alignment: AlignmentType.CENTER,
-                  children: [new TextRun({ text: 'Jl. Pajajaran No. 1, Pamulang, Kota Tangerang Selatan, Banten', size: 17 })]
-                })
-              ]
+              children: centerParas
             }),
             new TableCell({
               width: { size: 16, type: WidthType.PERCENTAGE },
@@ -1148,6 +1342,9 @@
   function exportSuratPengajuanPDF() {
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF();
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const margin = 14;
+    const usableWidth = pageWidth - margin * 2;
 
     const nomor = document.getElementById('nomorSuratAjuan').value;
     const lampiran = document.getElementById('lampiranAjuan').value;
@@ -1159,85 +1356,150 @@
     const pemohon = document.getElementById('pemohonAjuan').value;
     const mengetahui = document.getElementById('mengetahuiAjuan').value;
 
-    // Kop Surat dengan Logo Kiri (LOGO INKES) & Logo Kanan (CS-INKES)
+    // Kop Surat Logo Kiri & Kanan
     if (logoKiriDataUrl) {
-      try { doc.addImage(logoKiriDataUrl, 'PNG', 14, 10, 20, 20); } catch (_) {}
+      try { doc.addImage(logoKiriDataUrl, getImageFormatForPdf(logoKiriDataUrl), margin, 10, 22, 22); } catch (_) {}
     }
     if (logoKananDataUrl) {
-      try { doc.addImage(logoKananDataUrl, 'PNG', 176, 10, 20, 20); } catch (_) {}
+      try { doc.addImage(logoKananDataUrl, getImageFormatForPdf(logoKananDataUrl), pageWidth - margin - 22, 10, 22, 22); } catch (_) {}
     }
 
     doc.setFont(undefined, 'bold');
-    doc.setFontSize(11.5);
-    doc.text('INSTITUT KESEHATAN WIDYA DHARMA HUSADA TANGERANG', 105, 16, { align: 'center' });
-    doc.setFontSize(10);
-    doc.text('UNIT KEBERSIHAN & SARANA PRASARANA (CS-INKES)', 105, 22, { align: 'center' });
+    doc.setFontSize(12);
+    doc.text('SURAT PENGAJUAN PENGADAAN BARANG (CS-INKES)', pageWidth / 2, 16, { align: 'center' });
+    doc.setFontSize(9.5);
+    doc.setTextColor(153, 27, 27);
+    doc.text('INSTITUT KESEHATAN WIDYA DHARMA HUSADA TANGERANG', pageWidth / 2, 22, { align: 'center' });
     doc.setFont(undefined, 'normal');
     doc.setFontSize(8.5);
-    doc.text('Jl. Pajajaran No. 1, Pamulang, Kota Tangerang Selatan, Banten', 105, 27, { align: 'center' });
-    doc.setLineWidth(0.8);
-    doc.line(14, 32, 196, 32);
-    doc.setLineWidth(0.2);
-    doc.line(14, 33.2, 196, 33.2);
+    doc.setTextColor(51, 65, 85);
+    doc.text('Jl. Pajajaran No. 1, Pamulang, Kota Tangerang Selatan, Banten', pageWidth / 2, 27.5, { align: 'center' });
+    doc.setTextColor(15, 23, 42);
+    doc.setLineWidth(0.7);
+    doc.line(margin, 33, pageWidth - margin, 33);
 
-    doc.setFontSize(9.5);
-    doc.text(`Tangerang Selatan, ${tanggal}`, 196, 40, { align: 'right' });
-    doc.text(`Nomor     : ${nomor}`, 14, 46);
-    doc.text(`Lampiran  : ${lampiran}`, 14, 51);
-    doc.text(`Perihal   : ${perihal}`, 14, 56);
+    doc.setFontSize(9);
+    doc.text(`Tangerang Selatan, ${tanggal}`, pageWidth - margin, 39, { align: 'right' });
+    doc.text(`Nomor     : ${nomor}`, margin, 44.5);
+    doc.text(`Lampiran  : ${lampiran}`, margin, 49.5);
+    doc.text(`Perihal   : ${perihal}`, margin, 54.5);
 
-    doc.text('Kepada Yth.', 14, 65);
-    const tujuanLines = doc.splitTextToSize(tujuan, 175);
-    doc.text(tujuanLines, 14, 70);
-    let y = 70 + tujuanLines.length * 4.5 + 2;
-    doc.text('Di Tempat', 14, y);
-    y += 8;
+    doc.text('Kepada Yth.', margin, 62.5);
+    const tujuanLines = doc.splitTextToSize(tujuan, usableWidth - 4);
+    doc.text(tujuanLines, margin, 67.5);
+    let y = 67.5 + tujuanLines.length * 4.2 + 2;
+    doc.text('Di Tempat', margin, y);
+    y += 7;
 
-    const pembukaLines = doc.splitTextToSize(pembuka, 182);
-    doc.text(pembukaLines, 14, y);
-    y += pembukaLines.length * 4.5 + 4;
+    const pembukaLines = doc.splitTextToSize(pembuka, usableWidth);
+    doc.text(pembukaLines, margin, y);
+    y += pembukaLines.length * 4.2 + 3;
+
+    // Tabel ber-grid bergaya Gambar 2 dengan kolom Foto Barang di kanan
+    const bodyRows = barangAjuan.map((b, i) => [
+      String(i + 1),
+      b.nama || '-',
+      `${b.jumlah} ${b.satuan}`,
+      `${b.spesifikasi || '-'}
+(${b.keterangan || '-'})`,
+      ''
+    ]);
 
     doc.autoTable({
       startY: y,
-      head: [['No', 'Nama Barang / Alat', 'Jumlah', 'Satuan', 'Spesifikasi', 'Keterangan']],
-      body: barangAjuan.map((b, i) => [i + 1, b.nama, String(b.jumlah), b.satuan, b.spesifikasi, b.keterangan]),
-      styles: { fontSize: 8.5 }
+      margin: { left: margin, right: margin },
+      theme: 'grid',
+      headStyles: {
+        fillColor: [255, 255, 255],
+        textColor: [15, 23, 42],
+        fontStyle: 'bold',
+        lineColor: [30, 41, 59],
+        lineWidth: 0.35
+      },
+      bodyStyles: {
+        textColor: [15, 23, 42],
+        lineColor: [30, 41, 59],
+        lineWidth: 0.35,
+        minCellHeight: 22,
+        valign: 'middle'
+      },
+      styles: { fontSize: 8.2, cellPadding: 2.5 },
+      columnStyles: {
+        0: { cellWidth: 10, halign: 'center' },
+        1: { cellWidth: 42, fontStyle: 'bold' },
+        2: { cellWidth: 24, halign: 'center' },
+        3: { cellWidth: usableWidth - 10 - 42 - 24 - 32 },
+        4: { cellWidth: 32, halign: 'center' }
+      },
+      head: [['No', 'Nama Barang / Alat', 'Jumlah', 'Spesifikasi & Keterangan', 'Foto Barang']],
+      body: bodyRows,
+      didDrawCell: (data) => {
+        if (data.section === 'body' && data.column.index === 4) {
+          const item = barangAjuan[data.row.index];
+          const firstPhoto = item && item.photos && item.photos[0];
+          if (firstPhoto && firstPhoto.dataUrl) {
+            try {
+              const imgW = 26;
+              const imgH = 18;
+              const imgX = data.cell.x + (data.cell.width - imgW) / 2;
+              const imgY = data.cell.y + (data.cell.height - imgH) / 2;
+              doc.addImage(
+                firstPhoto.dataUrl,
+                getImageFormatForPdf(firstPhoto.dataUrl, firstPhoto.mimeType),
+                imgX,
+                imgY,
+                imgW,
+                imgH
+              );
+            } catch (_) {}
+          } else {
+            doc.setFontSize(7.5);
+            doc.setTextColor(100, 116, 139);
+            doc.text('-', data.cell.x + data.cell.width / 2, data.cell.y + data.cell.height / 2 + 2, { align: 'center' });
+            doc.setTextColor(15, 23, 42);
+          }
+        }
+      }
     });
 
-    y = doc.lastAutoTable.finalY + 8;
-    const penutupLines = doc.splitTextToSize(penutup, 182);
-    doc.text(penutupLines, 14, y);
-    y += penutupLines.length * 4.5 + 10;
+    y = doc.lastAutoTable.finalY + 7;
+    const penutupLines = doc.splitTextToSize(penutup, usableWidth);
+    doc.text(penutupLines, margin, y);
+    y += penutupLines.length * 4.2 + 10;
 
-    if (y > 245) { doc.addPage(); y = 20; }
-    doc.text('Hormat kami,', 35, y);
-    if (mengetahui) doc.text('Mengetahui,', 145, y);
-    y += 22;
+    if (y > 246) { doc.addPage(); y = 22; }
+    doc.setFontSize(9);
+    doc.text('Mengetahui,', margin + 32, y, { align: 'center' });
+    doc.text('Dibuat oleh,', pageWidth - margin - 32, y, { align: 'center' });
+    y += 4.5;
     doc.setFont(undefined, 'bold');
-    doc.text(`( ${pemohon || '......................'} )`, 35, y);
-    if (mengetahui) doc.text(`( ${mengetahui} )`, 145, y);
+    doc.text('Pimpinan / Kepala Bagian', margin + 32, y, { align: 'center' });
+    doc.text('Koordinator CS-INKES', pageWidth - margin - 32, y, { align: 'center' });
+    y += 22;
+    doc.setFont(undefined, 'normal');
+    doc.text(`( ${mengetahui || '........................................'} )`, margin + 32, y, { align: 'center' });
+    doc.setFont(undefined, 'bold');
+    doc.text(`( ${pemohon || 'Khusnul Adim'} )`, pageWidth - margin - 32, y, { align: 'center' });
 
-    // Lampiran Foto Barang Ajuan (jika ada)
-    const itemsWithPhotos = barangAjuan.filter(b => b.photos && b.photos.length > 0);
-    if (itemsWithPhotos.length > 0) {
+    // Jika ada foto tambahan (lebih dari 1 foto per item), tampilkan di halaman lampiran
+    const extraPhotos = barangAjuan.filter(b => b.photos && b.photos.length > 1);
+    if (extraPhotos.length > 0) {
       doc.addPage();
       doc.setFont(undefined, 'bold');
       doc.setFontSize(11);
-      doc.text('LAMPIRAN FOTO BARANG / ALAT YANG DIAJUKAN', 105, 16, { align: 'center' });
+      doc.text('LAMPIRAN FOTO TAMBAHAN BARANG AJUAN', pageWidth / 2, 16, { align: 'center' });
       let py = 24;
-      itemsWithPhotos.forEach((b, idx) => {
+      extraPhotos.forEach((b, idx) => {
         if (py > 235) { doc.addPage(); py = 20; }
-        doc.setFont(undefined, 'bold');
-        doc.setFontSize(9.5);
-        doc.text(`${idx + 1}. ${b.nama} (${b.jumlah} ${b.satuan}) - ${b.spesifikasi}`, 14, py);
+        doc.setFontSize(9);
+        doc.text(`${idx + 1}. ${b.nama} (${b.jumlah} ${b.satuan})`, margin, py);
         py += 5;
-        let px = 14;
-        b.photos.forEach(p => {
-          if (px + 55 > 196) { px = 14; py += 46; }
-          if (py + 42 > 282) { doc.addPage(); py = 20; px = 14; }
+        let px = margin;
+        b.photos.slice(1).forEach(p => {
+          if (px + 55 > pageWidth - margin) { px = margin; py += 46; }
+          if (py + 42 > 282) { doc.addPage(); py = 20; px = margin; }
           try {
-            const fmt = p.mimeType && p.mimeType.includes('png') ? 'PNG' : 'JPEG';
-            doc.addImage(p.dataUrl, fmt, px, py, 52, 40);
+            doc.addImage(p.dataUrl, getImageFormatForPdf(p.dataUrl, p.mimeType), px, py, 52, 40);
           } catch (_) {}
           px += 56;
         });
@@ -1260,59 +1522,124 @@
     const pemohon = document.getElementById('pemohonAjuan').value;
     const mengetahui = document.getElementById('mengetahuiAjuan').value;
 
-    const kopTable = buildWordKopTable(Document, Table, TableRow, TableCell, Paragraph, TextRun, ImageRun, WidthType, AlignmentType, BorderStyle, 'UNIT KEBERSIHAN & SARANA PRASARANA (CS-INKES)');
+    const kopTable = buildWordKopTable(
+      Document, Table, TableRow, TableCell, Paragraph, TextRun, ImageRun, WidthType, AlignmentType, BorderStyle,
+      'SURAT PENGAJUAN PENGADAAN BARANG (CS-INKES)',
+      'Jl. Pajajaran No. 1, Pamulang, Kota Tangerang Selatan, Banten'
+    );
 
-    const tableRows = [
-      new TableRow({
-        children: ['No', 'Nama Barang / Alat', 'Jumlah', 'Satuan', 'Spesifikasi', 'Keterangan'].map(t =>
-          new TableCell({ children: [new Paragraph({ children: [new TextRun({ text: t, bold: true })] })] })
-        )
-      }),
-      ...barangAjuan.map((b, i) => new TableRow({
-        children: [String(i + 1), b.nama, String(b.jumlah), b.satuan, b.spesifikasi, b.keterangan].map(t =>
-          new TableCell({ children: [new Paragraph(t)] })
-        )
-      }))
-    ];
+    const gridBorder = { style: BorderStyle.SINGLE, size: 4, color: '1E293B' };
+    const cellBorders = { top: gridBorder, bottom: gridBorder, left: gridBorder, right: gridBorder };
+
+    const headerRow = new TableRow({
+      tableHeader: true,
+      children: ['No', 'Nama Barang / Alat', 'Jumlah', 'Spesifikasi & Keterangan', 'Foto Barang'].map((t, idx) => {
+        const widths = [7, 25, 14, 34, 20];
+        return new TableCell({
+          width: { size: widths[idx], type: WidthType.PERCENTAGE },
+          borders: cellBorders,
+          children: [new Paragraph({
+            alignment: idx === 0 || idx === 2 || idx === 4 ? AlignmentType.CENTER : AlignmentType.LEFT,
+            children: [new TextRun({ text: t, bold: true, size: 18 })]
+          })]
+        });
+      })
+    });
+
+    const dataRows = barangAjuan.map((b, i) => {
+      const photoChildren = [];
+      const firstPhoto = b.photos && b.photos[0];
+      if (firstPhoto && firstPhoto.dataUrl) {
+        try {
+          photoChildren.push(new Paragraph({
+            alignment: AlignmentType.CENTER,
+            children: [new ImageRun({ data: dataUrlToUint8Array(firstPhoto.dataUrl), transformation: { width: 95, height: 68 } })]
+          }));
+        } catch (_) {}
+      }
+      if (!photoChildren.length) {
+        photoChildren.push(new Paragraph({
+          alignment: AlignmentType.CENTER,
+          children: [new TextRun({ text: '-', size: 16, color: '64748B' })]
+        }));
+      }
+
+      const specKet = `${b.spesifikasi || '-'}${b.keterangan ? ` (${b.keterangan})` : ''}`;
+      const widths = [7, 25, 14, 34, 20];
+
+      return new TableRow({
+        children: [
+          new TableCell({ width: { size: widths[0], type: WidthType.PERCENTAGE }, borders: cellBorders, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: String(i + 1), size: 18 })] })] }),
+          new TableCell({ width: { size: widths[1], type: WidthType.PERCENTAGE }, borders: cellBorders, children: [new Paragraph({ children: [new TextRun({ text: b.nama || '-', bold: true, size: 18 })] })] }),
+          new TableCell({ width: { size: widths[2], type: WidthType.PERCENTAGE }, borders: cellBorders, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `${b.jumlah} ${b.satuan}`, size: 18 })] })] }),
+          new TableCell({ width: { size: widths[3], type: WidthType.PERCENTAGE }, borders: cellBorders, children: [new Paragraph({ children: [new TextRun({ text: specKet, size: 18 })] })] }),
+          new TableCell({ width: { size: widths[4], type: WidthType.PERCENTAGE }, borders: cellBorders, children: photoChildren })
+        ]
+      });
+    });
+
+    const noBorder = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' };
+    const sigTable = new Table({
+      width: { size: 100, type: WidthType.PERCENTAGE },
+      rows: [
+        new TableRow({
+          children: [
+            new TableCell({
+              width: { size: 50, type: WidthType.PERCENTAGE },
+              borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder },
+              children: [
+                new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'Mengetahui,', size: 18 })] }),
+                new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'Pimpinan / Kepala Bagian', bold: true, size: 18 })] }),
+                new Paragraph(''),
+                new Paragraph(''),
+                new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `( ${mengetahui || '........................................'} )`, size: 18 })] })
+              ]
+            }),
+            new TableCell({
+              width: { size: 50, type: WidthType.PERCENTAGE },
+              borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder },
+              children: [
+                new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'Dibuat oleh,', size: 18 })] }),
+                new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'Koordinator CS-INKES', bold: true, size: 18 })] }),
+                new Paragraph(''),
+                new Paragraph(''),
+                new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `( ${pemohon || 'Khusnul Adim'} )`, bold: true, size: 18 })] })
+              ]
+            })
+          ]
+        })
+      ]
+    });
 
     const docChildren = [
       kopTable,
       new Paragraph(''),
-      new Paragraph({ alignment: AlignmentType.RIGHT, children: [new TextRun(`Tangerang Selatan, ${tanggal}`)] }),
-      new Paragraph(`Nomor     : ${nomor}`),
-      new Paragraph(`Lampiran  : ${lampiran}`),
-      new Paragraph(`Perihal   : ${perihal}`),
+      new Paragraph({ alignment: AlignmentType.RIGHT, children: [new TextRun({ text: `Tangerang Selatan, ${tanggal}`, size: 18 })] }),
+      new Paragraph({ children: [new TextRun({ text: `Nomor     : ${nomor}`, size: 18 })] }),
+      new Paragraph({ children: [new TextRun({ text: `Lampiran  : ${lampiran}`, size: 18 })] }),
+      new Paragraph({ children: [new TextRun({ text: `Perihal   : ${perihal}`, size: 18 })] }),
       new Paragraph(''),
-      new Paragraph('Kepada Yth.'),
-      new Paragraph(tujuan),
-      new Paragraph('Di Tempat'),
+      new Paragraph({ children: [new TextRun({ text: 'Kepada Yth.', size: 18 })] }),
+      new Paragraph({ children: [new TextRun({ text: tujuan, size: 18 })] }),
+      new Paragraph({ children: [new TextRun({ text: 'Di Tempat', size: 18 })] }),
       new Paragraph(''),
-      new Paragraph(pembuka),
+      new Paragraph({ children: [new TextRun({ text: pembuka, size: 18 })] }),
       new Paragraph(''),
-      new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: tableRows }),
+      new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: [headerRow, ...dataRows] }),
       new Paragraph(''),
-      new Paragraph(penutup),
+      new Paragraph({ children: [new TextRun({ text: penutup, size: 18 })] }),
       new Paragraph(''),
-      new Paragraph(`Hormat kami,                                              ${mengetahui ? 'Mengetahui,' : ''}`),
-      new Paragraph(''),
-      new Paragraph(''),
-      new Paragraph({
-        children: [
-          new TextRun({ text: `( ${pemohon || '......................'} )`, bold: true }),
-          new TextRun({ text: mengetahui ? `                                    ( ${mengetahui} )` : '', bold: true })
-        ]
-      })
+      sigTable
     ];
 
-    // Lampiran Foto Barang Ajuan ke Word
-    const itemsWithPhotos = barangAjuan.filter(b => b.photos && b.photos.length > 0);
-    if (itemsWithPhotos.length > 0) {
+    const extraPhotos = barangAjuan.filter(b => b.photos && b.photos.length > 1);
+    if (extraPhotos.length > 0) {
       docChildren.push(new Paragraph(''));
-      docChildren.push(new Paragraph({ children: [new TextRun({ text: 'LAMPIRAN FOTO BARANG / ALAT YANG DIAJUKAN', bold: true, size: 24 })] }));
-      itemsWithPhotos.forEach((b, idx) => {
-        docChildren.push(new Paragraph({ children: [new TextRun({ text: `${idx + 1}. ${b.nama} (${b.jumlah} ${b.satuan}) - ${b.spesifikasi}`, bold: true })] }));
+      docChildren.push(new Paragraph({ children: [new TextRun({ text: 'LAMPIRAN FOTO TAMBAHAN BARANG AJUAN', bold: true, size: 22 })] }));
+      extraPhotos.forEach((b, idx) => {
+        docChildren.push(new Paragraph({ children: [new TextRun({ text: `${idx + 1}. ${b.nama} (${b.jumlah} ${b.satuan})`, bold: true, size: 18 })] }));
         const imgRuns = [];
-        b.photos.forEach(p => {
+        b.photos.slice(1).forEach(p => {
           try {
             imgRuns.push(new ImageRun({ data: dataUrlToUint8Array(p.dataUrl), transformation: { width: 150, height: 115 } }));
             imgRuns.push(new TextRun('   '));
@@ -1335,22 +1662,23 @@
     const tanggal = formatTanggalIndo(document.getElementById('tanggalSuratAjuan').value);
     const pemohon = document.getElementById('pemohonAjuan').value;
 
-    ws.addRow(['SURAT PENGAJUAN PENGADAAN BARANG & ALAT (CS-INKES)']);
-    ws.addRow(['Institusi', 'Institut Kesehatan Widya Dharma Husada Tangerang']);
-    ws.addRow(['Nomor Surat', nomor]);
-    ws.addRow(['Tanggal', tanggal]);
+    ws.addRow(['SURAT PENGAJUAN PENGADAAN BARANG (CS-INKES)']);
+    ws.addRow(['INSTITUT KESEHATAN WIDYA DHARMA HUSADA TANGERANG']);
+    ws.addRow(['Nomor Surat', nomor, 'Tanggal', tanggal]);
     ws.addRow(['Perihal', perihal]);
-    ws.addRow(['Pemohon', pemohon]);
     ws.addRow([]);
-    const headerRow = ws.addRow(['No', 'Nama Barang / Alat', 'Jumlah', 'Satuan', 'Spesifikasi', 'Keterangan', 'Jumlah Foto']);
+    const headerRow = ws.addRow(['No', 'Nama Barang / Alat', 'Jumlah', 'Satuan', 'Spesifikasi & Keterangan', 'Jumlah Foto']);
     headerRow.font = { bold: true };
 
     barangAjuan.forEach((b, i) => {
-      ws.addRow([i + 1, b.nama, b.jumlah, b.satuan, b.spesifikasi, b.keterangan, b.photos.length]);
+      ws.addRow([i + 1, b.nama, b.jumlah, b.satuan, `${b.spesifikasi} (${b.keterangan})`, b.photos.length]);
     });
 
+    ws.addRow([]);
+    ws.addRow(['Mengetahui, Pimpinan / Kepala Bagian', '', '', '', `Dibuat oleh, Koordinator CS-INKES (${pemohon})`]);
+
     ws.columns = [
-      { width: 6 }, { width: 32 }, { width: 10 }, { width: 14 }, { width: 28 }, { width: 30 }, { width: 14 }
+      { width: 6 }, { width: 32 }, { width: 10 }, { width: 14 }, { width: 42 }, { width: 14 }
     ];
 
     const buf = await wb.xlsx.writeBuffer();
