@@ -38,14 +38,16 @@
     .header-inner { max-width: 1080px; margin: 0 auto; }
     .header-top { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
     .logo-badge {
-      width: 52px; height: 52px; border-radius: 12px;
+      width: 56px; height: 56px; border-radius: 12px;
       background: #fff; color: var(--primary-dark);
       display: flex; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 16px; flex-shrink: 0;
-      border: 2px solid var(--accent);
+      font-weight: 800; font-size: 13px; flex-shrink: 0;
+      border: 2px solid var(--accent); overflow: hidden; padding: 4px;
     }
-    .header-title h1 { font-size: 1.25rem; line-height: 1.3; margin-bottom: 4px; }
-    .header-title p { font-size: 0.82rem; color: #dbeafe; }
+    .logo-badge img {
+      width: 100%; height: 100%; object-fit: contain; display: block;
+    }
+    .header-title h1 { font-size: 1.25rem; line-height: 1.3; }
 
     .export-bar { display: flex; flex-wrap: wrap; gap: 8px; }
     .btn {
@@ -62,6 +64,7 @@
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-accent { background: var(--accent); color: #fff; }
     .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--border); }
+    .btn-danger-outline { background: #fff; color: var(--danger); border: 1px solid #fecaca; }
     .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
 
     .tabs {
@@ -99,6 +102,7 @@
 
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
 
     .form-group { display: flex; flex-direction: column; gap: 5px; }
     label { font-size: 0.8rem; font-weight: 600; color: #334155; }
@@ -133,7 +137,7 @@
     .log-ok { color: var(--success); }
     .log-err { color: var(--danger); }
 
-    .area-item {
+    .area-item, .barang-item {
       border: 1px solid var(--border); border-radius: 10px;
       padding: 14px; margin-bottom: 12px; background: #fcfcfd;
     }
@@ -161,6 +165,29 @@
       font-size: 0.7rem; padding: 4px 6px; color: var(--muted);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
+
+    /* Kop Surat Preview Box */
+    .kop-preview-box {
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px 16px; background: #fff; margin-bottom: 14px;
+    }
+    .kop-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding-bottom: 10px; border-bottom: 3px double #1e293b;
+    }
+    .kop-logo-slot {
+      width: 66px; height: 66px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      border: 1px dashed #cbd5e1; border-radius: 8px; padding: 4px; background: #f8fafc;
+    }
+    .kop-logo-slot img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .kop-center { text-align: center; flex: 1; }
+    .kop-center h3 { font-size: 0.96rem; color: var(--primary-dark); text-transform: uppercase; letter-spacing: 0.3px; }
+    .kop-center p { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+    .kop-status-bar {
+      display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between;
+      margin-top: 8px; font-size: 0.75rem; color: var(--muted);
+    }
   </style>
 </head>
 <body>
@@ -168,29 +195,30 @@
 <header>
   <div class="header-inner">
     <div class="header-top">
-      <div class="logo-badge">CS<br>INKES</div>
+      <div class="logo-badge">
+        <img id="webHeaderLogo" src="Picsart_26-11-02_07-27-49-998.png" alt="Logo CS-INKES" onerror="this.style.display='none'; this.parentElement.textContent='CS-INKES';" />
+      </div>
       <div class="header-title">
         <h1>Sistem Pelaporan Mingguan Kebersihan (CS-INKES)</h1>
-        <p>Folder Mingguan ("MINGGU 1" s.d. "MINGGU 4") &bull; Subfolder Hari &amp; Tanggal Otomatis &bull; Word, Excel &amp; PDF</p>
       </div>
     </div>
     <div class="export-bar">
-      <button class="btn btn-word" onclick="exportWord()">Download Word (.docx)</button>
-      <button class="btn btn-excel" onclick="exportExcel()">Download Excel (.xlsx)</button>
-      <button class="btn btn-pdf" onclick="exportPDF()">Download PDF</button>
+      <button class="btn btn-word" onclick="exportActiveWord()">Download Word (.docx)</button>
+      <button class="btn btn-excel" onclick="exportActiveExcel()">Download Excel (.xlsx)</button>
+      <button class="btn btn-pdf" onclick="exportActivePDF()">Download PDF</button>
     </div>
   </div>
 </header>
 
 <nav class="tabs">
   <div class="tabs-inner">
-    <button class="tab-btn active" onclick="switchTab('laporan', this)">1. Laporan Mingguan Kebersihan</button>
-    <button class="tab-btn" onclick="switchTab('pengantar', this)">2. Surat Pengantar</button>
+    <button class="tab-btn active" id="btnTabLaporan" onclick="switchTab('laporan', this)">1. Laporan Mingguan Kebersihan</button>
+    <button class="tab-btn" id="btnTabPengajuan" onclick="switchTab('pengajuan', this)">2. Surat Pengajuan Pengadaan Barang</button>
   </div>
 </nav>
 
 <main class="container">
-  <!-- TAB 1 -->
+  <!-- TAB 1: LAPORAN MINGGUAN KEBERSIHAN -->
   <section id="tab-laporan" class="tab-pane active">
     <!-- STEP 1: IDENTITAS & TANGGAL -->
     <div class="card">
@@ -292,26 +320,115 @@
     </div>
   </section>
 
-  <!-- TAB 2: SURAT PENGANTAR -->
-  <section id="tab-pengantar" class="tab-pane">
+  <!-- TAB 2: SURAT PENGAJUAN PENGADAAN BARANG -->
+  <section id="tab-pengajuan" class="tab-pane">
+    <!-- KOP SURAT & PENGATURAN LOGO -->
     <div class="card">
       <div class="card-header">
-        <div class="step-badge">SP</div>
-        <h2>Data Surat Pengantar Laporan Mingguan</h2>
+        <div class="step-badge">KOP</div>
+        <h2>Kop Surat Resmi (Logo Kiri: LOGO INKES &bull; Logo Kanan: CS-INKES)</h2>
       </div>
+
+      <div class="kop-preview-box">
+        <div class="kop-row">
+          <div class="kop-logo-slot" title="Logo Header Kiri (LOGO INKES PNG)">
+            <img id="previewLogoKiri" src="LOGO INKES PNG.png" alt="LOGO INKES" />
+          </div>
+          <div class="kop-center">
+            <h3>Institut Kesehatan Widya Dharma Husada Tangerang</h3>
+            <p>Unit Kebersihan &amp; Sarana Prasarana (CS-INKES)</p>
+            <p>Jl. Pajajaran No. 1, Pamulang, Kota Tangerang Selatan, Banten</p>
+          </div>
+          <div class="kop-logo-slot" title="Logo Header Kanan (Picsart_26-11-02_07-27-49-998.png)">
+            <img id="previewLogoKanan" src="Picsart_26-11-02_07-27-49-998.png" alt="Logo CS-INKES" />
+          </div>
+        </div>
+        <div class="kop-status-bar">
+          <span id="statusLogoKiri">Logo Kiri: Memuat <b>LOGO INKES PNG</b>...</span>
+          <span id="statusLogoKanan">Logo Kanan: Memuat <b>Picsart_26-11-02_07-27-49-998.png</b>...</span>
+        </div>
+      </div>
+
       <div class="grid-2">
         <div class="form-group">
-          <label for="nomorSurat">Nomor Surat</label>
-          <input type="text" id="nomorSurat" value="001/CS-INKES/XII/2026" />
+          <label for="uploadLogoKiri">Cadangan Upload Logo Kiri (Jika nama file di repo berbeda)</label>
+          <input type="file" id="uploadLogoKiri" accept="image/*" onchange="handleManualLogo('kiri', this.files)" />
+          <span class="hint">Otomatis mencari <code>LOGO INKES PNG.png</code> / <code>LOGO INKES.png</code> di repositori.</span>
         </div>
         <div class="form-group">
-          <label for="tujuanSurat">Kepada Yth.</label>
-          <input type="text" id="tujuanSurat" value="Bagian Sarana & Prasarana / Pimpinan Institut Kesehatan Widya Dharma Husada Tangerang" />
+          <label for="uploadLogoKanan">Cadangan Upload Logo Kanan (CS-INKES)</label>
+          <input type="file" id="uploadLogoKanan" accept="image/*" onchange="handleManualLogo('kanan', this.files)" />
+          <span class="hint">Otomatis memuat <code>Picsart_26-11-02_07-27-49-998.png</code> dari repositori.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- IDENTITAS SURAT PENGAJUAN -->
+    <div class="card">
+      <div class="card-header">
+        <div class="step-badge">1</div>
+        <h2>Identitas Surat Pengajuan Pengadaan Barang / Alat</h2>
+      </div>
+      <div class="grid-3">
+        <div class="form-group">
+          <label for="nomorSuratAjuan">Nomor Surat</label>
+          <input type="text" id="nomorSuratAjuan" value="002/SPB/CS-INKES/XII/2026" />
+        </div>
+        <div class="form-group">
+          <label for="lampiranAjuan">Lampiran</label>
+          <input type="text" id="lampiranAjuan" value="1 (Satu) Berkas & Dokumentasi Foto Barang" />
+        </div>
+        <div class="form-group">
+          <label for="tanggalSuratAjuan">Tanggal Surat</label>
+          <input type="date" id="tanggalSuratAjuan" />
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:12px;">
+        <div class="form-group">
+          <label for="perihalAjuan">Perihal</label>
+          <input type="text" id="perihalAjuan" value="Permohonan Pengadaan Barang & Perlengkapan Kebersihan" />
+        </div>
+        <div class="form-group">
+          <label for="tujuanSuratAjuan">Kepada Yth.</label>
+          <input type="text" id="tujuanSuratAjuan" value="Bagian Sarana & Prasarana / Pimpinan Institut Kesehatan Widya Dharma Husada Tangerang" />
         </div>
       </div>
       <div class="form-group" style="margin-top:12px;">
-        <label for="isiPengantar">Isi Ringkas Surat Pengantar</label>
-        <textarea id="isiPengantar" rows="4">Dengan hormat, bersama ini kami sampaikan Laporan Pelaksanaan Kebersihan dan Perawatan Area Kampus Institut Kesehatan Widya Dharma Husada Tangerang sebagai bahan evaluasi dan dokumentasi rutin.</textarea>
+        <label for="pembukaAjuan">Paragraf Pembuka Surat</label>
+        <textarea id="pembukaAjuan" rows="3">Dengan hormat, sehubungan dengan kebutuhan operasional dan menjaga standar kebersihan lingkungan kampus Institut Kesehatan Widya Dharma Husada Tangerang, bersama ini kami mengajukan permohonan pengadaan barang/alat kebersihan dengan rincian sebagai berikut:</textarea>
+      </div>
+      <div class="form-group" style="margin-top:12px;">
+        <label for="penutupAjuan">Paragraf Penutup Surat</label>
+        <textarea id="penutupAjuan" rows="2">Demikian surat permohonan pengadaan barang ini kami sampaikan. Atas perhatian dan persetujuan Bapak/Ibu, kami ucapkan terima kasih.</textarea>
+      </div>
+      <div class="grid-2" style="margin-top:12px;">
+        <div class="form-group">
+          <label for="pemohonAjuan">Pemohon / Koordinator CS</label>
+          <input type="text" id="pemohonAjuan" value="Khusnul Adim" />
+        </div>
+        <div class="form-group">
+          <label for="mengetahuiAjuan">Mengetahui (Pimpinan / Kepala Bagian)</label>
+          <input type="text" id="mengetahuiAjuan" placeholder="Nama Pejabat / Kabag Sarpras" />
+        </div>
+      </div>
+    </div>
+
+    <!-- DAFTAR BARANG & UPLOAD FOTO BARANG AJUAN -->
+    <div class="card">
+      <div class="card-header" style="justify-content:space-between;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div class="step-badge">2</div>
+          <h2>Daftar Barang / Alat yang Diajukan &amp; Upload Foto Barang</h2>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" onclick="addBarangAjuan()">+ Tambah Barang</button>
+      </div>
+
+      <div id="barangAjuanList"></div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
+        <button type="button" class="btn btn-word" onclick="exportSuratPengajuanWord()">Download Surat Pengajuan Word (.docx)</button>
+        <button type="button" class="btn btn-excel" onclick="exportSuratPengajuanExcel()">Download Daftar Ajuan Excel (.xlsx)</button>
+        <button type="button" class="btn btn-pdf" onclick="exportSuratPengajuanPDF()">Download Surat Pengajuan PDF</button>
       </div>
     </div>
   </section>
@@ -330,7 +447,19 @@
     { name: 'Koridor, Tangga & Area Luar', status: 'Bersih & Rapi', catatan: 'Penyaponan selasar, pegangan tangga, serta pengangkutan sampah harian.' }
   ];
 
+  const DEFAULT_BARANG_AJUAN = [
+    { nama: 'Cairan Pembersih Lantai (Karbol / Pel)', jumlah: 2, satuan: 'Jerigen (5L)', spesifikasi: 'Aroma sereh/pinus untuk pel harian', keterangan: 'Stok bulanan habis', photos: [] },
+    { nama: 'Kain Pel Microfiber & Gagang', jumlah: 4, satuan: 'Set', spesifikasi: 'Daya serap tinggi, gagang aluminium', keterangan: 'Penggantian unit rusak', photos: [] },
+    { nama: 'Kantong Sampah Hitam Besar', jumlah: 5, satuan: 'Pack', spesifikasi: 'Ukuran 90 x 120 cm tebal', keterangan: 'Kebutuhan rutin harian', photos: [] }
+  ];
+
   let areas = JSON.parse(JSON.stringify(DEFAULT_AREAS)).map(a => ({ ...a, photos: [] }));
+  let barangAjuan = JSON.parse(JSON.stringify(DEFAULT_BARANG_AJUAN));
+  let activeTab = 'laporan';
+
+  // DataURL logo untuk disematkan ke ekspor PDF & Word
+  let logoKiriDataUrl = null;
+  let logoKananDataUrl = null;
 
   function init() {
     const savedGas = localStorage.getItem('cs_inkes_gas_endpoint') || '';
@@ -338,7 +467,79 @@
     document.getElementById('gasEndpoint').value = savedGas;
     document.getElementById('parentFolderUrl').value = savedParent;
     setTodayDate();
+    document.getElementById('tanggalSuratAjuan').value = document.getElementById('docDate').value;
     renderAreas();
+    renderBarangAjuan();
+    preloadRepoLogos();
+  }
+
+  // Muat logo dari repositori menjadi DataURL agar otomatis masuk ke PDF & Word
+  async function urlToDataUrl(url) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const blob = await res.blob();
+    return await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  async function preloadRepoLogos() {
+    // Logo Kanan: Picsart_26-11-02_07-27-49-998.png
+    const kananCandidates = ['Picsart_26-11-02_07-27-49-998.png'];
+    for (const path of kananCandidates) {
+      try {
+        const dataUrl = await urlToDataUrl(path);
+        logoKananDataUrl = dataUrl;
+        document.getElementById('previewLogoKanan').src = dataUrl;
+        document.getElementById('webHeaderLogo').src = dataUrl;
+        document.getElementById('statusLogoKanan').innerHTML = `Logo Kanan: <b style="color:var(--success)">✓ ${path}</b>`;
+        break;
+      } catch (_) {}
+    }
+    if (!logoKananDataUrl) {
+      document.getElementById('statusLogoKanan').innerHTML = `Logo Kanan: <span style="color:var(--danger)">Belum terbaca otomatis (gunakan upload cadangan jika perlu)</span>`;
+    }
+
+    // Logo Kiri: LOGO INKES PNG (coba beberapa variasi nama file umum di repo)
+    const kiriCandidates = [
+      'LOGO INKES PNG.png',
+      'LOGO INKES.png',
+      'LOGO_INKES_PNG.png',
+      'LOGO_INKES.png',
+      'logo-inkes.png',
+      'LOGO INKES PNG'
+    ];
+    for (const path of kiriCandidates) {
+      try {
+        const dataUrl = await urlToDataUrl(encodeURI(path));
+        logoKiriDataUrl = dataUrl;
+        document.getElementById('previewLogoKiri').src = dataUrl;
+        document.getElementById('statusLogoKiri').innerHTML = `Logo Kiri: <b style="color:var(--success)">✓ ${path}</b>`;
+        break;
+      } catch (_) {}
+    }
+    if (!logoKiriDataUrl) {
+      document.getElementById('statusLogoKiri').innerHTML = `Logo Kiri: <span style="color:var(--danger)">File "LOGO INKES PNG" belum ditemukan otomatis (pilih lewat upload cadangan)</span>`;
+    }
+  }
+
+  async function handleManualLogo(side, fileList) {
+    const file = (fileList || [])[0];
+    if (!file) return;
+    const dataUrl = await fileToDataUrl(file);
+    if (side === 'kiri') {
+      logoKiriDataUrl = dataUrl;
+      document.getElementById('previewLogoKiri').src = dataUrl;
+      document.getElementById('statusLogoKiri').innerHTML = `Logo Kiri: <b style="color:var(--success)">✓ ${escapeHtml(file.name)}</b>`;
+    } else {
+      logoKananDataUrl = dataUrl;
+      document.getElementById('previewLogoKanan').src = dataUrl;
+      document.getElementById('webHeaderLogo').src = dataUrl;
+      document.getElementById('statusLogoKanan').innerHTML = `Logo Kanan: <b style="color:var(--success)">✓ ${escapeHtml(file.name)}</b>`;
+    }
   }
 
   function saveConfig() {
@@ -359,7 +560,6 @@
     const bulanNama = BULAN_INDO[d.getMonth()];
     const tahun = d.getFullYear();
 
-    // Tampilkan opsi untuk bulan terpilih + bulan sebelum & sesudahnya agar fleksibel
     const monthOffsets = [0, -1, 1];
     const options = [];
     monthOffsets.forEach(offset => {
@@ -416,6 +616,15 @@
     return `${hari}, ${dd}-${mm}-${yyyy}`;
   }
 
+  function formatTanggalIndo(dateStr) {
+    if (!dateStr) return '-';
+    const parts = dateStr.split('-');
+    if (parts.length !== 3) return dateStr;
+    const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]), 12, 0, 0);
+    if (isNaN(d.getTime())) return dateStr;
+    return `${d.getDate()} ${BULAN_INDO[d.getMonth()]} ${d.getFullYear()}`;
+  }
+
   function updatePathPreview() {
     const week = document.getElementById('weekFolder').value;
     const docDate = document.getElementById('docDate').value;
@@ -425,12 +634,28 @@
   }
 
   function switchTab(tabId, btn) {
+    activeTab = tabId;
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
     btn.classList.add('active');
     document.getElementById('tab-' + tabId).classList.add('active');
   }
 
+  // TOMBOL HEADER UTAMA MENGIKUTI TAB AKTIF
+  function exportActiveWord() {
+    if (activeTab === 'pengajuan') return exportSuratPengajuanWord();
+    return exportWord();
+  }
+  function exportActiveExcel() {
+    if (activeTab === 'pengajuan') return exportSuratPengajuanExcel();
+    return exportExcel();
+  }
+  function exportActivePDF() {
+    if (activeTab === 'pengajuan') return exportSuratPengajuanPDF();
+    return exportPDF();
+  }
+
+  // ==================== TAB 1: AREA KEBERSIHAN ====================
   function renderAreas() {
     const container = document.getElementById('areaList');
     container.innerHTML = '';
@@ -443,7 +668,7 @@
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <input type="file" id="areaPhotoInput-${idx}" accept="image/*" multiple hidden onchange="handleAreaPhotos(${idx}, this.files)" />
             <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('areaPhotoInput-${idx}').click()">+ Foto Area</button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="removeArea(${idx})">Hapus</button>
+            <button type="button" class="btn btn-danger-outline btn-sm" onclick="removeArea(${idx})">Hapus</button>
           </div>
         </div>
         <div class="grid-3">
@@ -636,6 +861,91 @@
     fill.style.width = '100%';
   }
 
+  // ==================== TAB 2: SURAT PENGAJUAN PENGADAAN BARANG ====================
+  function renderBarangAjuan() {
+    const container = document.getElementById('barangAjuanList');
+    container.innerHTML = '';
+    barangAjuan.forEach((item, idx) => {
+      const div = document.createElement('div');
+      div.className = 'barang-item';
+      div.innerHTML = `
+        <div class="area-top">
+          <div class="area-name">${idx + 1}. ${escapeHtml(item.nama || 'Item Barang')}</div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <input type="file" id="barangPhotoInput-${idx}" accept="image/*" multiple hidden onchange="handleBarangPhotos(${idx}, this.files)" />
+            <button type="button" class="btn btn-accent btn-sm" onclick="document.getElementById('barangPhotoInput-${idx}').click()">+ Upload Foto Barang</button>
+            <button type="button" class="btn btn-danger-outline btn-sm" onclick="removeBarangAjuan(${idx})">Hapus</button>
+          </div>
+        </div>
+        <div class="grid-4">
+          <div class="form-group">
+            <label>Nama Barang / Alat</label>
+            <input type="text" value="${escapeHtml(item.nama)}" onchange="barangAjuan[${idx}].nama = this.value" />
+          </div>
+          <div class="form-group">
+            <label>Jumlah</label>
+            <input type="number" min="1" value="${item.jumlah}" onchange="barangAjuan[${idx}].jumlah = Number(this.value) || 1" />
+          </div>
+          <div class="form-group">
+            <label>Satuan</label>
+            <input type="text" value="${escapeHtml(item.satuan)}" onchange="barangAjuan[${idx}].satuan = this.value" />
+          </div>
+          <div class="form-group">
+            <label>Spesifikasi / Ukuran</label>
+            <input type="text" value="${escapeHtml(item.spesifikasi)}" onchange="barangAjuan[${idx}].spesifikasi = this.value" />
+          </div>
+        </div>
+        <div class="form-group" style="margin-top:8px;">
+          <label>Keterangan / Alasan Kebutuhan</label>
+          <input type="text" value="${escapeHtml(item.keterangan)}" onchange="barangAjuan[${idx}].keterangan = this.value" />
+        </div>
+        <div class="photo-grid">
+          ${item.photos.map((p, pIdx) => `
+            <div class="photo-card">
+              <img src="${p.dataUrl}" alt="${escapeHtml(p.name)}" />
+              <button type="button" class="del-photo" title="Hapus foto barang" onclick="removeBarangPhoto(${idx}, ${pIdx})">&times;</button>
+              <div class="photo-caption">${escapeHtml(p.name)}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      container.appendChild(div);
+    });
+  }
+
+  function addBarangAjuan() {
+    barangAjuan.push({
+      nama: 'Barang / Alat Baru',
+      jumlah: 1,
+      satuan: 'Unit',
+      spesifikasi: '-',
+      keterangan: 'Kebutuhan operasional kebersihan',
+      photos: []
+    });
+    renderBarangAjuan();
+  }
+
+  function removeBarangAjuan(idx) {
+    if (!confirm('Hapus item barang ini dari daftar pengajuan?')) return;
+    barangAjuan.splice(idx, 1);
+    renderBarangAjuan();
+  }
+
+  async function handleBarangPhotos(idx, fileList) {
+    const files = Array.from(fileList || []);
+    if (!files.length) return;
+    for (const file of files) {
+      const dataUrl = await fileToDataUrl(file);
+      barangAjuan[idx].photos.push({ name: file.name, mimeType: file.type || 'image/jpeg', dataUrl });
+    }
+    renderBarangAjuan();
+  }
+
+  function removeBarangPhoto(barangIdx, photoIdx) {
+    barangAjuan[barangIdx].photos.splice(photoIdx, 1);
+    renderBarangAjuan();
+  }
+
   function escapeHtml(str) {
     return String(str || '')
       .replace(/&/g, '&amp;')
@@ -644,7 +954,15 @@
       .replace(/"/g, '&quot;');
   }
 
-  // EXPORT EXCEL (.xlsx)
+  function dataUrlToUint8Array(dataUrl) {
+    const base64 = dataUrl.split(',')[1];
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes;
+  }
+
+  // ==================== EKSPOR TAB 1: LAPORAN MINGGUAN ====================
   async function exportExcel() {
     const wb = new ExcelJS.Workbook();
     const ws = wb.addWorksheet('Laporan Mingguan');
@@ -676,7 +994,6 @@
     saveAs(new Blob([buf]), `Laporan_Kebersihan_${week.replace(/\s+/g, '_')}.xlsx`);
   }
 
-  // EXPORT PDF
   function exportPDF() {
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF();
@@ -686,16 +1003,31 @@
     const docDate = formatHariTanggal(document.getElementById('docDate').value);
     const pelapor = document.getElementById('petugasPelapor').value;
 
-    doc.setFontSize(13);
-    doc.text('LAPORAN MINGGUAN KEBERSIHAN (CS-INKES)', 14, 16);
+    // Logo Kop Kiri & Kanan pada PDF Laporan
+    if (logoKiriDataUrl) {
+      try { doc.addImage(logoKiriDataUrl, 'PNG', 14, 10, 18, 18); } catch (_) {}
+    }
+    if (logoKananDataUrl) {
+      try { doc.addImage(logoKananDataUrl, 'PNG', 178, 10, 18, 18); } catch (_) {}
+    }
+
+    doc.setFontSize(12);
+    doc.setFont(undefined, 'bold');
+    doc.text('INSTITUT KESEHATAN WIDYA DHARMA HUSADA TANGERANG', 105, 16, { align: 'center' });
+    doc.setFontSize(10.5);
+    doc.text('LAPORAN MINGGUAN KEBERSIHAN (CS-INKES)', 105, 22, { align: 'center' });
+    doc.setLineWidth(0.6);
+    doc.line(14, 30, 196, 30);
+
+    doc.setFont(undefined, 'normal');
     doc.setFontSize(9.5);
-    doc.text(`Institusi: ${unit}`, 14, 23);
-    doc.text(`Tanggal Laporan: ${periodeTeks}`, 14, 29);
-    doc.text(`Periode / Folder: ${week} | Tanggal Dokumentasi: ${docDate}`, 14, 35);
-    doc.text(`Pelapor: ${pelapor}`, 14, 41);
+    doc.text(`Institusi: ${unit}`, 14, 37);
+    doc.text(`Tanggal Laporan: ${periodeTeks}`, 14, 43);
+    doc.text(`Periode / Folder: ${week} | Tanggal Dokumentasi: ${docDate}`, 14, 49);
+    doc.text(`Pelapor: ${pelapor}`, 14, 55);
 
     doc.autoTable({
-      startY: 47,
+      startY: 61,
       head: [['No', 'Area Kebersihan', 'Status', 'Keterangan Kegiatan', 'Foto']],
       body: areas.map((a, i) => [i + 1, a.name, a.status, a.catatan, `${a.photos.length} foto`]),
       styles: { fontSize: 8.5 }
@@ -704,14 +1036,15 @@
     doc.save(`Laporan_Kebersihan_${week.replace(/\s+/g, '_')}.pdf`);
   }
 
-  // EXPORT WORD (.docx)
   async function exportWord() {
-    const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType } = window.docx;
+    const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, ImageRun, AlignmentType, BorderStyle } = window.docx;
     const unit = document.getElementById('unitKerja').value;
     const week = document.getElementById('weekFolder').value;
     const periodeTeks = document.getElementById('periodeLabel').value;
     const docDate = formatHariTanggal(document.getElementById('docDate').value);
     const pelapor = document.getElementById('petugasPelapor').value;
+
+    const kopTable = buildWordKopTable(Document, Table, TableRow, TableCell, Paragraph, TextRun, ImageRun, WidthType, AlignmentType, BorderStyle, 'LAPORAN MINGGUAN KEBERSIHAN (CS-INKES)');
 
     const rows = [
       new TableRow({
@@ -729,7 +1062,8 @@
     const doc = new Document({
       sections: [{
         children: [
-          new Paragraph({ children: [new TextRun({ text: 'LAPORAN MINGGUAN KEBERSIHAN (CS-INKES)', bold: true, size: 28 })] }),
+          kopTable,
+          new Paragraph(''),
           new Paragraph(`Institusi: ${unit}`),
           new Paragraph(`Tanggal Laporan: ${periodeTeks}`),
           new Paragraph(`Folder Minggu: ${week}`),
@@ -743,6 +1077,284 @@
 
     const blob = await Packer.toBlob(doc);
     saveAs(blob, `Laporan_Kebersihan_${week.replace(/\s+/g, '_')}.docx`);
+  }
+
+  // ==================== EKSPOR TAB 2: SURAT PENGAJUAN PENGADAAN BARANG ====================
+  function buildWordKopTable(Document, Table, TableRow, TableCell, Paragraph, TextRun, ImageRun, WidthType, AlignmentType, BorderStyle, subTitle) {
+    const noBorder = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' };
+    const bottomDouble = { style: BorderStyle.DOUBLE, size: 12, color: '1E293B' };
+
+    const leftCellChildren = [];
+    if (logoKiriDataUrl) {
+      try {
+        leftCellChildren.push(new Paragraph({
+          alignment: AlignmentType.CENTER,
+          children: [new ImageRun({ data: dataUrlToUint8Array(logoKiriDataUrl), transformation: { width: 58, height: 58 } })]
+        }));
+      } catch (_) {}
+    }
+    if (!leftCellChildren.length) leftCellChildren.push(new Paragraph(''));
+
+    const rightCellChildren = [];
+    if (logoKananDataUrl) {
+      try {
+        rightCellChildren.push(new Paragraph({
+          alignment: AlignmentType.CENTER,
+          children: [new ImageRun({ data: dataUrlToUint8Array(logoKananDataUrl), transformation: { width: 58, height: 58 } })]
+        }));
+      } catch (_) {}
+    }
+    if (!rightCellChildren.length) rightCellChildren.push(new Paragraph(''));
+
+    return new Table({
+      width: { size: 100, type: WidthType.PERCENTAGE },
+      rows: [
+        new TableRow({
+          children: [
+            new TableCell({
+              width: { size: 16, type: WidthType.PERCENTAGE },
+              borders: { top: noBorder, left: noBorder, right: noBorder, bottom: bottomDouble },
+              children: leftCellChildren
+            }),
+            new TableCell({
+              width: { size: 68, type: WidthType.PERCENTAGE },
+              borders: { top: noBorder, left: noBorder, right: noBorder, bottom: bottomDouble },
+              children: [
+                new Paragraph({
+                  alignment: AlignmentType.CENTER,
+                  children: [new TextRun({ text: 'INSTITUT KESEHATAN WIDYA DHARMA HUSADA TANGERANG', bold: true, size: 22 })]
+                }),
+                new Paragraph({
+                  alignment: AlignmentType.CENTER,
+                  children: [new TextRun({ text: subTitle, bold: true, size: 20 })]
+                }),
+                new Paragraph({
+                  alignment: AlignmentType.CENTER,
+                  children: [new TextRun({ text: 'Jl. Pajajaran No. 1, Pamulang, Kota Tangerang Selatan, Banten', size: 17 })]
+                })
+              ]
+            }),
+            new TableCell({
+              width: { size: 16, type: WidthType.PERCENTAGE },
+              borders: { top: noBorder, left: noBorder, right: noBorder, bottom: bottomDouble },
+              children: rightCellChildren
+            })
+          ]
+        })
+      ]
+    });
+  }
+
+  function exportSuratPengajuanPDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    const nomor = document.getElementById('nomorSuratAjuan').value;
+    const lampiran = document.getElementById('lampiranAjuan').value;
+    const perihal = document.getElementById('perihalAjuan').value;
+    const tujuan = document.getElementById('tujuanSuratAjuan').value;
+    const tanggal = formatTanggalIndo(document.getElementById('tanggalSuratAjuan').value);
+    const pembuka = document.getElementById('pembukaAjuan').value;
+    const penutup = document.getElementById('penutupAjuan').value;
+    const pemohon = document.getElementById('pemohonAjuan').value;
+    const mengetahui = document.getElementById('mengetahuiAjuan').value;
+
+    // Kop Surat dengan Logo Kiri (LOGO INKES) & Logo Kanan (CS-INKES)
+    if (logoKiriDataUrl) {
+      try { doc.addImage(logoKiriDataUrl, 'PNG', 14, 10, 20, 20); } catch (_) {}
+    }
+    if (logoKananDataUrl) {
+      try { doc.addImage(logoKananDataUrl, 'PNG', 176, 10, 20, 20); } catch (_) {}
+    }
+
+    doc.setFont(undefined, 'bold');
+    doc.setFontSize(11.5);
+    doc.text('INSTITUT KESEHATAN WIDYA DHARMA HUSADA TANGERANG', 105, 16, { align: 'center' });
+    doc.setFontSize(10);
+    doc.text('UNIT KEBERSIHAN & SARANA PRASARANA (CS-INKES)', 105, 22, { align: 'center' });
+    doc.setFont(undefined, 'normal');
+    doc.setFontSize(8.5);
+    doc.text('Jl. Pajajaran No. 1, Pamulang, Kota Tangerang Selatan, Banten', 105, 27, { align: 'center' });
+    doc.setLineWidth(0.8);
+    doc.line(14, 32, 196, 32);
+    doc.setLineWidth(0.2);
+    doc.line(14, 33.2, 196, 33.2);
+
+    doc.setFontSize(9.5);
+    doc.text(`Tangerang Selatan, ${tanggal}`, 196, 40, { align: 'right' });
+    doc.text(`Nomor     : ${nomor}`, 14, 46);
+    doc.text(`Lampiran  : ${lampiran}`, 14, 51);
+    doc.text(`Perihal   : ${perihal}`, 14, 56);
+
+    doc.text('Kepada Yth.', 14, 65);
+    const tujuanLines = doc.splitTextToSize(tujuan, 175);
+    doc.text(tujuanLines, 14, 70);
+    let y = 70 + tujuanLines.length * 4.5 + 2;
+    doc.text('Di Tempat', 14, y);
+    y += 8;
+
+    const pembukaLines = doc.splitTextToSize(pembuka, 182);
+    doc.text(pembukaLines, 14, y);
+    y += pembukaLines.length * 4.5 + 4;
+
+    doc.autoTable({
+      startY: y,
+      head: [['No', 'Nama Barang / Alat', 'Jumlah', 'Satuan', 'Spesifikasi', 'Keterangan']],
+      body: barangAjuan.map((b, i) => [i + 1, b.nama, String(b.jumlah), b.satuan, b.spesifikasi, b.keterangan]),
+      styles: { fontSize: 8.5 }
+    });
+
+    y = doc.lastAutoTable.finalY + 8;
+    const penutupLines = doc.splitTextToSize(penutup, 182);
+    doc.text(penutupLines, 14, y);
+    y += penutupLines.length * 4.5 + 10;
+
+    if (y > 245) { doc.addPage(); y = 20; }
+    doc.text('Hormat kami,', 35, y);
+    if (mengetahui) doc.text('Mengetahui,', 145, y);
+    y += 22;
+    doc.setFont(undefined, 'bold');
+    doc.text(`( ${pemohon || '......................'} )`, 35, y);
+    if (mengetahui) doc.text(`( ${mengetahui} )`, 145, y);
+
+    // Lampiran Foto Barang Ajuan (jika ada)
+    const itemsWithPhotos = barangAjuan.filter(b => b.photos && b.photos.length > 0);
+    if (itemsWithPhotos.length > 0) {
+      doc.addPage();
+      doc.setFont(undefined, 'bold');
+      doc.setFontSize(11);
+      doc.text('LAMPIRAN FOTO BARANG / ALAT YANG DIAJUKAN', 105, 16, { align: 'center' });
+      let py = 24;
+      itemsWithPhotos.forEach((b, idx) => {
+        if (py > 235) { doc.addPage(); py = 20; }
+        doc.setFont(undefined, 'bold');
+        doc.setFontSize(9.5);
+        doc.text(`${idx + 1}. ${b.nama} (${b.jumlah} ${b.satuan}) - ${b.spesifikasi}`, 14, py);
+        py += 5;
+        let px = 14;
+        b.photos.forEach(p => {
+          if (px + 55 > 196) { px = 14; py += 46; }
+          if (py + 42 > 282) { doc.addPage(); py = 20; px = 14; }
+          try {
+            const fmt = p.mimeType && p.mimeType.includes('png') ? 'PNG' : 'JPEG';
+            doc.addImage(p.dataUrl, fmt, px, py, 52, 40);
+          } catch (_) {}
+          px += 56;
+        });
+        py += 46;
+      });
+    }
+
+    doc.save(`Surat_Pengajuan_Barang_${nomor.replace(/[^a-zA-Z0-9_-]+/g, '_')}.pdf`);
+  }
+
+  async function exportSuratPengajuanWord() {
+    const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, ImageRun, AlignmentType, BorderStyle } = window.docx;
+    const nomor = document.getElementById('nomorSuratAjuan').value;
+    const lampiran = document.getElementById('lampiranAjuan').value;
+    const perihal = document.getElementById('perihalAjuan').value;
+    const tujuan = document.getElementById('tujuanSuratAjuan').value;
+    const tanggal = formatTanggalIndo(document.getElementById('tanggalSuratAjuan').value);
+    const pembuka = document.getElementById('pembukaAjuan').value;
+    const penutup = document.getElementById('penutupAjuan').value;
+    const pemohon = document.getElementById('pemohonAjuan').value;
+    const mengetahui = document.getElementById('mengetahuiAjuan').value;
+
+    const kopTable = buildWordKopTable(Document, Table, TableRow, TableCell, Paragraph, TextRun, ImageRun, WidthType, AlignmentType, BorderStyle, 'UNIT KEBERSIHAN & SARANA PRASARANA (CS-INKES)');
+
+    const tableRows = [
+      new TableRow({
+        children: ['No', 'Nama Barang / Alat', 'Jumlah', 'Satuan', 'Spesifikasi', 'Keterangan'].map(t =>
+          new TableCell({ children: [new Paragraph({ children: [new TextRun({ text: t, bold: true })] })] })
+        )
+      }),
+      ...barangAjuan.map((b, i) => new TableRow({
+        children: [String(i + 1), b.nama, String(b.jumlah), b.satuan, b.spesifikasi, b.keterangan].map(t =>
+          new TableCell({ children: [new Paragraph(t)] })
+        )
+      }))
+    ];
+
+    const docChildren = [
+      kopTable,
+      new Paragraph(''),
+      new Paragraph({ alignment: AlignmentType.RIGHT, children: [new TextRun(`Tangerang Selatan, ${tanggal}`)] }),
+      new Paragraph(`Nomor     : ${nomor}`),
+      new Paragraph(`Lampiran  : ${lampiran}`),
+      new Paragraph(`Perihal   : ${perihal}`),
+      new Paragraph(''),
+      new Paragraph('Kepada Yth.'),
+      new Paragraph(tujuan),
+      new Paragraph('Di Tempat'),
+      new Paragraph(''),
+      new Paragraph(pembuka),
+      new Paragraph(''),
+      new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: tableRows }),
+      new Paragraph(''),
+      new Paragraph(penutup),
+      new Paragraph(''),
+      new Paragraph(`Hormat kami,                                              ${mengetahui ? 'Mengetahui,' : ''}`),
+      new Paragraph(''),
+      new Paragraph(''),
+      new Paragraph({
+        children: [
+          new TextRun({ text: `( ${pemohon || '......................'} )`, bold: true }),
+          new TextRun({ text: mengetahui ? `                                    ( ${mengetahui} )` : '', bold: true })
+        ]
+      })
+    ];
+
+    // Lampiran Foto Barang Ajuan ke Word
+    const itemsWithPhotos = barangAjuan.filter(b => b.photos && b.photos.length > 0);
+    if (itemsWithPhotos.length > 0) {
+      docChildren.push(new Paragraph(''));
+      docChildren.push(new Paragraph({ children: [new TextRun({ text: 'LAMPIRAN FOTO BARANG / ALAT YANG DIAJUKAN', bold: true, size: 24 })] }));
+      itemsWithPhotos.forEach((b, idx) => {
+        docChildren.push(new Paragraph({ children: [new TextRun({ text: `${idx + 1}. ${b.nama} (${b.jumlah} ${b.satuan}) - ${b.spesifikasi}`, bold: true })] }));
+        const imgRuns = [];
+        b.photos.forEach(p => {
+          try {
+            imgRuns.push(new ImageRun({ data: dataUrlToUint8Array(p.dataUrl), transformation: { width: 150, height: 115 } }));
+            imgRuns.push(new TextRun('   '));
+          } catch (_) {}
+        });
+        if (imgRuns.length) docChildren.push(new Paragraph({ children: imgRuns }));
+      });
+    }
+
+    const doc = new Document({ sections: [{ children: docChildren }] });
+    const blob = await Packer.toBlob(doc);
+    saveAs(blob, `Surat_Pengajuan_Barang_${nomor.replace(/[^a-zA-Z0-9_-]+/g, '_')}.docx`);
+  }
+
+  async function exportSuratPengajuanExcel() {
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet('Pengajuan Barang');
+    const nomor = document.getElementById('nomorSuratAjuan').value;
+    const perihal = document.getElementById('perihalAjuan').value;
+    const tanggal = formatTanggalIndo(document.getElementById('tanggalSuratAjuan').value);
+    const pemohon = document.getElementById('pemohonAjuan').value;
+
+    ws.addRow(['SURAT PENGAJUAN PENGADAAN BARANG & ALAT (CS-INKES)']);
+    ws.addRow(['Institusi', 'Institut Kesehatan Widya Dharma Husada Tangerang']);
+    ws.addRow(['Nomor Surat', nomor]);
+    ws.addRow(['Tanggal', tanggal]);
+    ws.addRow(['Perihal', perihal]);
+    ws.addRow(['Pemohon', pemohon]);
+    ws.addRow([]);
+    const headerRow = ws.addRow(['No', 'Nama Barang / Alat', 'Jumlah', 'Satuan', 'Spesifikasi', 'Keterangan', 'Jumlah Foto']);
+    headerRow.font = { bold: true };
+
+    barangAjuan.forEach((b, i) => {
+      ws.addRow([i + 1, b.nama, b.jumlah, b.satuan, b.spesifikasi, b.keterangan, b.photos.length]);
+    });
+
+    ws.columns = [
+      { width: 6 }, { width: 32 }, { width: 10 }, { width: 14 }, { width: 28 }, { width: 30 }, { width: 14 }
+    ];
+
+    const buf = await wb.xlsx.writeBuffer();
+    saveAs(new Blob([buf]), `Pengajuan_Barang_${nomor.replace(/[^a-zA-Z0-9_-]+/g, '_')}.xlsx`);
   }
 
   init();
