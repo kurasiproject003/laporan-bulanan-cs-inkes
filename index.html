@@ -7,7 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf-autotable.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -32,8 +32,11 @@
       border-bottom: 3px solid var(--cs-gold);
     }
     .sample-preview {
+      width: 100%;
+      max-height: 190px;
       object-fit: cover;
-      border-radius: 0.375rem;
+      border-radius: 0.5rem;
+      border: 1px solid #CBD5E1;
     }
     @keyframes slideDownBanner {
       from { opacity: 0; transform: translate(-50%, -18px); }
@@ -67,7 +70,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
       <div class="flex items-center gap-3.5">
         <div id="headerLogoContainer" class="w-14 h-14 bg-white rounded-lg p-1.5 border-2 border-[#D49B1A] shadow-sm flex items-center justify-center shrink-0 overflow-hidden">
-          <img id="repoLogoImg" src="./Picsart_26-11-02_07-27-49-998.png" alt="Logo CS In-House" class="w-full h-full object-contain" />
+          <img id="repoLogoImg" src="./Picsart_26-11-02_07-27-49-998.png" alt="Logo CS In-House" class="w-full h-full object-contain" onerror="this.classList.add('hidden'); document.getElementById('defaultInkesSvg').classList.remove('hidden');" />
           <svg id="defaultInkesSvg" viewBox="0 0 220 220" width="46" height="46" xmlns="http://www.w3.org/2000/svg" class="hidden">
             <circle cx="110" cy="110" r="96" fill="#0F294A" stroke="#D49B1A" stroke-width="8" />
             <text x="110" y="122" text-anchor="middle" fill="#FFFFFF" font-size="34" font-weight="bold">CS</text>
@@ -75,7 +78,7 @@
         </div>
         <div>
           <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-snug">Sistem Pelaporan Mingguan Kebersihan (CS-INKES)</h1>
-          <p class="text-[11px] text-slate-300">Folder Mingguan Otomatis ("MINGGU 1" s.d. "MINGGU 4") &bull; Folder Induk Manual &bull; Word, Excel &amp; PDF</p>
+          <p class="text-[11px] text-slate-300">Folder Mingguan ("MINGGU 1" s.d. "MINGGU 4") &bull; Folder Induk Manual &bull; Foto Manual per Area &bull; Word, Excel &amp; PDF</p>
         </div>
       </div>
 
@@ -125,8 +128,8 @@
             <span class="w-5 h-5 rounded bg-[#0F294A] text-white text-[11px] flex items-center justify-center font-bold">1</span>
             Identitas Dokumen &amp; Folder Induk Google Drive
           </h2>
-          <span id="repoLogoStatus" class="text-[11px] font-semibold px-2.5 py-1 rounded-md bg-white border border-slate-300 text-[#0F294A]">
-            Logo Kop: Memeriksa logo...
+          <span class="text-[11px] font-semibold px-2.5 py-1 rounded-md bg-white border border-slate-300 text-[#0F294A]">
+            Kompresi Foto Manual: Maks 900px, JPEG 0.8
           </span>
         </div>
 
@@ -158,7 +161,7 @@
           <div class="bg-slate-50/90 border border-slate-300 rounded-lg p-4 space-y-3">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-200">
               <div class="text-xs font-bold text-[#0F294A] flex items-center gap-1.5">
-                <i data-lucide="folder-git-2" class="w-4 h-4 text-[#7A1420]"></i> Pengaturan Folder Induk Manual &amp; Subfolder Mingguan
+                <i data-lucide="folder-git-2" class="w-4 h-4 text-[#7A1420]"></i> Folder Induk Manual &amp; Subfolder Minggu ("MINGGU 1" s.d. "MINGGU 4")
               </div>
               <label class="inline-flex items-center gap-2 text-xs font-semibold text-[#0F294A] cursor-pointer">
                 <input type="checkbox" id="autoUploadToggle" checked class="w-4 h-4 accent-[#7A1420] rounded" onchange="saveDriveConfig()" />
@@ -208,19 +211,19 @@
         </div>
       </section>
 
-      <!-- Bagian 2: Unggah Foto & Ekstrak ZIP -->
+      <!-- Bagian 2: Unggah Foto & Ekstrak ZIP ke Folder Minggu -->
       <section class="bg-white rounded-xl shadow-xs border border-slate-300 overflow-hidden">
         <div class="bg-slate-50 border-b border-slate-200 px-5 py-3.5">
           <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#0F294A] flex items-center gap-2">
             <span class="w-5 h-5 rounded bg-[#7A1420] text-white text-[11px] flex items-center justify-center font-bold">2</span>
-            Unggah Foto &amp; Ekstrak File .ZIP ke Folder Minggu
+            Unggah Foto &amp; Ekstrak File .ZIP ke Folder Minggu (Tanpa Mengisi Foto Sampel Area)
           </h2>
         </div>
 
         <div class="p-5">
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <p class="text-xs text-slate-600 leading-relaxed max-w-3xl">
-              Pilih foto dari galeri atau unggah berkas <code>.zip</code>. Sistem mengekstrak foto dari <code>.zip</code> lalu mengirim foto yang diunggah/diekstrak ke folder <strong id="inlineWeekHelp">"MINGGU 1"</strong> di dalam <strong>Folder Induk Manual</strong> sesuai tanggal yang dipilih.
+              Pilih foto dari galeri atau unggah berkas <code>.zip</code>. Foto yang diunggah atau diekstrak dari <code>.zip</code> dikirim ke folder <strong id="inlineWeekHelp">"MINGGU 1"</strong> di dalam <strong>Folder Induk Manual</strong> dan <strong>tidak mengisi foto sampel pada kartu area secara otomatis</strong>.
             </p>
             <div class="flex flex-wrap items-center gap-2.5 shrink-0">
               <input type="file" id="batchUploadInput" accept="image/*" multiple class="hidden" onchange="handleBatchUpload(event)" />
@@ -248,13 +251,16 @@
         </div>
       </section>
 
-      <!-- Bagian 3: Rekapitulasi Area -->
+      <!-- Bagian 3: Rekapitulasi Area & Input Foto Manual per Area -->
       <section class="space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white rounded-xl border border-slate-300 px-5 py-3.5 shadow-xs">
-          <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#0F294A] flex items-center gap-2">
-            <span class="w-5 h-5 rounded bg-[#0F294A] text-white text-[11px] flex items-center justify-center font-bold">3</span>
-            Rekapitulasi Mingguan Area Kebersihan
-          </h2>
+          <div>
+            <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#0F294A] flex items-center gap-2">
+              <span class="w-5 h-5 rounded bg-[#0F294A] text-white text-[11px] flex items-center justify-center font-bold">3</span>
+              Rekapitulasi Mingguan Area Kebersihan &amp; Foto Manual per Area
+            </h2>
+            <p class="text-[11px] text-slate-500 mt-0.5">Foto manual per area dikompresi ringan (lebar maks 900 px, JPEG kualitas 0.8) agar tetap jelas dan ringan saat diekspor ke Word, Excel, maupun PDF.</p>
+          </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" onclick="openAddModal()" class="bg-[#0F294A] hover:bg-[#08182E] text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-xs flex items-center gap-1.5 transition">
               <i data-lucide="plus-circle" class="w-4 h-4 text-[#F5C84C]"></i> Tambah Area
@@ -370,20 +376,20 @@
     const REPORT_TITLE_TEXT = "LAPORAN MINGGUAN KEBERSIHAN (CS-INKES)";
     const INSTITUTION_NAME = "Institut Kesehatan Widya Dharma Husada Tangerang";
 
+    // Parameter kompresi ringan foto manual per area
+    const MANUAL_PHOTO_MAX_WIDTH = 900;
+    const MANUAL_PHOTO_JPEG_QUALITY = 0.8;
+
     const DEFAULT_AREAS = [
-      { id: 'area-dalam', category: 'Area Umum Dalam', subAreas: ['Toilet', 'Perpustakaan', 'Mushola', 'Koridor', 'Lobi'], activity: 'Penyapuan dan pengepelan lantai rutin, sanitasi toilet, pembersihan kaca lobi/koridor, serta perawatan mushola dan perpustakaan.', isCustom: false },
-      { id: 'area-luar', category: 'Area Umum Luar', subAreas: ['Parkiran', 'Halaman', 'Taman', 'Teras'], activity: 'Penyapuan area parkir dan halaman kampus, pembersihan guguran daun di taman, serta penyapuan dan pengepelan area teras.', isCustom: false },
-      { id: 'ruang-kantor', category: 'Ruangan Kantor', subAreas: ['Ruang Dosen', 'Ruang TU / Administrasi / Tendik', 'Ruang Laboratorium'], activity: 'Dusting meja kerja dosen dan staf tendik, pengosongan tempat sampah, penyapuan lantai, serta pembersihan area praktikum laboratorium.', isCustom: false },
-      { id: 'ruang-khusus', category: 'Ruang Khusus', subAreas: ['Aula', 'Teleconference', 'CBT Center', 'OSCE Center'], activity: 'Pembersihan menyeluruh dan perawatan ruangan sebelum serta sesudah kegiatan akademik, ujian CBT, ujian praktik OSCE, dan rapat teleconference.', isCustom: false },
-      { id: 'general-cleaning', category: 'General Cleaning', subAreas: ['Kaca tinggi', 'Plafon', 'Pencucian keset', 'Deep cleaning area prioritas'], activity: 'Pelaksanaan general cleaning mingguan meliputi pembersihan kaca, plafon, keset, kisi AC, dan perapian menyeluruh area prioritas.', isCustom: false },
-      { id: 'event-khusus', category: 'Event / Kegiatan Khusus', subAreas: ['Penyesuaian kegiatan / acara kampus', 'Standby & pembersihan pasca-event'], activity: 'Pelaksanaan dukungan kebersihan, penyiapan area, serta pembersihan lanjutan sebelum dan sesudah event atau kegiatan khusus di lingkungan kampus.', isCustom: false }
+      { id: 'area-dalam', category: 'Area Umum Dalam', subAreas: ['Toilet', 'Perpustakaan', 'Mushola', 'Koridor', 'Lobi'], activity: 'Penyapuan dan pengepelan lantai rutin, sanitasi toilet, pembersihan kaca lobi/koridor, serta perawatan mushola dan perpustakaan.', manualPhoto: null, isCustom: false },
+      { id: 'area-luar', category: 'Area Umum Luar', subAreas: ['Parkiran', 'Halaman', 'Taman', 'Teras'], activity: 'Penyapuan area parkir dan halaman kampus, pembersihan guguran daun di taman, serta penyapuan dan pengepelan area teras.', manualPhoto: null, isCustom: false },
+      { id: 'ruang-kantor', category: 'Ruangan Kantor', subAreas: ['Ruang Dosen', 'Ruang TU / Administrasi / Tendik', 'Ruang Laboratorium'], activity: 'Dusting meja kerja dosen dan staf tendik, pengosongan tempat sampah, penyapuan lantai, serta pembersihan area praktikum laboratorium.', manualPhoto: null, isCustom: false },
+      { id: 'ruang-khusus', category: 'Ruang Khusus', subAreas: ['Aula', 'Teleconference', 'CBT Center', 'OSCE Center'], activity: 'Pembersihan menyeluruh dan perawatan ruangan sebelum serta sesudah kegiatan akademik, ujian CBT, ujian praktik OSCE, dan rapat teleconference.', manualPhoto: null, isCustom: false },
+      { id: 'general-cleaning', category: 'General Cleaning', subAreas: ['Kaca tinggi', 'Plafon', 'Pencucian keset', 'Deep cleaning area prioritas'], activity: 'Pelaksanaan general cleaning mingguan meliputi pembersihan kaca, plafon, keset, kisi AC, dan perapian menyeluruh area prioritas.', manualPhoto: null, isCustom: false },
+      { id: 'event-khusus', category: 'Event / Kegiatan Khusus', subAreas: ['Penyesuaian kegiatan / acara kampus', 'Standby & pembersihan pasca-event'], activity: 'Pelaksanaan dukungan kebersihan, penyiapan area, serta pembersihan lanjutan sebelum dan sesudah event atau kegiatan khusus di lingkungan kampus.', manualPhoto: null, isCustom: false }
     ];
 
-    let areasData = JSON.parse(localStorage.getItem('cs_inkes_areas_simpel_v1') || 'null') || JSON.parse(JSON.stringify(DEFAULT_AREAS));
-    let leftLogoPngDataUrl = null;
-    let rightLogoPngDataUrl = null;
-    let leftLogoAspect = 1;
-    let rightLogoAspect = 1;
+    let areasData = JSON.parse(localStorage.getItem('cs_inkes_areas_manual_v1') || 'null') || JSON.parse(JSON.stringify(DEFAULT_AREAS));
 
     function formatTodayWIBISO() {
       const parts = new Intl.DateTimeFormat('en-CA', {
@@ -397,7 +403,7 @@
       return `${map.year}-${map.month}-${map.day}`;
     }
 
-    // Aturan simpel kelipatan 7 hari per bulan:
+    // Aturan folder simpel per bulan:
     // "MINGGU 1" = tgl 1..7
     // "MINGGU 2" = tgl 8..14
     // "MINGGU 3" = tgl 15..21
@@ -484,7 +490,7 @@
     }
 
     function loadDriveConfig() {
-      const cfg = JSON.parse(localStorage.getItem('cs_inkes_drive_simpel_cfg_v1') || '{}');
+      const cfg = JSON.parse(localStorage.getItem('cs_inkes_drive_manual_cfg_v1') || '{}');
       if (cfg.gasUrl) document.getElementById('gasWebhookUrl').value = cfg.gasUrl;
       if (cfg.rootFolder) document.getElementById('rootDriveFolderInput').value = cfg.rootFolder;
       if (typeof cfg.autoUpload === 'boolean') document.getElementById('autoUploadToggle').checked = cfg.autoUpload;
@@ -496,7 +502,7 @@
         rootFolder: document.getElementById('rootDriveFolderInput').value.trim(),
         autoUpload: document.getElementById('autoUploadToggle').checked
       };
-      localStorage.setItem('cs_inkes_drive_simpel_cfg_v1', JSON.stringify(cfg));
+      localStorage.setItem('cs_inkes_drive_manual_cfg_v1', JSON.stringify(cfg));
     }
 
     function openRootDrive() {
@@ -548,7 +554,8 @@
       document.getElementById('csToast').classList.add('hidden');
     }
 
-    function compressPhoto(file, maxWidth = 900, quality = 0.8) {
+    // Kompresi ringan di browser menggunakan canvas (lebar maks 900px, JPEG 0.8)
+    function compressPhotoLight(file, maxWidth = MANUAL_PHOTO_MAX_WIDTH, quality = MANUAL_PHOTO_JPEG_QUALITY) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = () => reject(new Error('Gagal membaca file gambar'));
@@ -557,14 +564,18 @@
           img.onerror = () => reject(new Error('Format gambar tidak didukung'));
           img.onload = () => {
             const canvas = document.createElement('canvas');
-            let w = img.width, h = img.height;
+            let w = img.width || maxWidth;
+            let h = img.height || maxWidth;
             if (w > maxWidth) {
               h = Math.round((h * maxWidth) / w);
               w = maxWidth;
             }
             canvas.width = w;
             canvas.height = h;
-            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
             resolve(canvas.toDataURL('image/jpeg', quality));
           };
           img.src = e.target.result;
@@ -605,6 +616,8 @@
       }
     }
 
+    // Upload massal & ekstrak ZIP: hanya memproses ke folder minggu ("MINGGU 1".."MINGGU 4")
+    // dan TIDAK mengisi manualPhoto / foto sampel pada kartu area secara otomatis.
     async function processPhotosToWeekFolder(files, sourceLabel) {
       if (!files.length) {
         showToast('Tidak Ada Foto', `Tidak ditemukan foto pada ${sourceLabel}.`, 'warning');
@@ -629,10 +642,10 @@
         const pct = Math.round(((i + 1) / files.length) * 100);
         fill.style.width = pct + '%';
         pctEl.textContent = pct + '%';
-        titleEl.textContent = `Memproses ${i + 1}/${files.length}: ${f.name} -> "${weekFolder}"`;
+        titleEl.textContent = `Mengirim ${i + 1}/${files.length}: ${f.name} -> "${weekFolder}"`;
 
         try {
-          const dataUrl = await compressPhoto(f);
+          const dataUrl = await compressPhotoLight(f);
           const res = await uploadSinglePhotoToWeekFolder(f, dataUrl, weekFolder);
           if (res.sent) {
             okCount++;
@@ -651,7 +664,7 @@
       }
 
       titleEl.textContent = `Selesai: ${okCount} foto diproses ke folder "${weekFolder}"` + (errCount ? `, ${errCount} gagal.` : '.');
-      showToast('Proses Selesai', `${okCount} foto diproses untuk folder "${weekFolder}".`, errCount ? 'warning' : 'success');
+      showToast('Proses Selesai', `${okCount} foto diproses ke folder "${weekFolder}" (foto sampel area tidak diubah otomatis).`, errCount ? 'warning' : 'success');
     }
 
     async function handleBatchUpload(event) {
@@ -698,8 +711,42 @@
       }
     }
 
+    // Input foto manual per area dengan kompresi ringan (lebar maks 900px, JPEG 0.8)
+    async function handleManualAreaPhoto(areaId, event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+
+      try {
+        const compressedDataUrl = await compressPhotoLight(file, MANUAL_PHOTO_MAX_WIDTH, MANUAL_PHOTO_JPEG_QUALITY);
+        const item = areasData.find(a => a.id === areaId);
+        if (item) {
+          item.manualPhoto = compressedDataUrl;
+          persistAreas();
+          renderAreas();
+          showToast('Foto Manual Tersimpan', `Foto untuk "${item.category}" dikompresi ringan dan siap diekspor.`, 'success');
+        }
+      } catch (err) {
+        showToast('Gagal Memuat Foto', err.message || 'File gambar tidak dapat diproses.', 'error');
+      }
+    }
+
+    function removeManualAreaPhoto(areaId) {
+      const item = areasData.find(a => a.id === areaId);
+      if (item) {
+        item.manualPhoto = null;
+        persistAreas();
+        renderAreas();
+        showToast('Foto Dihapus', `Foto manual pada "${item.category}" telah dihapus.`, 'success');
+      }
+    }
+
     function persistAreas() {
-      localStorage.setItem('cs_inkes_areas_simpel_v1', JSON.stringify(areasData));
+      try {
+        localStorage.setItem('cs_inkes_areas_manual_v1', JSON.stringify(areasData));
+      } catch (e) {
+        showToast('Penyimpanan Penuh', 'Sebagian data foto manual mungkin melebihi batas penyimpanan browser, namun tetap aktif pada sesi ini.', 'warning');
+      }
     }
 
     function updateAreaField(id, field, val) {
@@ -735,6 +782,7 @@
         category: name,
         subAreas: sub ? sub.split(',').map(s => s.trim()).filter(Boolean) : [name],
         activity: act || `Pelaksanaan kebersihan area ${name}.`,
+        manualPhoto: null,
         isCustom: true
       });
       document.getElementById('newAreaName').value = '';
@@ -764,7 +812,7 @@
       areasData.forEach((item, idx) => {
         const subText = item.subAreas.join(', ');
         const div = document.createElement('div');
-        div.className = 'bg-white rounded-xl shadow-xs border border-slate-300 p-4 space-y-2.5';
+        div.className = 'bg-white rounded-xl shadow-xs border border-slate-300 p-4 space-y-3';
         div.innerHTML = `
           <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
             <div class="flex items-center gap-2.5">
@@ -781,6 +829,22 @@
             <label class="block text-[11px] font-semibold text-slate-600 mb-1">Deskripsi Aktivitas:</label>
             <textarea rows="2" onchange="updateAreaField('${item.id}', 'activity', this.value)" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2">${item.activity}</textarea>
           </div>
+          <div class="pt-1 border-t border-slate-100 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-[#0F294A]">Foto Manual Area (Kompresi Ringan 900px / JPEG 0.8):</span>
+              <div class="flex items-center gap-2">
+                <input type="file" id="manualPhotoInput-${item.id}" accept="image/*" class="hidden" onchange="handleManualAreaPhoto('${item.id}', event)" />
+                <button type="button" onclick="document.getElementById('manualPhotoInput-${item.id}').click()" class="bg-[#0F294A] hover:bg-[#08182E] text-white text-[11px] font-semibold px-3 py-1 rounded-md transition">
+                  ${item.manualPhoto ? 'Ganti Foto Manual' : '+ Pilih Foto Manual'}
+                </button>
+                ${item.manualPhoto ? `<button type="button" onclick="removeManualAreaPhoto('${item.id}')" class="bg-red-50 hover:bg-red-100 text-[#7A1420] border border-red-200 text-[11px] font-semibold px-2.5 py-1 rounded-md transition">Hapus</button>` : ''}
+              </div>
+            </div>
+            ${item.manualPhoto
+              ? `<img src="${item.manualPhoto}" alt="Foto Manual ${item.category}" class="sample-preview" />`
+              : `<div class="text-[11px] text-slate-400 italic bg-slate-50 border border-dashed border-slate-200 rounded-lg px-3 py-2.5 text-center">Belum ada foto manual dipilih untuk area ini.</div>`
+            }
+          </div>
         `;
         container.appendChild(div);
       });
@@ -795,6 +859,15 @@
       return `${week} — ${monthYear}`;
     }
 
+    function getImageDimensionsFromDataUrl(dataUrl) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve({ w: img.naturalWidth || 400, h: img.naturalHeight || 300 });
+        img.onerror = () => resolve({ w: 400, h: 300 });
+        img.src = dataUrl;
+      });
+    }
+
     async function exportToPDF() {
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
@@ -802,6 +875,10 @@
       const author = document.getElementById('reportAuthor').value.trim() || '-';
       const leader = document.getElementById('reportLeader').value.trim() || '....................';
       const rootLink = document.getElementById('rootDriveFolderInput').value.trim();
+
+      const dims = await Promise.all(
+        areasData.map(it => it.manualPhoto ? getImageDimensionsFromDataUrl(it.manualPhoto) : Promise.resolve(null))
+      );
 
       doc.setFontSize(13);
       doc.setFont('helvetica', 'bold');
@@ -826,16 +903,39 @@
 
       doc.autoTable({
         startY,
-        head: [['No', 'Kategori Area', 'Sub-Area / Cakupan', 'Deskripsi Aktivitas']],
-        body: areasData.map((it, i) => [i + 1, it.category, it.subAreas.join(', '), it.activity]),
+        head: [['No', 'Kategori Area', 'Sub-Area / Cakupan', 'Deskripsi Aktivitas', 'Foto Manual']],
+        body: areasData.map((it, i) => [
+          i + 1,
+          it.category,
+          it.subAreas.join(', '),
+          it.activity,
+          it.manualPhoto ? '' : '-'
+        ]),
         theme: 'grid',
-        styles: { fontSize: 8.5, cellPadding: 2.8, textColor: [0, 0, 0], lineColor: [0, 0, 0], lineWidth: 0.25 },
-        headStyles: { fillColor: [255, 255, 255], textColor: [0, 0, 0], fontStyle: 'bold' },
+        styles: { fontSize: 8.5, cellPadding: 2.5, textColor: [0, 0, 0], lineColor: [0, 0, 0], lineWidth: 0.25, minCellHeight: 24, valign: 'middle' },
+        headStyles: { fillColor: [255, 255, 255], textColor: [0, 0, 0], fontStyle: 'bold', minCellHeight: 9 },
         columnStyles: {
-          0: { cellWidth: 10, halign: 'center' },
-          1: { cellWidth: 38, fontStyle: 'bold' },
-          2: { cellWidth: 48 },
-          3: { cellWidth: 86 }
+          0: { cellWidth: 9, halign: 'center' },
+          1: { cellWidth: 32, fontStyle: 'bold' },
+          2: { cellWidth: 40 },
+          3: { cellWidth: 67 },
+          4: { cellWidth: 34, halign: 'center' }
+        },
+        didDrawCell: (data) => {
+          if (data.section === 'body' && data.column.index === 4) {
+            const it = areasData[data.row.index];
+            const d = dims[data.row.index];
+            if (it && it.manualPhoto && d) {
+              const maxW = data.cell.width - 4;
+              const maxH = Math.max(14, data.cell.height - 4);
+              const ratio = Math.min(maxW / d.w, maxH / d.h);
+              const drawW = d.w * ratio;
+              const drawH = d.h * ratio;
+              const drawX = data.cell.x + (data.cell.width - drawW) / 2;
+              const drawY = data.cell.y + (data.cell.height - drawH) / 2;
+              doc.addImage(it.manualPhoto, 'JPEG', drawX, drawY, drawW, drawH);
+            }
+          }
         }
       });
 
@@ -854,12 +954,12 @@
       doc.text(`( ${author} )`, 155, y + 22, { align: 'center' });
 
       doc.save(`Laporan_${period.replace(/[^a-zA-Z0-9_-]+/g, '_')}.pdf`);
-      showToast('PDF Diunduh', 'Laporan mingguan berhasil disimpan sebagai PDF.', 'success');
+      showToast('PDF Diunduh', 'Laporan mingguan beserta foto manual berhasil disimpan sebagai PDF.', 'success');
     }
 
     async function exportToWord() {
       if (!window.docx) return;
-      const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, BorderStyle, PageOrientation } = window.docx;
+      const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, BorderStyle, PageOrientation, ImageRun } = window.docx;
       const period = getFormattedPeriod();
       const author = document.getElementById('reportAuthor').value.trim() || '-';
       const leader = document.getElementById('reportLeader').value.trim() || '....................';
@@ -873,26 +973,52 @@
       const rows = [
         new TableRow({
           tableHeader: true,
-          children: ['No', 'Kategori Area', 'Sub-Area / Cakupan', 'Deskripsi Aktivitas'].map((h, i) =>
+          children: ['No', 'Kategori Area', 'Sub-Area / Cakupan', 'Deskripsi Aktivitas', 'Foto Manual'].map((h, i) =>
             new TableCell({
-              width: { size: [7, 23, 28, 42][i], type: WidthType.PERCENTAGE },
+              width: { size: [6, 18, 22, 34, 20][i], type: WidthType.PERCENTAGE },
               borders: border,
-              children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: h, bold: true, size: 20 })] })]
+              children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: h, bold: true, size: 19 })] })]
             })
           )
-        }),
-        ...areasData.map((it, idx) =>
-          new TableRow({
-            children: [String(idx + 1), it.category, it.subAreas.join(', '), it.activity].map((val, cIdx) =>
-              new TableCell({
-                width: { size: [7, 23, 28, 42][cIdx], type: WidthType.PERCENTAGE },
-                borders: border,
-                children: [new Paragraph({ alignment: cIdx === 0 ? AlignmentType.CENTER : AlignmentType.LEFT, children: [new TextRun({ text: val, bold: cIdx === 0 || cIdx === 1, size: 20 })] })]
-              })
-            )
-          })
-        )
+        })
       ];
+
+      for (let idx = 0; idx < areasData.length; idx++) {
+        const it = areasData[idx];
+        let photoChild;
+        if (it.manualPhoto) {
+          const base64 = it.manualPhoto.split(',')[1];
+          const bin = atob(base64);
+          const bytes = new Uint8Array(bin.length);
+          for (let k = 0; k < bin.length; k++) bytes[k] = bin.charCodeAt(k);
+          const d = await getImageDimensionsFromDataUrl(it.manualPhoto);
+          const maxW = 120, maxH = 85;
+          const ratio = Math.min(maxW / d.w, maxH / d.h);
+          photoChild = new Paragraph({
+            alignment: AlignmentType.CENTER,
+            children: [
+              new ImageRun({
+                data: bytes,
+                transformation: { width: Math.max(40, Math.round(d.w * ratio)), height: Math.max(30, Math.round(d.h * ratio)) }
+              })
+            ]
+          });
+        } else {
+          photoChild = new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: '-', size: 19 })] });
+        }
+
+        rows.push(
+          new TableRow({
+            children: [
+              new TableCell({ width: { size: 6, type: WidthType.PERCENTAGE }, borders: border, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: String(idx + 1), bold: true, size: 19 })] })] }),
+              new TableCell({ width: { size: 18, type: WidthType.PERCENTAGE }, borders: border, children: [new Paragraph({ children: [new TextRun({ text: it.category, bold: true, size: 19 })] })] }),
+              new TableCell({ width: { size: 22, type: WidthType.PERCENTAGE }, borders: border, children: [new Paragraph({ children: [new TextRun({ text: it.subAreas.join(', '), size: 19 })] })] }),
+              new TableCell({ width: { size: 34, type: WidthType.PERCENTAGE }, borders: border, children: [new Paragraph({ children: [new TextRun({ text: it.activity, size: 19 })] })] }),
+              new TableCell({ width: { size: 20, type: WidthType.PERCENTAGE }, borders: border, children: [photoChild] })
+            ]
+          })
+        );
+      }
 
       const doc = new Document({
         sections: [{
@@ -909,26 +1035,38 @@
 
       const blob = await Packer.toBlob(doc);
       saveAs(blob, `Laporan_${period.replace(/[^a-zA-Z0-9_-]+/g, '_')}.docx`);
-      showToast('Word Diunduh', 'Laporan mingguan berhasil disimpan sebagai .docx.', 'success');
+      showToast('Word Diunduh', 'Laporan mingguan beserta foto manual berhasil disimpan sebagai .docx.', 'success');
     }
 
     async function exportToExcel() {
       const workbook = new ExcelJS.Workbook();
       const sheet = workbook.addWorksheet('Laporan Mingguan');
       const period = getFormattedPeriod();
-      sheet.columns = [{ width: 8 }, { width: 26 }, { width: 36 }, { width: 56 }];
-      sheet.mergeCells('A1:D1');
+      sheet.columns = [{ width: 8 }, { width: 26 }, { width: 34 }, { width: 50 }, { width: 24 }];
+      sheet.mergeCells('A1:E1');
       sheet.getCell('A1').value = `${REPORT_TITLE_TEXT} — ${period}`;
       sheet.getCell('A1').font = { bold: true, size: 12 };
       const hdr = sheet.getRow(3);
-      hdr.values = ['No', 'Kategori Area', 'Sub-Area / Cakupan', 'Deskripsi Aktivitas'];
+      hdr.values = ['No', 'Kategori Area', 'Sub-Area / Cakupan', 'Deskripsi Aktivitas', 'Foto Manual'];
       hdr.font = { bold: true };
-      areasData.forEach((it, idx) => {
-        sheet.addRow([idx + 1, it.category, it.subAreas.join(', '), it.activity]);
-      });
+
+      for (let i = 0; i < areasData.length; i++) {
+        const it = areasData[i];
+        const row = sheet.addRow([i + 1, it.category, it.subAreas.join(', '), it.activity, it.manualPhoto ? '' : '-']);
+        if (it.manualPhoto) {
+          row.height = 75;
+          const base64 = it.manualPhoto.split(',')[1];
+          const imgId = workbook.addImage({ base64, extension: 'jpeg' });
+          sheet.addImage(imgId, {
+            tl: { col: 4.15, row: row.number - 0.85 },
+            ext: { width: 110, height: 80 }
+          });
+        }
+      }
+
       const buf = await workbook.xlsx.writeBuffer();
       saveAs(new Blob([buf]), `Laporan_${period.replace(/[^a-zA-Z0-9_-]+/g, '_')}.xlsx`);
-      showToast('Excel Diunduh', 'Laporan mingguan berhasil disimpan sebagai .xlsx.', 'success');
+      showToast('Excel Diunduh', 'Laporan mingguan beserta foto manual berhasil disimpan sebagai .xlsx.', 'success');
     }
 
     let logistikItems = [
