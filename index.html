@@ -1011,7 +1011,7 @@
     }
 
     function sanitizeFolderName(name, fallback) {
-      const cleaned = (name || '').replace(/[\\/:*?"<>|]+/g, '-').trim();
+      const cleaned = (name || '').replace(/[\/:*?"<>|]+/g, '-').trim();
       return cleaned || fallback;
     }
 
@@ -3240,8 +3240,4 @@
   </script>
 </body>
 </html>
-
-
-
-
 
