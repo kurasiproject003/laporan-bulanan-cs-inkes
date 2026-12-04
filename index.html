@@ -217,50 +217,72 @@
             </div>
           </div>
 
-          <!-- Kontrol Sinkronisasi Tanggal, Minggu (1-4) & Hari / Event -->
-          <div class="bg-white border border-slate-300 rounded-lg p-3.5 space-y-2.5">
+          <!-- Kontrol Sinkronisasi Tanggal, Minggu (1-4) & Nama Folder Drive -->
+          <div class="bg-white border border-slate-300 rounded-lg p-3.5 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="text-xs font-bold text-[#0F294A] flex items-center gap-1.5">
-                <i data-lucide="calendar-days" class="w-4 h-4 text-[#7A1420]"></i> Sinkronisasi Tanggal, Minggu (1–4) &amp; Hari / Event
+                <i data-lucide="calendar-days" class="w-4 h-4 text-[#7A1420]"></i> Pengaturan Tanggal &amp; Nama Folder Wadah Google Drive
               </span>
-              <button type="button" onclick="syncScheduleFromDateInput(true)" class="bg-slate-100 hover:bg-slate-200 text-[#0F294A] border border-slate-300 text-[11px] font-semibold px-2.5 py-1 rounded-md transition">
-                Ikuti Tanggal Otomatis
-              </button>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="resetToTodayDate()" class="bg-[#0F294A] hover:bg-[#08182E] text-white text-[11px] font-semibold px-2.5 py-1 rounded-md transition flex items-center gap-1">
+                  <i data-lucide="rotate-ccw" class="w-3 h-3 text-[#F5C84C]"></i> Ikuti Tanggal Hari Ini (Otomatis)
+                </button>
+              </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label for="uploadTargetDate" class="block text-[11px] font-semibold text-slate-700 mb-1">Tanggal Dokumentasi (Manual / Kalender)</label>
-                <input type="date" id="uploadTargetDate" onchange="syncScheduleFromDateInput(true)" class="w-full text-xs bg-white border border-slate-300 rounded-lg px-3 py-2 text-[#0F294A] font-semibold focus:ring-2 focus:ring-[#0F294A] focus:outline-none" />
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+              <div class="sm:col-span-4">
+                <label for="uploadTargetDate" class="block text-[11px] font-semibold text-slate-700 mb-1">1. Pilih / Ubah Tanggal Dokumentasi</label>
+                <input type="date" id="uploadTargetDate" onchange="syncScheduleFromDateInput(true)" class="w-full text-xs bg-white border border-slate-300 rounded-lg px-3 py-2 text-[#0F294A] font-bold focus:ring-2 focus:ring-[#0F294A] focus:outline-none" />
               </div>
-              <div>
-                <label for="uploadWeekFolder" class="block text-[11px] font-semibold text-slate-700 mb-1">Subfolder 1 (Minggu 1–4)</label>
-                <select id="uploadWeekFolder" onchange="onManualFolderDropdownChange()" class="w-full text-xs bg-white border border-slate-300 rounded-lg px-3 py-2 text-[#0F294A] font-semibold focus:ring-2 focus:ring-[#0F294A] focus:outline-none">
-                  <option value="MINGGU-1">MINGGU-1</option>
-                  <option value="MINGGU-2">MINGGU-2</option>
-                  <option value="MINGGU-3">MINGGU-3</option>
-                  <option value="MINGGU-4">MINGGU-4</option>
-                </select>
+              <div class="sm:col-span-3">
+                <label for="uploadWeekFolder" class="block text-[11px] font-semibold text-slate-700 mb-1">2. Subfolder Minggu (Bisa Diedit)</label>
+                <input type="text" id="uploadWeekFolder" list="weekFolderOptions" oninput="onManualFolderInputChange()" onchange="onManualFolderInputChange()" placeholder="MINGGU-1" class="w-full text-xs bg-white border border-slate-300 rounded-lg px-3 py-2 text-[#0F294A] font-bold focus:ring-2 focus:ring-[#0F294A] focus:outline-none" />
+                <datalist id="weekFolderOptions">
+                  <option value="MINGGU-1"></option>
+                  <option value="MINGGU-2"></option>
+                  <option value="MINGGU-3"></option>
+                  <option value="MINGGU-4"></option>
+                </datalist>
               </div>
-              <div>
-                <label for="uploadDayFolder" class="block text-[11px] font-semibold text-slate-700 mb-1">Subfolder 2 (Hari / Event)</label>
-                <select id="uploadDayFolder" onchange="onManualFolderDropdownChange()" class="w-full text-xs bg-white border border-slate-300 rounded-lg px-3 py-2 text-[#0F294A] font-semibold focus:ring-2 focus:ring-[#0F294A] focus:outline-none">
-                  <option value="SENIN">SENIN</option>
-                  <option value="SELASA">SELASA</option>
-                  <option value="RABU">RABU</option>
-                  <option value="KAMIS">KAMIS</option>
-                  <option value="JUMAT">JUMAT</option>
-                  <option value="SABTU">SABTU</option>
-                  <option value="MINGGU">MINGGU</option>
-                  <option value="EVENT">EVENT</option>
-                </select>
+              <div class="sm:col-span-5">
+                <label for="uploadDayFolder" class="block text-[11px] font-semibold text-slate-700 mb-1">3. Nama Folder Tanggal / Hari / Event (Bisa Diedit)</label>
+                <input type="text" id="uploadDayFolder" list="dayFolderOptions" oninput="onManualFolderInputChange()" onchange="onManualFolderInputChange()" placeholder="Contoh: 04-12-2026 (JUMAT)" class="w-full text-xs bg-white border border-slate-300 rounded-lg px-3 py-2 text-[#7A1420] font-bold focus:ring-2 focus:ring-[#0F294A] focus:outline-none" />
+                <datalist id="dayFolderOptions">
+                  <option value="SENIN"></option>
+                  <option value="SELASA"></option>
+                  <option value="RABU"></option>
+                  <option value="KAMIS"></option>
+                  <option value="JUMAT"></option>
+                  <option value="SABTU"></option>
+                  <option value="MINGGU"></option>
+                  <option value="EVENT"></option>
+                </datalist>
               </div>
+            </div>
+
+            <!-- Pilihan Cepat Format Nama Folder Tanggal -->
+            <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+              <span class="text-[11px] font-semibold text-slate-600 mr-1">Format Cepat Nama Folder:</span>
+              <button type="button" onclick="applyFolderFormatPreset('date_day')" class="bg-slate-100 hover:bg-slate-200 text-[#0F294A] border border-slate-300 text-[10.5px] font-semibold px-2 py-0.5 rounded transition">
+                Tanggal &amp; Hari (<span id="presetDateDayLabel">04-12-2026 (JUMAT)</span>)
+              </button>
+              <button type="button" onclick="applyFolderFormatPreset('date_only')" class="bg-slate-100 hover:bg-slate-200 text-[#0F294A] border border-slate-300 text-[10.5px] font-semibold px-2 py-0.5 rounded transition">
+                Tanggal Saja (<span id="presetDateOnlyLabel">04-12-2026</span>)
+              </button>
+              <button type="button" onclick="applyFolderFormatPreset('day_only')" class="bg-slate-100 hover:bg-slate-200 text-[#0F294A] border border-slate-300 text-[10.5px] font-semibold px-2 py-0.5 rounded transition">
+                Hari Saja (<span id="presetDayOnlyLabel">JUMAT</span>)
+              </button>
+              <button type="button" onclick="applyFolderFormatPreset('event')" class="bg-slate-100 hover:bg-slate-200 text-[#7A1420] border border-slate-300 text-[10.5px] font-semibold px-2 py-0.5 rounded transition">
+                EVENT (<span id="presetEventLabel">EVENT 04-12-2026</span>)
+              </button>
             </div>
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <span class="text-[11px] text-slate-600">
-              Arsip Google Drive tersusun otomatis (<code id="previewSyncDateLabel">Hari, Tanggal</code>): <code>Folder Induk</code> &rarr; <code id="previewWeekFolder">MINGGU-1</code> &rarr; <code id="previewDayFolder">SENIN</code>.
+            <span class="text-[11px] text-slate-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-md">
+              <strong>Tujuan Folder Upload Drive (<span id="previewSyncDateLabel">Jumat, 04-12-2026</span>):</strong>
+              <code>Folder Induk</code> &rarr; <code id="previewWeekFolder" class="font-bold text-[#0F294A]">MINGGU-1</code> &rarr; <code id="previewDayFolder" class="font-bold text-[#7A1420]">04-12-2026 (JUMAT)</code> &rarr; <code>[Kategori Area]</code>
             </span>
             <div class="flex items-center gap-2">
               <button type="button" onclick="applyRootLinkToEmpty()" class="bg-[#0F294A] hover:bg-[#08182E] text-white text-[11px] font-semibold px-3 py-1.5 rounded-md transition">
@@ -287,7 +309,7 @@
       <div class="p-5">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <p class="text-xs text-slate-600 leading-relaxed max-w-3xl">
-            Pilih beberapa foto dokumentasi kebersihan sekaligus dari galeri perangkat atau berkas <code>.zip</code>. Sistem memasang <strong>1 foto sampel per area</strong> pada rekap mingguan, dan seluruh foto otomatis dikirim ke Google Drive pada jalur <strong>Folder Induk &rarr; MINGGU-1..MINGGU-4 &rarr; SENIN..MINGGU / EVENT</strong>.
+            Pilih beberapa foto dokumentasi kebersihan sekaligus dari galeri perangkat atau berkas <code>.zip</code>. Sistem memasang <strong>1 foto sampel per area</strong> pada rekap mingguan, dan seluruh foto otomatis dikirim ke Google Drive pada jalur <strong>Folder Induk &rarr; Subfolder Minggu &rarr; Nama Folder Tanggal/Hari (sesuai pengaturan di atas)</strong>.
           </p>
           <div class="flex flex-wrap items-center gap-2.5 shrink-0">
             <input type="file" id="batchUploadInput" accept="image/*" multiple class="hidden" onchange="handleBatchUpload(event)" />
@@ -931,6 +953,7 @@
     }
 
     let isManualFolderOverride = false;
+    let folderFormatStyle = localStorage.getItem('cs_inkes_folder_fmt_v1') || 'date_day';
 
     function formatTodayWIBISO() {
       const parts = new Intl.DateTimeFormat('en-CA', {
@@ -942,6 +965,13 @@
       const map = {};
       parts.forEach(p => { map[p.type] = p.value; });
       return `${map.year}-${map.month}-${map.day}`;
+    }
+
+    function formatDayFolderByStyle(derived, style) {
+      if (style === 'date_only') return derived.ddmmyyyy;
+      if (style === 'day_only') return derived.dayUpper;
+      if (style === 'event') return `EVENT ${derived.ddmmyyyy}`;
+      return `${derived.ddmmyyyy} (${derived.dayUpper})`;
     }
 
     function computeScheduleFromISO(isoStr) {
@@ -965,14 +995,24 @@
 
       const dd = String(d).padStart(2, '0');
       const mm = String(m).padStart(2, '0');
+      const ddmmyyyy = `${dd}-${mm}-${y}`;
+      const dayUpper = namaHariUpper[dayIdx];
 
-      return {
+      const base = {
         selectedDate: cleanISO,
+        ddmmyyyy,
+        dayUpper,
         monthYearLabel: `${namaBulan[m - 1]} ${y}`,
-        humanDateLabel: `${namaHariTitle[dayIdx]}, ${dd}-${mm}-${y}`,
-        weekFolder: `MINGGU-${weekNum}`,
-        dayFolder: namaHariUpper[dayIdx]
+        humanDateLabel: `${namaHariTitle[dayIdx]}, ${ddmmyyyy}`,
+        weekFolder: `MINGGU-${weekNum}`
       };
+      base.dayFolder = formatDayFolderByStyle(base, folderFormatStyle);
+      return base;
+    }
+
+    function sanitizeFolderName(name, fallback) {
+      const cleaned = (name || '').replace(/[\\/:*?"<>|]+/g, '-').trim();
+      return cleaned || fallback;
     }
 
     function getAutoDriveFolderHierarchy() {
@@ -985,9 +1025,20 @@
         selectedDate: derived.selectedDate,
         monthYearLabel: derived.monthYearLabel,
         humanDateLabel: derived.humanDateLabel,
-        weekFolder: (weekEl && weekEl.value) ? weekEl.value : derived.weekFolder,
-        dayFolder: (dayEl && dayEl.value) ? dayEl.value : derived.dayFolder
+        weekFolder: sanitizeFolderName(weekEl ? weekEl.value : '', derived.weekFolder),
+        dayFolder: sanitizeFolderName(dayEl ? dayEl.value : '', derived.dayFolder)
       };
+    }
+
+    function updatePresetLabels(derived) {
+      const p1 = document.getElementById('presetDateDayLabel');
+      const p2 = document.getElementById('presetDateOnlyLabel');
+      const p3 = document.getElementById('presetDayOnlyLabel');
+      const p4 = document.getElementById('presetEventLabel');
+      if (p1) p1.textContent = `${derived.ddmmyyyy} (${derived.dayUpper})`;
+      if (p2) p2.textContent = derived.ddmmyyyy;
+      if (p3) p3.textContent = derived.dayUpper;
+      if (p4) p4.textContent = `EVENT ${derived.ddmmyyyy}`;
     }
 
     function updateDriveFolderPreviewBadge() {
@@ -1001,8 +1052,30 @@
     }
 
     function formatWeeklyPeriodText(weekCode, monthYearLabel) {
-      const num = (weekCode || 'MINGGU-1').replace('MINGGU-', '');
+      const num = (weekCode || 'MINGGU-1').replace(/[^0-9]/g, '') || '1';
       return `Minggu ke-${num} (${weekCode || 'MINGGU-1'}) — ${monthYearLabel}`;
+    }
+
+    function applyFolderFormatPreset(style) {
+      folderFormatStyle = style;
+      localStorage.setItem('cs_inkes_folder_fmt_v1', style);
+      const dateEl = document.getElementById('uploadTargetDate');
+      const dayEl = document.getElementById('uploadDayFolder');
+      const derived = computeScheduleFromISO(dateEl ? dateEl.value : formatTodayWIBISO());
+      const formatted = formatDayFolderByStyle(derived, style);
+      if (dayEl) dayEl.value = formatted;
+      isManualFolderOverride = false;
+      updateDriveFolderPreviewBadge();
+      showToast('Format Folder Diperbarui', `Nama folder tujuan Drive diatur menjadi: "${formatted}"`, 'success');
+    }
+
+    function resetToTodayDate() {
+      const dateEl = document.getElementById('uploadTargetDate');
+      if (dateEl) dateEl.value = formatTodayWIBISO();
+      isManualFolderOverride = false;
+      syncScheduleFromDateInput(true);
+      const info = getAutoDriveFolderHierarchy();
+      showToast('Mengikuti Tanggal Hari Ini', `Tanggal diset ke ${info.humanDateLabel} (${info.weekFolder} / ${info.dayFolder}).`, 'success');
     }
 
     function onReportWeekChange() {
@@ -1032,24 +1105,25 @@
         dateEl.value = formatTodayWIBISO();
       }
       const derived = computeScheduleFromISO(dateEl ? dateEl.value : formatTodayWIBISO());
+      updatePresetLabels(derived);
 
       if (forceSync || !isManualFolderOverride) {
         if (weekEl) weekEl.value = derived.weekFolder;
-        if (repWeekEl) repWeekEl.value = derived.weekFolder;
+        if (repWeekEl && ['MINGGU-1', 'MINGGU-2', 'MINGGU-3', 'MINGGU-4'].includes(derived.weekFolder)) {
+          repWeekEl.value = derived.weekFolder;
+        }
         if (dayEl) dayEl.value = derived.dayFolder;
         isManualFolderOverride = false;
-      } else if (repWeekEl && weekEl) {
-        repWeekEl.value = weekEl.value;
       }
 
-      const activeWeek = (weekEl && weekEl.value) ? weekEl.value : derived.weekFolder;
+      const activeWeek = (weekEl && weekEl.value.trim()) ? weekEl.value.trim() : derived.weekFolder;
       if (periodEl && forceSync) {
         periodEl.value = formatWeeklyPeriodText(activeWeek, derived.monthYearLabel);
       }
       updateDriveFolderPreviewBadge();
     }
 
-    function onManualFolderDropdownChange() {
+    function onManualFolderInputChange() {
       const weekEl = document.getElementById('uploadWeekFolder');
       const repWeekEl = document.getElementById('reportWeekSelect');
       const periodEl = document.getElementById('reportPeriod');
@@ -1057,9 +1131,12 @@
       const derived = computeScheduleFromISO(dateEl ? dateEl.value : formatTodayWIBISO());
 
       isManualFolderOverride = true;
-      if (repWeekEl && weekEl) repWeekEl.value = weekEl.value;
-      if (periodEl && weekEl) {
-        periodEl.value = formatWeeklyPeriodText(weekEl.value, derived.monthYearLabel);
+      const typedWeek = (weekEl && weekEl.value.trim()) ? weekEl.value.trim() : derived.weekFolder;
+      if (repWeekEl && ['MINGGU-1', 'MINGGU-2', 'MINGGU-3', 'MINGGU-4'].includes(typedWeek)) {
+        repWeekEl.value = typedWeek;
+      }
+      if (periodEl) {
+        periodEl.value = formatWeeklyPeriodText(typedWeek, derived.monthYearLabel);
       }
       updateDriveFolderPreviewBadge();
     }
