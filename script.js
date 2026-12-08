@@ -3,7 +3,7 @@ const BULAN_INDO = [
     'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
   ];
 
-    const DEFAULT_AREAS = [
+  const DEFAULT_AREAS = [
     { name: 'Area Umum Dalam', status: 'Toilet, Perpustakaan, Mushola, Koridor, Lobi, Lift', catatan: 'Penyapuan dan pengepelan lantai rutin, sanitasi serta pengisian ulang perlengkapan toilet, pembersihan kaca lobi/koridor, dan perawatan mushola, perpustakaan, & lift.' },
     { name: 'Area Umum Luar', status: 'Parkiran, Halaman, Taman, Teras, TPS Basement 2', catatan: 'Penyapuan area parkir dan halaman kampus, pembersihan guguran daun di taman, serta penyapuan dan pengepelan area teras, membuang sampah ke TPS basement 2.' },
     { name: 'Ruangan Kantor', status: 'Ruang Dosen, Ruang TU/Administrasi/Tendik, Ruang Laboratorium', catatan: 'Dusting meja kerja dosen dan staf tendik, pengosongan tempat sampah, pengepelan lantai, serta pembersihan steril meja praktikum laboratorium.' },
@@ -56,7 +56,7 @@ const BULAN_INDO = [
         logoKananDataUrl = dataUrl;
         document.getElementById('previewLogoKanan').src = dataUrl;
         document.getElementById('webHeaderLogo').src = dataUrl;
-        document.getElementById('statusLogoKanan').innerHTML = `Logo Kanan: <b style="color:var(--success)">✓ ${path}</b>`;
+        document.getElementById('statusLogoKanan').innerHTML = `Logo Kanan: <b style="color:var(--success)">âœ“ ${path}</b>`;
         break;
       } catch (_) {}
     }
@@ -77,7 +77,7 @@ const BULAN_INDO = [
         const dataUrl = await urlToDataUrl(encodeURI(path));
         logoKiriDataUrl = dataUrl;
         document.getElementById('previewLogoKiri').src = dataUrl;
-        document.getElementById('statusLogoKiri').innerHTML = `Logo Kiri: <b style="color:var(--success)">✓ ${path}</b>`;
+        document.getElementById('statusLogoKiri').innerHTML = `Logo Kiri: <b style="color:var(--success)">âœ“ ${path}</b>`;
         break;
       } catch (_) {}
     }
@@ -93,12 +93,12 @@ const BULAN_INDO = [
     if (side === 'kiri') {
       logoKiriDataUrl = dataUrl;
       document.getElementById('previewLogoKiri').src = dataUrl;
-      document.getElementById('statusLogoKiri').innerHTML = `Logo Kiri: <b style="color:var(--success)">✓ ${escapeHtml(file.name)}</b>`;
+      document.getElementById('statusLogoKiri').innerHTML = `Logo Kiri: <b style="color:var(--success)">âœ“ ${escapeHtml(file.name)}</b>`;
     } else {
       logoKananDataUrl = dataUrl;
       document.getElementById('previewLogoKanan').src = dataUrl;
       document.getElementById('webHeaderLogo').src = dataUrl;
-      document.getElementById('statusLogoKanan').innerHTML = `Logo Kanan: <b style="color:var(--success)">✓ ${escapeHtml(file.name)}</b>`;
+      document.getElementById('statusLogoKanan').innerHTML = `Logo Kanan: <b style="color:var(--success)">âœ“ ${escapeHtml(file.name)}</b>`;
     }
   }
 
@@ -240,13 +240,8 @@ const BULAN_INDO = [
             <input type="text" value="${escapeHtml(area.name)}" onchange="areas[${idx}].name = this.value" />
           </div>
           <div class="form-group">
-            <label>Status Kebersihan</label>
-            <select onchange="areas[${idx}].status = this.value">
-              <option value="Bersih & Terawat" ${area.status === 'Bersih & Terawat' ? 'selected' : ''}>Bersih &amp; Terawat</option>
-              <option value="Bersih & Higienis" ${area.status === 'Bersih & Higienis' ? 'selected' : ''}>Bersih &amp; Higienis</option>
-              <option value="Bersih & Rapi" ${area.status === 'Bersih & Rapi' ? 'selected' : ''}>Bersih &amp; Rapi</option>
-              <option value="Perlu Tindak Lanjut" ${area.status === 'Perlu Tindak Lanjut' ? 'selected' : ''}>Perlu Tindak Lanjut</option>
-            </select>
+            <label>Sub-Area / Cakupan</label>
+            <input type="text" value="${escapeHtml(area.status)}" onchange="areas[${idx}].status = this.value" />
           </div>
           <div class="form-group">
             <label>Keterangan Kegiatan</label>
@@ -256,7 +251,7 @@ const BULAN_INDO = [
         <div class="photo-grid">
           ${area.photos.map((p, pIdx) => `
             <div class="photo-card">
-              <img src="${p.dataUrl}" alt="${escapeHtml(p.name)}" />
+              <img src="${p.dataUrl}" alt="${escapeHtml(p.name)}" style="cursor:zoom-in;" title="Klik untuk perbesar / zoom" onclick="openPhotoZoomModal(areas[${idx}].photos[${pIdx}].dataUrl, areas[${idx}].photos[${pIdx}].name)" />
               <button type="button" class="del-photo" title="Hapus foto" onclick="removeAreaPhoto(${idx}, ${pIdx})">&times;</button>
               <div class="photo-caption">${escapeHtml(p.name)}</div>
             </div>
@@ -270,7 +265,7 @@ const BULAN_INDO = [
   function addArea() {
     const nama = prompt('Masukkan nama area baru:', 'Area Tambahan');
     if (!nama || !nama.trim()) return;
-    areas.push({ name: nama.trim(), status: 'Bersih & Terawat', catatan: 'Pembersihan rutin.', photos: [] });
+    areas.push({ name: nama.trim(), status: 'Sub-area tambahan', catatan: 'Pembersihan rutin.', photos: [] });
     renderAreas();
   }
 
@@ -404,7 +399,7 @@ const BULAN_INDO = [
           successCount++;
           const line = document.createElement('div');
           line.className = 'log-ok';
-          line.textContent = `✓ ${item.name} -> "${result.weekFolder || weekFolder}" / "${result.folderName}"`;
+          line.textContent = `âœ“ ${item.name} -> "${result.weekFolder || weekFolder}" / "${result.folderName}"`;
           log.appendChild(line);
         } else {
           throw new Error(result.message || 'Gagal upload');
@@ -412,7 +407,7 @@ const BULAN_INDO = [
       } catch (err) {
         const line = document.createElement('div');
         line.className = 'log-err';
-        line.textContent = `✗ ${item.name} -> Gagal: ${err.message || err}`;
+        line.textContent = `âœ— ${item.name} -> Gagal: ${err.message || err}`;
         log.appendChild(line);
       }
       log.scrollTop = log.scrollHeight;
@@ -464,7 +459,7 @@ const BULAN_INDO = [
         <div class="photo-grid">
           ${item.photos.map((p, pIdx) => `
             <div class="photo-card">
-              <img src="${p.dataUrl}" alt="${escapeHtml(p.name)}" />
+              <img src="${p.dataUrl}" alt="${escapeHtml(p.name)}" style="cursor:zoom-in;" title="Klik untuk perbesar / zoom" onclick="openPhotoZoomModal(barangAjuan[${idx}].photos[${pIdx}].dataUrl, barangAjuan[${idx}].photos[${pIdx}].name)" />
               <button type="button" class="del-photo" title="Hapus foto barang" onclick="removeBarangPhoto(${idx}, ${pIdx})">&times;</button>
               <div class="photo-caption">${escapeHtml(p.name)}</div>
             </div>
@@ -529,14 +524,13 @@ const BULAN_INDO = [
     return 'JPEG';
   }
 
-  // ==================== EKSPOR TAB 1: LAPORAN MINGGUAN (SESUAI GAMBAR 2) ====================
+  // ==================== EKSPOR TAB 1: LAPORAN MINGGUAN ====================
   async function exportExcel() {
     const wb = new ExcelJS.Workbook();
     const ws = wb.addWorksheet('Laporan Mingguan');
     const unit = document.getElementById('unitKerja').value;
     const week = document.getElementById('weekFolder').value;
     const periodeTeks = formatPeriodeTanpaKurung(document.getElementById('periodeLabel').value);
-    const docDate = formatHariTanggal(document.getElementById('docDate').value);
     const pelapor = document.getElementById('petugasPelapor').value;
     const parentUrl = document.getElementById('parentFolderUrl').value.trim();
 
@@ -556,14 +550,13 @@ const BULAN_INDO = [
     ws.addRow(['Mengetahui, Pimpinan / Kepala Bagian', '', '', '', `Dibuat oleh, Koordinator CS-INKES (${pelapor})`]);
 
     ws.columns = [
-      { width: 6 }, { width: 26 }, { width: 22 }, { width: 48 }, { width: 22 }
+      { width: 6 }, { width: 26 }, { width: 34 }, { width: 48 }, { width: 22 }
     ];
 
     const buf = await wb.xlsx.writeBuffer();
     saveAs(new Blob([buf]), `Laporan_Kebersihan_${week.replace(/\s+/g, '_')}.xlsx`);
   }
 
-  // Tata letak PDF Laporan Mingguan mengikuti gaya Gambar 2 (Kop tengah rapi, link arsip Drive, tabel ber-grid dengan thumbnail foto di kolom kanan, dan tanda tangan kiri/kanan di bawah)
   function exportPDF() {
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF();
@@ -574,23 +567,20 @@ const BULAN_INDO = [
     const unit = document.getElementById('unitKerja').value;
     const week = document.getElementById('weekFolder').value;
     const periodeTeks = formatPeriodeTanpaKurung(document.getElementById('periodeLabel').value);
-    const docDate = formatHariTanggal(document.getElementById('docDate').value);
     const pelapor = document.getElementById('petugasPelapor').value;
     const parentUrl = document.getElementById('parentFolderUrl').value.trim();
 
-    // Logo Kiri & Kanan
     if (logoKiriDataUrl) {
       try {
-        doc.addImage(logoKiriDataUrl, getImageFormatForPdf(logoKiriDataUrl), margin, 10, 22, 22);
+        doc.addImage(logoKiriDataUrl, getImageFormatForPdf(logoKiriDataUrl), margin, 11, 17, 17);
       } catch (_) {}
     }
     if (logoKananDataUrl) {
       try {
-        doc.addImage(logoKananDataUrl, getImageFormatForPdf(logoKananDataUrl), pageWidth - margin - 22, 10, 22, 22);
+        doc.addImage(logoKananDataUrl, getImageFormatForPdf(logoKananDataUrl), pageWidth - margin - 17, 11, 17, 17);
       } catch (_) {}
     }
 
-    // Judul Tengah seperti Gambar 2
     doc.setFont(undefined, 'bold');
     doc.setFontSize(12);
     doc.text('LAPORAN MINGGUAN KEBERSIHAN (CS-INKES)', pageWidth / 2, 16, { align: 'center' });
@@ -649,8 +639,8 @@ const BULAN_INDO = [
       columnStyles: {
         0: { cellWidth: 10, halign: 'center' },
         1: { cellWidth: 34, fontStyle: 'bold' },
-        2: { cellWidth: 30 },
-        3: { cellWidth: usableWidth - 10 - 34 - 30 - 34 },
+        2: { cellWidth: 34 },
+        3: { cellWidth: usableWidth - 10 - 34 - 34 - 34 },
         4: { cellWidth: 34, halign: 'center' }
       },
       head: [['No', 'Kategori Area', 'Sub-Area / Cakupan', 'Deskripsi Aktivitas', 'Contoh Foto (1 Sampel)']],
@@ -684,7 +674,6 @@ const BULAN_INDO = [
       }
     });
 
-    // Blok Tanda Tangan Kiri & Kanan seperti Gambar 2
     let sigY = doc.lastAutoTable.finalY + 14;
     if (sigY > 248) {
       doc.addPage();
@@ -708,13 +697,10 @@ const BULAN_INDO = [
     doc.save(`Laporan_Kebersihan_${week.replace(/\s+/g, '_')}.pdf`);
   }
 
-  // Ekspor Word Laporan Mingguan mengikuti struktur Gambar 2
   async function exportWord() {
     const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, ImageRun, AlignmentType, BorderStyle } = window.docx;
-    const unit = document.getElementById('unitKerja').value;
     const week = document.getElementById('weekFolder').value;
     const periodeTeks = formatPeriodeTanpaKurung(document.getElementById('periodeLabel').value);
-    const docDate = formatHariTanggal(document.getElementById('docDate').value);
     const pelapor = document.getElementById('petugasPelapor').value;
     const parentUrl = document.getElementById('parentFolderUrl').value.trim();
 
@@ -730,7 +716,7 @@ const BULAN_INDO = [
     const headerRow = new TableRow({
       tableHeader: true,
       children: ['No', 'Kategori Area', 'Sub-Area / Cakupan', 'Deskripsi Aktivitas', 'Contoh Foto (1 Sampel)'].map((t, idx) => {
-        const widths = [7, 22, 18, 35, 18];
+        const widths = [7, 21, 21, 33, 18];
         return new TableCell({
           width: { size: widths[idx], type: WidthType.PERCENTAGE },
           borders: cellBorders,
@@ -761,7 +747,7 @@ const BULAN_INDO = [
       }
 
       const cellTexts = [String(i + 1), a.name || '-', a.status || '-', a.catatan || '-'];
-      const widths = [7, 22, 18, 35, 18];
+      const widths = [7, 21, 21, 33, 18];
       const textCells = cellTexts.map((txt, cIdx) => new TableCell({
         width: { size: widths[cIdx], type: WidthType.PERCENTAGE },
         borders: cellBorders,
@@ -835,7 +821,7 @@ const BULAN_INDO = [
     saveAs(blob, `Laporan_Kebersihan_${week.replace(/\s+/g, '_')}.docx`);
   }
 
-  // ==================== EKSPOR TAB 2: SURAT PENGAJUAN (DISESUAIKAN GAYA GAMBAR 2) ====================
+  // ==================== EKSPOR TAB 2: SURAT PENGAJUAN ====================
   function buildWordKopTable(Document, Table, TableRow, TableCell, Paragraph, TextRun, ImageRun, WidthType, AlignmentType, BorderStyle, subTitle, extraSubline) {
     const noBorder = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' };
     const bottomDouble = { style: BorderStyle.DOUBLE, size: 12, color: '1E293B' };
@@ -845,7 +831,7 @@ const BULAN_INDO = [
       try {
         leftCellChildren.push(new Paragraph({
           alignment: AlignmentType.CENTER,
-          children: [new ImageRun({ data: dataUrlToUint8Array(logoKiriDataUrl), transformation: { width: 62, height: 62 } })]
+          children: [new ImageRun({ data: dataUrlToUint8Array(logoKiriDataUrl), transformation: { width: 48, height: 48 } })]
         }));
       } catch (_) {}
     }
@@ -856,7 +842,7 @@ const BULAN_INDO = [
       try {
         rightCellChildren.push(new Paragraph({
           alignment: AlignmentType.CENTER,
-          children: [new ImageRun({ data: dataUrlToUint8Array(logoKananDataUrl), transformation: { width: 62, height: 62 } })]
+          children: [new ImageRun({ data: dataUrlToUint8Array(logoKananDataUrl), transformation: { width: 48, height: 48 } })]
         }));
       } catch (_) {}
     }
@@ -920,12 +906,11 @@ const BULAN_INDO = [
     const pemohon = document.getElementById('pemohonAjuan').value;
     const mengetahui = document.getElementById('mengetahuiAjuan').value;
 
-    // Kop Surat Logo Kiri & Kanan
     if (logoKiriDataUrl) {
-      try { doc.addImage(logoKiriDataUrl, getImageFormatForPdf(logoKiriDataUrl), margin, 10, 22, 22); } catch (_) {}
+      try { doc.addImage(logoKiriDataUrl, getImageFormatForPdf(logoKiriDataUrl), margin, 11, 17, 17); } catch (_) {}
     }
     if (logoKananDataUrl) {
-      try { doc.addImage(logoKananDataUrl, getImageFormatForPdf(logoKananDataUrl), pageWidth - margin - 22, 10, 22, 22); } catch (_) {}
+      try { doc.addImage(logoKananDataUrl, getImageFormatForPdf(logoKananDataUrl), pageWidth - margin - 17, 11, 17, 17); } catch (_) {}
     }
 
     doc.setFont(undefined, 'bold');
@@ -959,13 +944,11 @@ const BULAN_INDO = [
     doc.text(pembukaLines, margin, y);
     y += pembukaLines.length * 4.2 + 3;
 
-    // Tabel ber-grid bergaya Gambar 2 dengan kolom Foto Barang di kanan
     const bodyRows = barangAjuan.map((b, i) => [
       String(i + 1),
       b.nama || '-',
       `${b.jumlah} ${b.satuan}`,
-      `${b.spesifikasi || '-'}
-(${b.keterangan || '-'})`,
+      `${b.spesifikasi || '-'}\n(${b.keterangan || '-'})`,
       ''
     ]);
 
@@ -1045,7 +1028,6 @@ const BULAN_INDO = [
     doc.setFont(undefined, 'bold');
     doc.text(`( ${pemohon || 'Khusnul Adim'} )`, pageWidth - margin - 32, y, { align: 'center' });
 
-    // Jika ada foto tambahan (lebih dari 1 foto per item), tampilkan di halaman lampiran
     const extraPhotos = barangAjuan.filter(b => b.photos && b.photos.length > 1);
     if (extraPhotos.length > 0) {
       doc.addPage();
@@ -1249,5 +1231,73 @@ const BULAN_INDO = [
     saveAs(new Blob([buf]), `Pengajuan_Barang_${nomor.replace(/[^a-zA-Z0-9_-]+/g, '_')}.xlsx`);
   }
 
-  init();
+  // ==================== MODAL PREVIEW & ZOOM FOTO ====================
+  let currentZoomScale = 1;
 
+  function ensurePhotoZoomModal() {
+    if (document.getElementById('photoZoomModal')) return;
+    const modal = document.createElement('div');
+    modal.id = 'photoZoomModal';
+    modal.style.cssText = 'display:none; position:fixed; inset:0; z-index:9999; background:rgba(15,23,42,0.88); flex-direction:column; align-items:center; justify-content:center; padding:16px;';
+    modal.innerHTML = `
+      <div style="display:flex; gap:8px; align-items:center; justify-content:space-between; width:100%; max-width:960px; margin-bottom:10px; color:#fff; flex-wrap:wrap;">
+        <div id="photoZoomTitle" style="font-size:0.88rem; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:55%;">Preview Foto</div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button type="button" id="btnZoomOut" style="padding:6px 12px; border:none; border-radius:6px; background:#334155; color:#fff; font-weight:700; cursor:pointer;">- Zoom Out</button>
+          <span id="photoZoomLevel" style="font-size:0.82rem; min-width:48px; text-align:center;">100%</span>
+          <button type="button" id="btnZoomIn" style="padding:6px 12px; border:none; border-radius:6px; background:#2563eb; color:#fff; font-weight:700; cursor:pointer;">+ Zoom In</button>
+          <button type="button" id="btnZoomReset" style="padding:6px 10px; border:none; border-radius:6px; background:#475569; color:#fff; font-size:0.8rem; cursor:pointer;">Reset</button>
+          <button type="button" id="btnZoomClose" style="padding:6px 12px; border:none; border-radius:6px; background:#dc2626; color:#fff; font-weight:700; cursor:pointer;">Tutup &times;</button>
+        </div>
+      </div>
+      <div id="photoZoomViewport" style="width:100%; max-width:960px; height:76vh; overflow:auto; display:flex; align-items:center; justify-content:center; border:1px solid rgba(255,255,255,0.2); border-radius:10px; background:#0f172a; touch-action:pinch-zoom;">
+        <img id="photoZoomImg" src="" alt="Zoom Preview" style="max-width:100%; max-height:100%; object-fit:contain; transform-origin:center center; transition:transform 0.15s ease; cursor:zoom-in;" />
+      </div>
+    `;
+    document.body.appendChild(modal);
+
+    document.getElementById('btnZoomIn').onclick = () => setPhotoZoom(currentZoomScale + 0.35);
+    document.getElementById('btnZoomOut').onclick = () => setPhotoZoom(currentZoomScale - 0.35);
+    document.getElementById('btnZoomReset').onclick = () => setPhotoZoom(1);
+    document.getElementById('btnZoomClose').onclick = closePhotoZoomModal;
+    document.getElementById('photoZoomImg').onclick = () => {
+      setPhotoZoom(currentZoomScale > 1 ? 1 : 2);
+    };
+    modal.onclick = (e) => {
+      if (e.target === modal) closePhotoZoomModal();
+    };
+    document.getElementById('photoZoomViewport').addEventListener('wheel', (e) => {
+      e.preventDefault();
+      setPhotoZoom(currentZoomScale + (e.deltaY < 0 ? 0.2 : -0.2));
+    }, { passive: false });
+  }
+
+  function setPhotoZoom(scale) {
+    currentZoomScale = Math.min(4, Math.max(0.5, Number(scale.toFixed(2))));
+    const img = document.getElementById('photoZoomImg');
+    const lbl = document.getElementById('photoZoomLevel');
+    if (img) {
+      img.style.transform = `scale(${currentZoomScale})`;
+      img.style.cursor = currentZoomScale > 1 ? 'zoom-out' : 'zoom-in';
+    }
+    if (lbl) lbl.textContent = `${Math.round(currentZoomScale * 100)}%`;
+  }
+
+  function openPhotoZoomModal(dataUrl, title) {
+    if (!dataUrl) return;
+    ensurePhotoZoomModal();
+    const modal = document.getElementById('photoZoomModal');
+    const img = document.getElementById('photoZoomImg');
+    const titleEl = document.getElementById('photoZoomTitle');
+    img.src = dataUrl;
+    titleEl.textContent = title || 'Preview Foto';
+    setPhotoZoom(1);
+    modal.style.display = 'flex';
+  }
+
+  function closePhotoZoomModal() {
+    const modal = document.getElementById('photoZoomModal');
+    if (modal) modal.style.display = 'none';
+  }
+
+  init();
