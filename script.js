@@ -3,11 +3,11 @@ const BULAN_INDO = [
     'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
   ];
 
-  const DEFAULT_AREAS = [
-    { name: 'Area Umum Dalam', status: 'Toilet, Perpustakaan, Mushola, Koridor, Lobi', catatan: 'Penyapuan dan pengepelan lantai rutin, sanitasi serta pengisian ulang perlengkapan toilet, pembersihan kaca lobi/koridor, dan perawatan mushola & perpustakaan.' },
-    { name: 'Area Umum Luar', status: 'Parkiran, Halaman, Taman, Teras', catatan: 'Penyapuan area parkir dan halaman kampus, pembersihan guguran daun di taman, serta penyapuan dan pengepelan area teras.' },
+    const DEFAULT_AREAS = [
+    { name: 'Area Umum Dalam', status: 'Toilet, Perpustakaan, Mushola, Koridor, Lobi, Lift', catatan: 'Penyapuan dan pengepelan lantai rutin, sanitasi serta pengisian ulang perlengkapan toilet, pembersihan kaca lobi/koridor, dan perawatan mushola, perpustakaan, & lift.' },
+    { name: 'Area Umum Luar', status: 'Parkiran, Halaman, Taman, Teras, TPS Basement 2', catatan: 'Penyapuan area parkir dan halaman kampus, pembersihan guguran daun di taman, serta penyapuan dan pengepelan area teras, membuang sampah ke TPS basement 2.' },
     { name: 'Ruangan Kantor', status: 'Ruang Dosen, Ruang TU/Administrasi/Tendik, Ruang Laboratorium', catatan: 'Dusting meja kerja dosen dan staf tendik, pengosongan tempat sampah, pengepelan lantai, serta pembersihan steril meja praktikum laboratorium.' },
-    { name: 'Ruang Khusus', status: 'Aula, Teleconference, CBT Center, OSCE Center', catatan: 'Pembersihan menyeluruh dan penataan ruangan sebelum serta sesudah kegiatan akademik, ujian CBT, ujian praktik OSCE, dan rapat teleconference.' },
+    { name: 'Ruang Khusus', status: 'Ruang Pimpinan, Aula, Teleconference, CBT Center, OSCE Center', catatan: 'Pembersihan menyeluruh dan penataan Ruang Pimpinan, Aula, Teleconference, CBT Center, dan OSCE Center sebelum serta sesudah kegiatan akademik, ujian CBT, ujian praktik OSCE, dan rapat teleconference.' },
     { name: 'General Cleaning', status: 'Pembersihan kaca tinggi, pembersihan sarang laba-laba plafon, pencucian keset, dan deep cleaning area prioritas.', catatan: 'Pelaksanaan general cleaning mingguan meliputi pembersihan kaca, plafon, keset, kisi AC, dan perapian menyeluruh area prioritas.' }
   ];
 
