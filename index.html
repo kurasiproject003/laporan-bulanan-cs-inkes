@@ -4,9 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sistem Pelaporan Mingguan Kebersihan (CS-INKES)</title>
-  <!-- Libraries for ZIP, DOCX, XLSX, PDF -->
+  <!-- Libraries for ZIP, DOCX, PDF -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
@@ -27,7 +26,6 @@
     </div>
     <div class="export-bar">
       <button class="btn btn-word" onclick="exportActiveWord()">Download Word (.docx)</button>
-      <button class="btn btn-excel" onclick="exportActiveExcel()">Download Excel (.xlsx)</button>
       <button class="btn btn-pdf" onclick="exportActivePDF()">Download PDF</button>
     </div>
   </div>
@@ -73,7 +71,7 @@
       </div>
       <div class="grid-2" style="margin-top:12px;">
         <div class="form-group">
-          <label for="periodeLabel">Tanggal Laporan (Teks Lampiran Word/Excel/PDF)</label>
+          <label for="periodeLabel">Tanggal Laporan (Teks Lampiran Word/PDF)</label>
           <select id="periodeLabel"></select>
           <span class="hint">Khusus teks periode pada lampiran dokumen ekspor; tidak mengubah folder Google Drive.</span>
         </div>
@@ -250,7 +248,6 @@
 
       <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
         <button type="button" class="btn btn-word" onclick="exportSuratPengajuanWord()">Download Surat Pengajuan Word (.docx)</button>
-        <button type="button" class="btn btn-excel" onclick="exportSuratPengajuanExcel()">Download Daftar Ajuan Excel (.xlsx)</button>
         <button type="button" class="btn btn-pdf" onclick="exportSuratPengajuanPDF()">Download Surat Pengajuan PDF</button>
       </div>
     </div>

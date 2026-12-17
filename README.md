@@ -1,6 +1,6 @@
 # Sistem Pelaporan Mingguan Kebersihan (CS-INKES)
 
-Aplikasi web berbasis HTML, CSS, dan JavaScript untuk mengelola **Laporan Mingguan Kebersihan** serta **Surat Pengajuan Pengadaan Barang** di **Institut Kesehatan Widya Dharma Husada Tangerang** (unit CS-INKES), lengkap dengan unggah dokumentasi ke Google Drive (melalui Google Apps Script) dan ekspor dokumen ke **Word (`.docx`)**, **Excel (`.xlsx`)**, serta **PDF**.
+Aplikasi web berbasis HTML, CSS, dan JavaScript untuk mengelola **Laporan Mingguan Kebersihan** serta **Surat Pengajuan Pengadaan Barang** di **Institut Kesehatan Widya Dharma Husada Tangerang** (unit CS-INKES), lengkap dengan unggah dokumentasi ke Google Drive (melalui Google Apps Script) dan ekspor dokumen ke **Word (`.docx`)** serta **PDF**.
 
 ## Fitur Utama
 
@@ -8,12 +8,12 @@ Aplikasi web berbasis HTML, CSS, dan JavaScript untuk mengelola **Laporan Minggu
    - Pengaturan identitas laporan: institusi/lokasi, folder minggu target (`MINGGU 1` – `MINGGU 4`), tanggal dokumentasi, periode laporan pada lampiran ekspor, dan nama pelapor/koordinator.
    - Konfigurasi Google Drive & Google Apps Script Web App (`/exec`) untuk unggah foto satuan, foto massal, maupun file arsip `.zip` (mengekstrak gambar `.jpg`/`.png`/`.webp` dan mengirimkannya ke target folder).
    - Rekapitulasi area kebersihan (bawaan mencakup *Area Umum Dalam*, *Area Umum Luar*, *Ruangan Kantor*, *Ruang Khusus*, dan *General Cleaning*) dengan dukungan tambah/hapus area serta unggah foto manual per area.
-   - Ekspor laporan ke format **Word (`.docx`)**, **Excel (`.xlsx`)**, dan **PDF** (termasuk kop, tautan arsip Google Drive bila diisi, tabel rekap dengan sampel foto, dan blok tanda tangan).
+   - Ekspor laporan ke format **Word (`.docx`)** dan **PDF** (termasuk kop, tautan arsip Google Drive bila diisi, tabel rekap dengan sampel foto, dan blok tanda tangan).
 
 2. **Tab 2 — Surat Pengajuan Pengadaan Barang**
    - Pratinjau kop surat resmi dengan slot **Logo Kiri** (`LOGO INKES PNG.png`) dan **Logo Kanan** (`Picsart_26-11-02_07-27-49-998.png`), serta opsi unggah logo cadangan secara manual.
    - Pengisian identitas surat: nomor surat, lampiran, tanggal surat, perihal, tujuan (`Kepada Yth.`), paragraf pembuka & penutup, pemohon/koordinator CS, dan kolom mengetahui.
-   - Pengelolaan daftar barang/alat yang diajukan (nama barang, jumlah, satuan, spesifikasi/ukuran, keterangan, dan foto barang) serta ekspor ke **Word (`.docx`)**, **Excel (`.xlsx`)**, dan **PDF**.
+   - Pengelolaan daftar barang/alat yang diajukan (nama barang, jumlah, satuan, spesifikasi/ukuran, keterangan, dan foto barang) serta ekspor ke **Word (`.docx`)** dan **PDF**.
 
 ## Struktur Berkas
 
@@ -31,7 +31,7 @@ laporan-bulanan-cs-inkes/
 
 Aplikasi memuat pustaka pihak ketiga melalui CDN pada `index.html`:
 - **JSZip** — membaca dan mengekstrak berkas `.zip`
-- **ExcelJS** & **FileSaver.js** — membuat dan mengunduh berkas `.xlsx`
+- **FileSaver.js** — mengunduh berkas `.docx`
 - **jsPDF** & **jsPDF-AutoTable** — membuat dokumen `.pdf` beserta tabel
 - **docx** — membuat dokumen `.docx`
 
@@ -42,7 +42,7 @@ Aplikasi memuat pustaka pihak ketiga melalui CDN pada `index.html`:
 3. Pada **Tab 1 (Langkah 2)**:
    - Masukkan URL **Endpoint Web App Google Apps Script (`/exec`)** (pastikan akses Web App diatur ke **Siapa saja** / *Anyone*).
    - Masukkan **Link / ID Folder Induk Google Drive** tempat subfolder minggu dan dokumentasi disimpan.
-4. Isi data area kebersihan atau daftar barang pengajuan, lalu gunakan tombol ekspor **Word (`.docx`)**, **Excel (`.xlsx`)**, atau **PDF** sesuai kebutuhan.
+4. Isi data area kebersihan atau daftar barang pengajuan, lalu gunakan tombol ekspor **Word (`.docx`)** atau **PDF** sesuai kebutuhan.
 
 ## Kode Google Apps Script (`Code.gs`)
 
