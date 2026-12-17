@@ -592,7 +592,7 @@ function exportPDF() {
     doc.setFont(undefined, 'bold');
     doc.setFontSize(12);
     doc.setTextColor(15, 23, 42);
-    doc.text('LAPORAN MINGGUAN KEBERSIHAN (CS-INKES)', pageWidth / 2, 13.5, { align: 'center' });
+    doc.text('LAPORAN KEBERSIHAN MINGGUAN (CS-INKES)', pageWidth / 2, 13.5, { align: 'center' });
 
     doc.setFontSize(9.5);
     doc.setTextColor(153, 27, 27);
@@ -741,7 +741,7 @@ async function exportWord() {
 
     const kopTable = buildWordKopTable(
       Table, TableRow, TableCell, Paragraph, TextRun, ImageRun, WidthType, AlignmentType, BorderStyle, VerticalAlign, TableLayoutType,
-      'LAPORAN MINGGUAN KEBERSIHAN (CS-INKES)',
+      'LAPORAN KEBERSIHAN MINGGUAN (CS-INKES)',
       unit.toUpperCase(),
       `Periode Laporan: ${periodeTeks}`,
       false // tanpa garis bawah ganda (langsung menyambung ke tabel seperti template PDF)
