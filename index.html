@@ -4,9 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sistem Pelaporan Mingguan Kebersihan (CS-INKES)</title>
-  <!-- Libraries for ZIP, DOCX, XLSX, PDF -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+  <!-- Libraries for DOCX & PDF -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
@@ -23,123 +21,72 @@
       </div>
       <div class="header-title">
         <h1>Sistem Pelaporan Mingguan Kebersihan (CS-INKES)</h1>
+        <p class="header-sub">Institut Kesehatan Widya Dharma Husada Tangerang</p>
       </div>
     </div>
     <div class="export-bar">
-      <button class="btn btn-word" onclick="exportActiveWord()">Download Word (.docx)</button>
-      <button class="btn btn-excel" onclick="exportActiveExcel()">Download Excel (.xlsx)</button>
-      <button class="btn btn-pdf" onclick="exportActivePDF()">Download PDF</button>
+      <button type="button" class="btn btn-word" onclick="exportActiveWord()">Download Word (.docx)</button>
+      <button type="button" class="btn btn-pdf" onclick="exportActivePDF()">Download PDF</button>
     </div>
   </div>
 </header>
 
 <nav class="tabs">
   <div class="tabs-inner">
-    <button class="tab-btn active" id="btnTabLaporan" onclick="switchTab('laporan', this)">1. Laporan Mingguan Kebersihan</button>
-    <button class="tab-btn" id="btnTabPengajuan" onclick="switchTab('pengajuan', this)">2. Surat Pengajuan Pengadaan Barang</button>
+    <button type="button" class="tab-btn active" id="btnTabLaporan" onclick="switchTab('laporan', this)">1. Laporan Mingguan</button>
+    <button type="button" class="tab-btn" id="btnTabPengajuan" onclick="switchTab('pengajuan', this)">2. Surat Pengajuan Barang</button>
   </div>
 </nav>
 
 <main class="container">
   <!-- TAB 1: LAPORAN MINGGUAN KEBERSIHAN -->
   <section id="tab-laporan" class="tab-pane active">
-    <!-- STEP 1: IDENTITAS & TANGGAL -->
+    <!-- LANGKAH 1: IDENTITAS LAPORAN -->
     <div class="card">
       <div class="card-header">
         <div class="step-badge">1</div>
-        <h2>Identitas Laporan &amp; Tanggal Dokumentasi</h2>
+        <h2>Identitas Laporan &amp; Tanggal Surat</h2>
       </div>
-      <div class="grid-3">
+      <div class="grid-2">
         <div class="form-group">
           <label for="unitKerja">Institusi / Lokasi</label>
           <input type="text" id="unitKerja" value="Institut Kesehatan Widya Dharma Husada Tangerang" />
         </div>
         <div class="form-group">
-          <label for="weekFolder">Folder Minggu Target (Google Drive)</label>
-          <select id="weekFolder" onchange="updatePathPreview()">
-            <option value="MINGGU 1">MINGGU 1</option>
-            <option value="MINGGU 2">MINGGU 2</option>
-            <option value="MINGGU 3">MINGGU 3</option>
-            <option value="MINGGU 4">MINGGU 4</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label for="docDate">Tanggal Dokumentasi (Subfolder Drive)</label>
-          <div style="display:flex; gap:6px;">
-            <input type="date" id="docDate" onchange="onDocDateChange()" />
-            <button type="button" class="btn btn-outline btn-sm" onclick="setTodayDate()">Hari Ini</button>
-          </div>
+          <label for="periodeLabel">Periode Laporan</label>
+          <select id="periodeLabel"></select>
         </div>
       </div>
       <div class="grid-2" style="margin-top:12px;">
         <div class="form-group">
-          <label for="periodeLabel">Tanggal Laporan (Teks Lampiran Word/Excel/PDF)</label>
-          <select id="periodeLabel"></select>
-          <span class="hint">Khusus teks periode pada lampiran dokumen ekspor; tidak mengubah folder Google Drive.</span>
+          <label for="docDate">Tanggal Surat Dibuat</label>
+          <div style="display:flex; gap:6px;">
+            <input type="date" id="docDate" onchange="onDocDateChange()" />
+            <button type="button" class="btn btn-outline btn-sm" style="white-space:nowrap;" onclick="setTodayDate()">Hari Ini</button>
+          </div>
+          <span class="hint" id="docDatePreview">Format resmi: -</span>
         </div>
         <div class="form-group">
           <label for="petugasPelapor">Nama Pelapor / Koordinator</label>
-          <input type="text" id="petugasPelapor" value="Khusnul Adim" />
+          <input type="text" id="petugasPelapor" value="Khusnul Adim" placeholder="Nama pelapor / koordinator" />
         </div>
       </div>
     </div>
 
-    <!-- STEP 2: GOOGLE DRIVE & UPLOAD -->
+    <!-- LANGKAH 2: REKAPITULASI PERSONIL & FOTO SEBELUM/SESUDAH -->
     <div class="card">
-      <div class="card-header">
-        <div class="step-badge">2</div>
-        <h2>Konfigurasi Google Drive &amp; Upload Dokumentasi Otomatis</h2>
-      </div>
-      <div class="grid-2">
-        <div class="form-group">
-          <label for="gasEndpoint">Endpoint Web App Google Apps Script (/exec)</label>
-          <input type="url" id="gasEndpoint" placeholder="https://script.google.com/macros/s/.../exec" onchange="saveConfig()" />
-          <span class="hint">Pastikan deployment diatur ke <b>Akses: Siapa saja</b>.</span>
-        </div>
-        <div class="form-group">
-          <label for="parentFolderUrl">Link / ID Folder Induk Google Drive (Manual)</label>
-          <input type="text" id="parentFolderUrl" placeholder="https://drive.google.com/drive/folders/..." onchange="saveConfig()" />
-          <span class="hint">Folder utama tempat subfolder MINGGU 1–4 dibuat otomatis.</span>
-        </div>
-      </div>
-
-      <div class="path-preview" id="pathPreview">
-        Target Folder Drive: <b>Folder Induk Manual</b> &rarr; <b>MINGGU 1</b> &rarr; <b>-</b>
-      </div>
-
-      <div class="upload-actions" style="margin-top:14px;">
-        <input type="file" id="batchPhotoInput" accept="image/*" multiple hidden onchange="handleBatchPhotos(this.files)" />
-        <input type="file" id="zipInput" accept=".zip,application/zip" hidden onchange="handleZipUpload(this.files)" />
-        <button type="button" class="btn btn-primary" onclick="document.getElementById('batchPhotoInput').click()">
-          Pilih Foto (Upload ke Drive)
-        </button>
-        <button type="button" class="btn btn-accent" onclick="document.getElementById('zipInput').click()">
-          Upload &amp; Ekstrak .ZIP ke Drive
-        </button>
-      </div>
-
-      <div id="progressBox" class="progress-box">
-        <div class="progress-top">
-          <span id="progressSummary">Memproses...</span>
-          <span id="progressPercent">0%</span>
-        </div>
-        <div class="progress-bar-bg">
-          <div id="progressFill" class="progress-bar-fill"></div>
-        </div>
-        <div id="uploadLog" class="upload-log"></div>
-      </div>
-    </div>
-
-    <!-- STEP 3: REKAPITULASI AREA & FOTO MANUAL PER AREA -->
-    <div class="card">
-      <div class="card-header" style="justify-content:space-between;">
+      <div class="card-header" style="justify-content:space-between; flex-wrap:wrap;">
         <div style="display:flex; align-items:center; gap:10px;">
-          <div class="step-badge">3</div>
+          <div class="step-badge">2</div>
           <h2>Rekapitulasi Mingguan Personil &amp; Foto Sebelum/Sesudah</h2>
         </div>
-        <button type="button" class="btn btn-outline btn-sm" onclick="addArea()">+ Tambah Baris</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="addArea()">+ Tambah Baris</button>
       </div>
       <div id="areaList"></div>
+      <div class="bottom-export-bar">
+        <button type="button" class="btn btn-word" onclick="exportWord()">Download Word (.docx)</button>
+        <button type="button" class="btn btn-pdf" onclick="exportPDF()">Download PDF</button>
+      </div>
     </div>
   </section>
 
@@ -149,7 +96,7 @@
     <div class="card">
       <div class="card-header">
         <div class="step-badge">KOP</div>
-        <h2>Kop Surat Resmi (Logo Kiri: LOGO INKES &bull; Logo Kanan: CS-INKES)</h2>
+        <h2>Kop Surat Resmi (LOGO INKES &bull; CS-INKES)</h2>
       </div>
 
       <div class="kop-preview-box">
@@ -174,7 +121,7 @@
 
       <div class="grid-2">
         <div class="form-group">
-          <label for="uploadLogoKiri">Cadangan Upload Logo Kiri (Jika nama file di repo berbeda)</label>
+          <label for="uploadLogoKiri">Cadangan Upload Logo Kiri (Jika nama file berbeda)</label>
           <input type="file" id="uploadLogoKiri" accept="image/*" onchange="handleManualLogo('kiri', this.files)" />
           <span class="hint">Otomatis mencari <code>LOGO INKES PNG.png</code> / <code>LOGO INKES.png</code> di repositori.</span>
         </div>
@@ -199,21 +146,22 @@
         </div>
         <div class="form-group">
           <label for="lampiranAjuan">Lampiran</label>
-          <input type="text" id="lampiranAjuan" value="1 (Satu) Berkas & Dokumentasi Foto Barang" />
+          <input type="text" id="lampiranAjuan" value="1 (Satu) Berkas &amp; Dokumentasi Foto Barang" />
         </div>
         <div class="form-group">
           <label for="tanggalSuratAjuan">Tanggal Surat</label>
-          <input type="date" id="tanggalSuratAjuan" />
+          <input type="date" id="tanggalSuratAjuan" onchange="updateTanggalAjuanPreview()" />
+          <span class="hint" id="tanggalAjuanPreview">Format resmi: -</span>
         </div>
       </div>
       <div class="grid-2" style="margin-top:12px;">
         <div class="form-group">
           <label for="perihalAjuan">Perihal</label>
-          <input type="text" id="perihalAjuan" value="Permohonan Pengadaan Barang & Perlengkapan Kebersihan" />
+          <input type="text" id="perihalAjuan" value="Permohonan Pengadaan Barang &amp; Perlengkapan Kebersihan" />
         </div>
         <div class="form-group">
           <label for="tujuanSuratAjuan">Kepada Yth.</label>
-          <input type="text" id="tujuanSuratAjuan" value="Bagian Sarana & Prasarana / Pimpinan Institut Kesehatan Widya Dharma Husada Tangerang" />
+          <input type="text" id="tujuanSuratAjuan" value="Bagian Sarana &amp; Prasarana / Pimpinan Institut Kesehatan Widya Dharma Husada Tangerang" />
         </div>
       </div>
       <div class="form-group" style="margin-top:12px;">
@@ -227,7 +175,7 @@
       <div class="grid-2" style="margin-top:12px;">
         <div class="form-group">
           <label for="pemohonAjuan">Pemohon / Koordinator CS</label>
-          <input type="text" id="pemohonAjuan" value="Khusnul Adim" />
+          <input type="text" id="pemohonAjuan" value="Khusnul Adim" placeholder="Nama" />
         </div>
         <div class="form-group">
           <label for="mengetahuiAjuan">Mengetahui (Pimpinan / Kepala Bagian)</label>
@@ -238,19 +186,18 @@
 
     <!-- DAFTAR BARANG & UPLOAD FOTO BARANG AJUAN -->
     <div class="card">
-      <div class="card-header" style="justify-content:space-between;">
+      <div class="card-header" style="justify-content:space-between; flex-wrap:wrap;">
         <div style="display:flex; align-items:center; gap:10px;">
           <div class="step-badge">2</div>
-          <h2>Daftar Barang / Alat yang Diajukan &amp; Upload Foto Barang</h2>
+          <h2>Daftar Barang / Alat yang Diajukan &amp; Foto Barang</h2>
         </div>
         <button type="button" class="btn btn-primary btn-sm" onclick="addBarangAjuan()">+ Tambah Barang</button>
       </div>
 
       <div id="barangAjuanList"></div>
 
-      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
+      <div class="bottom-export-bar">
         <button type="button" class="btn btn-word" onclick="exportSuratPengajuanWord()">Download Surat Pengajuan Word (.docx)</button>
-        <button type="button" class="btn btn-excel" onclick="exportSuratPengajuanExcel()">Download Daftar Ajuan Excel (.xlsx)</button>
         <button type="button" class="btn btn-pdf" onclick="exportSuratPengajuanPDF()">Download Surat Pengajuan PDF</button>
       </div>
     </div>
