@@ -239,6 +239,10 @@ function exportActiveWord() {
   if (activeTab === 'pengajuan') return exportSuratPengajuanWord();
   return exportWord();
 }
+function exportActiveExcel() {
+  if (activeTab === 'pengajuan') return exportSuratPengajuanExcel();
+  return exportExcel();
+}
 function exportActivePDF() {
   if (activeTab === 'pengajuan') return exportSuratPengajuanPDF();
   return exportPDF();
@@ -581,29 +585,47 @@ function getImageFormatForPdf(dataUrl, mimeType) {
 }
 
 // ==================== EKSPOR TAB 1: LAPORAN MINGGUAN ====================
-function safeDownloadBlob(blob, filename) {
-  if (typeof saveAs === 'function') {
-    safeDownloadBlob(blob, filename);
-    return;
-  }
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  setTimeout(() => {
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  }, 500);
+async function exportExcel() {
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet('Laporan Mingguan');
+  const unit = document.getElementById('unitKerja').value;
+  const week = document.getElementById('weekFolder').value;
+  const periodeTeks = formatPeriodeTanpaKurung(document.getElementById('periodeLabel').value);
+  const pelapor = document.getElementById('petugasPelapor').value;
+  const parentUrl = document.getElementById('parentFolderUrl').value.trim();
+
+  ws.addRow(['LAPORAN MINGGUAN KEBERSIHAN (CS-INKES)']);
+  ws.addRow([unit]);
+  ws.addRow([`Periode Laporan: ${periodeTeks}`]);
+  if (parentUrl) ws.addRow([`Arsip Dokumentasi Lengkap (Google Drive): ${parentUrl}`]);
+  ws.addRow([]);
+
+  const headerRow = ws.addRow(['No', 'Nama Personil', 'Cakupan Area', 'Keterangan', 'Foto Sebelum', 'Foto Sesudah']);
+  headerRow.font = { bold: true };
+
+  areas.forEach((a, i) => {
+    ws.addRow([
+      i + 1,
+      a.personil || '-',
+      a.cakupan || '-',
+      a.keterangan || '-',
+      a.fotoSebelum ? 'Ada' : '-',
+      a.fotoSesudah ? 'Ada' : '-'
+    ]);
+  });
+
+  ws.addRow([]);
+  ws.addRow(['Mengetahui, Pimpinan / Kepala Bagian', '', '', '', `Dibuat oleh, Koordinator CS-INKES (${pelapor})`, '']);
+
+  ws.columns = [
+    { width: 6 }, { width: 20 }, { width: 32 }, { width: 42 }, { width: 16 }, { width: 16 }
+  ];
+
+  const buf = await wb.xlsx.writeBuffer();
+  saveAs(new Blob([buf]), `Laporan_Kebersihan_${week.replace(/\s+/g, '_')}.xlsx`);
 }
 
 function exportPDF() {
-  if (!window.jspdf || !window.jspdf.jsPDF) {
-    alert('Library PDF (jsPDF) belum termuat. Pastikan koneksi internet aktif lalu refresh halaman.');
-    return;
-  }
-  try {
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ orientation: 'landscape' });
   const pageWidth = doc.internal.pageSize.getWidth();
@@ -755,18 +777,9 @@ function exportPDF() {
   doc.text(`( ${pelapor || 'Khusnul Adim'} )`, pageWidth - margin - 40, sigY, { align: 'center' });
 
   doc.save(`Laporan_Kebersihan_${week.replace(/\s+/g, '_')}.pdf`);
-  } catch (err) {
-    console.error(err);
-    alert('Gagal membuat PDF: ' + (err.message || err));
-  }
 }
 
 async function exportWord() {
-  if (!window.docx || !window.docx.Document) {
-    alert('Library Word (docx) belum termuat. Pastikan koneksi internet aktif lalu refresh halaman.');
-    return;
-  }
-  try {
   const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, ImageRun, AlignmentType, BorderStyle, PageOrientation } = window.docx;
   const unit = document.getElementById('unitKerja').value;
   const week = document.getElementById('weekFolder').value;
@@ -927,11 +940,7 @@ async function exportWord() {
     }]
   });
   const blob = await Packer.toBlob(doc);
-  safeDownloadBlob(blob, `Laporan_Kebersihan_${week.replace(/\s+/g, '_')}.docx`);
-  } catch (err) {
-    console.error(err);
-    alert('Gagal membuat Word: ' + (err.message || err));
-  }
+  saveAs(blob, `Laporan_Kebersihan_${week.replace(/\s+/g, '_')}.docx`);
 }
 
 // ==================== EKSPOR TAB 2: SURAT PENGAJUAN ====================
@@ -1003,11 +1012,6 @@ function buildWordKopTable(Document, Table, TableRow, TableCell, Paragraph, Text
 }
 
 function exportSuratPengajuanPDF() {
-  if (!window.jspdf || !window.jspdf.jsPDF) {
-    alert('Library PDF (jsPDF) belum termuat. Pastikan koneksi internet aktif lalu refresh halaman.');
-    return;
-  }
-  try {
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF();
   const pageWidth = doc.internal.pageSize.getWidth();
@@ -1172,18 +1176,9 @@ function exportSuratPengajuanPDF() {
   }
 
   doc.save(`Surat_Pengajuan_Barang_${nomor.replace(/[^a-zA-Z0-9_-]+/g, '_')}.pdf`);
-  } catch (err) {
-    console.error(err);
-    alert('Gagal membuat PDF Surat Pengajuan: ' + (err.message || err));
-  }
 }
 
 async function exportSuratPengajuanWord() {
-  if (!window.docx || !window.docx.Document) {
-    alert('Library Word (docx) belum termuat. Pastikan koneksi internet aktif lalu refresh halaman.');
-    return;
-  }
-  try {
   const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, ImageRun, AlignmentType, BorderStyle } = window.docx;
   const nomor = document.getElementById('nomorSuratAjuan').value;
   const lampiran = document.getElementById('lampiranAjuan').value;
@@ -1324,11 +1319,38 @@ async function exportSuratPengajuanWord() {
 
   const doc = new Document({ sections: [{ children: docChildren }] });
   const blob = await Packer.toBlob(doc);
-  safeDownloadBlob(blob, `Surat_Pengajuan_Barang_${nomor.replace(/[^a-zA-Z0-9_-]+/g, '_')}.docx`);
-  } catch (err) {
-    console.error(err);
-    alert('Gagal membuat Word Surat Pengajuan: ' + (err.message || err));
-  }
+  saveAs(blob, `Surat_Pengajuan_Barang_${nomor.replace(/[^a-zA-Z0-9_-]+/g, '_')}.docx`);
+}
+
+async function exportSuratPengajuanExcel() {
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet('Pengajuan Barang');
+  const nomor = document.getElementById('nomorSuratAjuan').value;
+  const perihal = document.getElementById('perihalAjuan').value;
+  const tanggal = formatTanggalIndo(document.getElementById('tanggalSuratAjuan').value);
+  const pemohon = document.getElementById('pemohonAjuan').value;
+
+  ws.addRow(['SURAT PENGAJUAN PENGADAAN BARANG (CS-INKES)']);
+  ws.addRow(['INSTITUT KESEHATAN WIDYA DHARMA HUSADA TANGERANG']);
+  ws.addRow(['Nomor Surat', nomor, 'Tanggal', tanggal]);
+  ws.addRow(['Perihal', perihal]);
+  ws.addRow([]);
+  const headerRow = ws.addRow(['No', 'Nama Barang / Alat', 'Jumlah', 'Satuan', 'Spesifikasi & Keterangan', 'Jumlah Foto']);
+  headerRow.font = { bold: true };
+
+  barangAjuan.forEach((b, i) => {
+    ws.addRow([i + 1, b.nama, b.jumlah, b.satuan, `${b.spesifikasi} (${b.keterangan})`, b.photos.length]);
+  });
+
+  ws.addRow([]);
+  ws.addRow(['Mengetahui, Pimpinan / Kepala Bagian', '', '', '', `Dibuat oleh, Koordinator CS-INKES (${pemohon})`]);
+
+  ws.columns = [
+    { width: 6 }, { width: 32 }, { width: 10 }, { width: 14 }, { width: 42 }, { width: 14 }
+  ];
+
+  const buf = await wb.xlsx.writeBuffer();
+  saveAs(new Blob([buf]), `Pengajuan_Barang_${nomor.replace(/[^a-zA-Z0-9_-]+/g, '_')}.xlsx`);
 }
 
 init();
