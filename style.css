@@ -215,6 +215,10 @@ input:focus, select:focus, textarea:focus {
 .group-badge.group-empty { display: none; }
 
 .manual-personil-wrap { margin-top: 6px; }
+.bottom-add-row {
+  display: flex; justify-content: flex-end; align-items: center;
+  margin-top: 0; margin-bottom: 0;
+}
 
 @media (max-width: 520px) {
   .header-title h1 { font-size: 1rem; }
