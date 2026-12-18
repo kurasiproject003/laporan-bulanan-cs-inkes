@@ -7,7 +7,7 @@ Aplikasi web ringan berbasis HTML, CSS, dan JavaScript untuk membuat **Laporan M
 1. **Tab 1 — Laporan Mingguan Kebersihan**
    - Identitas laporan ringkas: institusi/lokasi, periode laporan (`Minggu ke-1, Bulan/Tahun`), tanggal surat dibuat (format resmi `Hari, Tanggal Bulan Tahun`), dan nama pelapor/koordinator.
    - Tabel rekapitulasi mingguan dengan kolom **No**, **Nama Personil**, **Cakupan Area**, **Keterangan**, serta **Dokumentasi (Sebelum & Sesudah)**.
-   - 5 baris cakupan area bawaan (*Area Umum Dalam*, *Area Umum Luar*, *Ruangan Kantor*, *Ruang Khusus*, dan *General Cleaning*) dengan kolom **Nama** dan **Keterangan** siap isi manual, ditambah tombol **+ Tambah Baris** / **Hapus**.
+   - **14 baris personil bawaan** terisi otomatis dalam 3 kelompok (**CS/OBPT Shift/Group 1** [6 orang], **CS/OBPT Shift/Group 2** [6 orang], dan **CS/OB-INHOUSE** [2 orang]), dilengkapi **dropdown nama** per baris (termasuk opsi **Isi Manual...** untuk nama pengganti), saran otomatis 5 cakupan area standar, tombol muat cepat template per grup, serta tombol **+ Tambah Baris** / **Hapus**.
    - Rasio foto terjaga otomatis saat diekspor ke **Word (`.docx`)** maupun **PDF** (tanpa kompresi paksa).
    - Tanda tangan resmi lengkap dengan tanggal pembuatan surat (`Tangerang Selatan, Hari, DD Bulan YYYY`).
 

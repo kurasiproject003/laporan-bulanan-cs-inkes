@@ -7,43 +7,79 @@ const HARI_INDO = [
   'Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'
 ];
 
-const DEFAULT_AREAS = [
+const PERSONIL_GROUPS = [
   {
-    personil: '',
-    cakupan: 'Area Umum Dalam (Toilet, Perpustakaan, Mushola, Koridor, Lobi, Lift)',
-    keterangan: '',
-    fotoSebelum: null,
-    fotoSesudah: null
+    id: 'shift1',
+    label: 'CS/OBPT — Shift/Group 1',
+    badgeLabel: 'CS/OBPT · Shift 1',
+    badgeClass: 'group-s1',
+    names: [
+      'Ivan Hardiasyah',
+      'Mamit S',
+      'Sahar',
+      'Zainul',
+      'Dillah',
+      'Masji'
+    ]
   },
   {
-    personil: '',
-    cakupan: 'Area Umum Luar (Parkiran, Halaman, Taman, Teras, TPS Basement 2)',
-    keterangan: '',
-    fotoSebelum: null,
-    fotoSesudah: null
+    id: 'shift2',
+    label: 'CS/OBPT — Shift/Group 2',
+    badgeLabel: 'CS/OBPT · Shift 2',
+    badgeClass: 'group-s2',
+    names: [
+      'Suardiansyah',
+      'Udin',
+      'Zaenal S',
+      'Kevin',
+      'Deril Kurniawan',
+      'Suharjana'
+    ]
   },
   {
-    personil: '',
-    cakupan: 'Ruangan Kantor (Ruang Dosen, Ruang TU / Administrasi / Tendik, Ruang Laboratorium)',
-    keterangan: '',
-    fotoSebelum: null,
-    fotoSesudah: null
-  },
-  {
-    personil: '',
-    cakupan: 'Ruang Khusus (Ruang Pimpinan, Aula, Teleconference, CBT Center, OSCE Center)',
-    keterangan: '',
-    fotoSebelum: null,
-    fotoSesudah: null
-  },
-  {
-    personil: '',
-    cakupan: 'General Cleaning (Kaca tinggi, plafon, keset, kisi AC, deep cleaning area prioritas)',
-    keterangan: '',
-    fotoSebelum: null,
-    fotoSesudah: null
+    id: 'inhouse',
+    label: 'CS/OB-INHOUSE',
+    badgeLabel: 'CS/OB-INHOUSE',
+    badgeClass: 'group-inhouse',
+    names: [
+      'Syahroni',
+      'Deco Debaza'
+    ]
   }
 ];
+
+const ALL_PERSONIL_NAMES = PERSONIL_GROUPS.flatMap(g => g.names);
+
+function getPersonilGroupMeta(name, isManual) {
+  if (isManual) {
+    return { badgeLabel: 'Manual', badgeClass: 'group-manual' };
+  }
+  const trimmed = String(name || '').trim();
+  if (!trimmed) {
+    return { badgeLabel: '', badgeClass: 'group-empty' };
+  }
+  const grp = PERSONIL_GROUPS.find(g => g.names.includes(trimmed));
+  if (grp) {
+    return { badgeLabel: grp.badgeLabel, badgeClass: grp.badgeClass };
+  }
+  return { badgeLabel: 'Manual', badgeClass: 'group-manual' };
+}
+
+function buildAreasFromPreset(presetId) {
+  const groups = presetId === 'all'
+    ? PERSONIL_GROUPS
+    : PERSONIL_GROUPS.filter(g => g.id === presetId);
+  return groups.flatMap(g => g.names.map(name => ({
+    personil: name,
+    isManualPersonil: false,
+    cakupan: '',
+    keterangan: '',
+    fotoSebelum: null,
+    fotoSesudah: null
+  })));
+}
+
+const DEFAULT_AREAS = buildAreasFromPreset('all');
 
 const DEFAULT_BARANG_AJUAN = [
   { nama: 'Cairan Pembersih Lantai (Karbol / Pel)', jumlah: 2, satuan: 'Jerigen (5L)', spesifikasi: 'Aroma sereh/pinus untuk pel harian', keterangan: 'Stok bulanan habis', photos: [] },
@@ -281,17 +317,35 @@ function exportActivePDF() {
 }
 
 // ==================== TAB 1: AREA KEBERSIHAN (SEBELUM & SESUDAH) ====================
+function buildPersonilOptionsHtml(selectedVal) {
+  let html = `<option value=""${selectedVal === '' ? ' selected' : ''}>-- Pilih Nama --</option>`;
+  PERSONIL_GROUPS.forEach(group => {
+    html += `<optgroup label="${escapeHtml(group.label)}">`;
+    group.names.forEach(name => {
+      const sel = selectedVal === name ? ' selected' : '';
+      html += `<option value="${escapeHtml(name)}"${sel}>${escapeHtml(name)}</option>`;
+    });
+    html += `</optgroup>`;
+  });
+  html += `<option value="__MANUAL__"${selectedVal === '__MANUAL__' ? ' selected' : ''}>✎ Isi Manual (Nama Lain)...</option>`;
+  return html;
+}
+
 function renderAreas() {
   const container = document.getElementById('areaList');
   container.innerHTML = '';
   areas.forEach((area, idx) => {
+    const isManual = !!area.isManualPersonil || (area.personil.trim() !== '' && !ALL_PERSONIL_NAMES.includes(area.personil));
+    const selectVal = isManual ? '__MANUAL__' : (ALL_PERSONIL_NAMES.includes(area.personil) ? area.personil : '');
     const titlePersonil = area.personil.trim() || 'Nama';
     const titleCakupan = area.cakupan.trim() || 'Cakupan Area';
+    const meta = getPersonilGroupMeta(area.personil, isManual);
+
     const div = document.createElement('div');
     div.className = 'area-item';
     div.innerHTML = `
       <div class="area-top">
-        <div class="area-name">${idx + 1}. <span id="areaTitlePersonil-${idx}">${escapeHtml(titlePersonil)}</span> &mdash; <span id="areaTitleCakupan-${idx}">${escapeHtml(titleCakupan)}</span></div>
+        <div class="area-name">${idx + 1}. <span id="areaTitlePersonil-${idx}">${escapeHtml(titlePersonil)}</span><span id="areaGroupBadge-${idx}" class="group-badge ${meta.badgeClass}">${escapeHtml(meta.badgeLabel)}</span> &mdash; <span id="areaTitleCakupan-${idx}">${escapeHtml(titleCakupan)}</span></div>
         <div class="area-actions">
           <input type="file" id="fotoSebelumInput-${idx}" accept="image/*" hidden onchange="handleSlotPhoto(${idx}, 'sebelum', this.files)" />
           <input type="file" id="fotoSesudahInput-${idx}" accept="image/*" hidden onchange="handleSlotPhoto(${idx}, 'sesudah', this.files)" />
@@ -302,12 +356,17 @@ function renderAreas() {
       </div>
       <div class="grid-3">
         <div class="form-group">
-          <label>Nama Personil</label>
-          <input type="text" placeholder="Nama" value="${escapeHtml(area.personil)}" oninput="updateAreaField(${idx}, 'personil', this.value)" />
+          <label for="personilSelect-${idx}">Nama Personil</label>
+          <select id="personilSelect-${idx}" onchange="onPersonilSelectChange(${idx}, this.value)">
+            ${buildPersonilOptionsHtml(selectVal)}
+          </select>
+          <div id="manualPersonilWrap-${idx}" class="manual-personil-wrap" style="display:${isManual ? 'block' : 'none'};">
+            <input type="text" id="manualPersonilInput-${idx}" placeholder="Ketik nama personil" value="${isManual ? escapeHtml(area.personil) : ''}" oninput="updateAreaField(${idx}, 'personil', this.value)" />
+          </div>
         </div>
         <div class="form-group">
           <label>Cakupan Area</label>
-          <input type="text" placeholder="Contoh: Toilet Lt. 1, Koridor" value="${escapeHtml(area.cakupan)}" oninput="updateAreaField(${idx}, 'cakupan', this.value)" />
+          <input type="text" list="cakupanAreaList" placeholder="Contoh: Toilet Lt. 1, Koridor" value="${escapeHtml(area.cakupan)}" oninput="updateAreaField(${idx}, 'cakupan', this.value)" />
         </div>
         <div class="form-group">
           <label>Keterangan</label>
@@ -349,20 +408,71 @@ function renderAreas() {
   });
 }
 
+function updateGroupBadgeDom(idx) {
+  const badgeEl = document.getElementById(`areaGroupBadge-${idx}`);
+  if (!badgeEl) return;
+  const area = areas[idx];
+  const isManual = !!area.isManualPersonil || (area.personil.trim() !== '' && !ALL_PERSONIL_NAMES.includes(area.personil));
+  const meta = getPersonilGroupMeta(area.personil, isManual);
+  badgeEl.className = `group-badge ${meta.badgeClass}`;
+  badgeEl.textContent = meta.badgeLabel;
+}
+
+function onPersonilSelectChange(idx, val) {
+  const wrap = document.getElementById(`manualPersonilWrap-${idx}`);
+  const manualInput = document.getElementById(`manualPersonilInput-${idx}`);
+  const titleEl = document.getElementById(`areaTitlePersonil-${idx}`);
+  if (val === '__MANUAL__') {
+    areas[idx].isManualPersonil = true;
+    areas[idx].personil = '';
+    if (wrap) wrap.style.display = 'block';
+    if (manualInput) {
+      manualInput.value = '';
+      manualInput.focus();
+    }
+    if (titleEl) titleEl.textContent = 'Nama';
+  } else {
+    areas[idx].isManualPersonil = false;
+    areas[idx].personil = val;
+    if (wrap) wrap.style.display = 'none';
+    if (manualInput) manualInput.value = '';
+    if (titleEl) titleEl.textContent = val.trim() || 'Nama';
+  }
+  updateGroupBadgeDom(idx);
+}
+
 function updateAreaField(idx, field, value) {
   areas[idx][field] = value;
   if (field === 'personil') {
     const el = document.getElementById(`areaTitlePersonil-${idx}`);
     if (el) el.textContent = value.trim() || 'Nama';
+    updateGroupBadgeDom(idx);
   } else if (field === 'cakupan') {
     const el = document.getElementById(`areaTitleCakupan-${idx}`);
     if (el) el.textContent = value.trim() || 'Cakupan Area';
   }
 }
 
+function loadPersonilPreset(presetId) {
+  const hasFilledData = areas.some(a =>
+    a.cakupan.trim() !== '' ||
+    a.keterangan.trim() !== '' ||
+    a.fotoSebelum ||
+    a.fotoSesudah
+  );
+  if (hasFilledData) {
+    if (!confirm('Mengganti template baris akan mengosongkan area, keterangan, dan foto yang sudah dimasukkan. Lanjutkan?')) {
+      return;
+    }
+  }
+  areas = buildAreasFromPreset(presetId);
+  renderAreas();
+}
+
 function addArea() {
   areas.push({
     personil: '',
+    isManualPersonil: false,
     cakupan: '',
     keterangan: '',
     fotoSebelum: null,
@@ -592,7 +702,7 @@ function exportPDF() {
     doc.setFont(undefined, 'bold');
     doc.setFontSize(12);
     doc.setTextColor(15, 23, 42);
-    doc.text('LAPORAN KEBERSIHAN MINGGUAN (CS-INKES)', pageWidth / 2, 13.5, { align: 'center' });
+    doc.text('LAPORAN MINGGUAN KEBERSIHAN (CS-INKES)', pageWidth / 2, 13.5, { align: 'center' });
 
     doc.setFontSize(9.5);
     doc.setTextColor(153, 27, 27);
@@ -613,16 +723,16 @@ function exportPDF() {
       ''
     ]);
 
-    // Total = 8 + 25 + 37 + 44 + 38 + 38 = 190mm (pas A4 Portrait)
+    // Total = 8 + 28 + 36 + 42 + 38 + 38 = 190mm (pas A4 Portrait)
     const colNo = 8;
-    const colPersonil = 25;
-    const colCakupan = 37;
+    const colPersonil = 28;
+    const colCakupan = 36;
     const colFoto = 38;
-    const colKet = usableWidth - colNo - colPersonil - colCakupan - (colFoto * 2); // 44mm
+    const colKet = usableWidth - colNo - colPersonil - colCakupan - (colFoto * 2); // 42mm
 
     doc.autoTable({
       startY: 30,
-      margin: { left: margin, right: margin },
+      margin: { top: 12, bottom: 12, left: margin, right: margin },
       theme: 'grid',
       headStyles: {
         fillColor: [255, 255, 255],
@@ -741,14 +851,14 @@ async function exportWord() {
 
     const kopTable = buildWordKopTable(
       Table, TableRow, TableCell, Paragraph, TextRun, ImageRun, WidthType, AlignmentType, BorderStyle, VerticalAlign, TableLayoutType,
-      'LAPORAN KEBERSIHAN MINGGUAN (CS-INKES)',
+      'LAPORAN MINGGUAN KEBERSIHAN (CS-INKES)',
       unit.toUpperCase(),
       `Periode Laporan: ${periodeTeks}`,
       false // tanpa garis bawah ganda (langsung menyambung ke tabel seperti template PDF)
     );
 
     // Total A4 Portrait dengan margin 10mm (567 twips) = 190mm = 10773 twips
-    const colWidthsTwips = [454, 1417, 2098, 2495, 2154, 2155]; // total = 10773
+    const colWidthsTwips = [454, 1587, 2041, 2381, 2155, 2155]; // total = 10773
     const gridBorder = { style: BorderStyle.SINGLE, size: 4, color: '1E293B' };
     const cellBorders = { top: gridBorder, bottom: gridBorder, left: gridBorder, right: gridBorder };
     const cellMargin = { top: 80, bottom: 80, left: 80, right: 80 };
@@ -846,6 +956,7 @@ async function exportWord() {
     }
 
     const dataRows = areas.map((a, i) => new TableRow({
+      cantSplit: true,
       children: [
         new TableCell({
           width: { size: colWidthsTwips[0], type: WidthType.DXA },
@@ -888,6 +999,7 @@ async function exportWord() {
       layout: TableLayoutType.FIXED,
       rows: [
         new TableRow({
+          cantSplit: true,
           children: [
             new TableCell({
               width: { size: 5386, type: WidthType.DXA },
