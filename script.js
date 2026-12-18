@@ -154,6 +154,63 @@ async function prepareImageObject(rawDataUrl, mimeType, fileName) {
   };
 }
 
+function isSafeImageDataUrl(dataUrl) {
+  return typeof dataUrl === 'string' && /^data:image\/(jpeg|jpg|png|gif|bmp);base64,/i.test(dataUrl);
+}
+
+// Kompresi & normalisasi semua foto laporan ke JPEG standar (maks 1000px)
+// agar ekspor PDF & Word tetap ringan dan stabil walau 14+ personil terisi penuh foto.
+function prepareReportPhoto(rawDataUrl, mimeType, fileName, maxDim = 1000, quality = 0.82) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const natW = img.naturalWidth || 4;
+        const natH = img.naturalHeight || 3;
+        const scale = Math.min(1, maxDim / Math.max(natW, natH));
+        const targetW = Math.max(1, Math.round(natW * scale));
+        const targetH = Math.max(1, Math.round(natH * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = targetW;
+        canvas.height = targetH;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, targetW, targetH);
+        ctx.drawImage(img, 0, 0, targetW, targetH);
+        const jpegUrl = canvas.toDataURL('image/jpeg', quality);
+        resolve({
+          name: fileName || 'image',
+          mimeType: 'image/jpeg',
+          dataUrl: jpegUrl,
+          width: targetW,
+          height: targetH
+        });
+      } catch (_) {
+        prepareImageObject(rawDataUrl, mimeType, fileName).then(resolve);
+      }
+    };
+    img.onerror = () => resolve(null);
+    img.src = rawDataUrl;
+  });
+}
+
+function resolveRowIndexFromHook(data, totalRows) {
+  const rawCell = data && data.cell && data.cell.raw;
+  if (rawCell && typeof rawCell === 'object' && Number.isInteger(rawCell._areaIdx)) {
+    if (rawCell._areaIdx >= 0 && rawCell._areaIdx < totalRows) return rawCell._areaIdx;
+  }
+  const rawRow = data && data.row && data.row.raw;
+  if (Array.isArray(rawRow) && rawRow.length > 0) {
+    const first = typeof rawRow[0] === 'object' && rawRow[0] !== null ? rawRow[0].content : rawRow[0];
+    const parsed = parseInt(first, 10) - 1;
+    if (Number.isInteger(parsed) && parsed >= 0 && parsed < totalRows) return parsed;
+  }
+  if (data && data.row && Number.isInteger(data.row.index) && data.row.index >= 0 && data.row.index < totalRows) {
+    return data.row.index;
+  }
+  return -1;
+}
+
 async function urlToDataUrl(url) {
   const res = await fetch(url);
   if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -504,15 +561,25 @@ function fileToDataUrl(file) {
 
 async function handleSlotPhoto(areaIdx, slot, fileList) {
   const file = (fileList || [])[0];
-  if (!file) return;
-  const rawDataUrl = await fileToDataUrl(file);
-  const photoObj = await prepareImageObject(rawDataUrl, file.type || 'image/jpeg', file.name);
-  if (slot === 'sebelum') {
-    areas[areaIdx].fotoSebelum = photoObj;
-  } else {
-    areas[areaIdx].fotoSesudah = photoObj;
+  if (!file || !areas[areaIdx]) return;
+  try {
+    const rawDataUrl = await fileToDataUrl(file);
+    const photoObj = await prepareReportPhoto(rawDataUrl, file.type || 'image/jpeg', file.name);
+    if (!photoObj) {
+      alert(`File "${file.name}" tidak dapat dibaca sebagai gambar. Gunakan format JPG, PNG, atau WebP.`);
+      return;
+    }
+    if (!areas[areaIdx]) return;
+    if (slot === 'sebelum') {
+      areas[areaIdx].fotoSebelum = photoObj;
+    } else {
+      areas[areaIdx].fotoSesudah = photoObj;
+    }
+    renderAreas();
+  } catch (err) {
+    console.error(err);
+    alert(`Gagal memuat foto "${file.name}": ` + (err.message || err));
   }
-  renderAreas();
 }
 
 // ==================== TAB 2: SURAT PENGAJUAN PENGADAAN BARANG ====================
@@ -595,11 +662,21 @@ function removeBarangAjuan(idx) {
 
 async function handleBarangPhotos(idx, fileList) {
   const files = Array.from(fileList || []);
-  if (!files.length) return;
+  if (!files.length || !barangAjuan[idx]) return;
   for (const file of files) {
-    const rawDataUrl = await fileToDataUrl(file);
-    const photoObj = await prepareImageObject(rawDataUrl, file.type || 'image/jpeg', file.name);
-    barangAjuan[idx].photos.push(photoObj);
+    try {
+      const rawDataUrl = await fileToDataUrl(file);
+      const photoObj = await prepareReportPhoto(rawDataUrl, file.type || 'image/jpeg', file.name);
+      if (!photoObj) {
+        alert(`File "${file.name}" tidak dapat dibaca sebagai gambar. Gunakan format JPG, PNG, atau WebP.`);
+        continue;
+      }
+      if (!barangAjuan[idx]) return;
+      barangAjuan[idx].photos.push(photoObj);
+    } catch (err) {
+      console.error(err);
+      alert(`Gagal memuat foto "${file.name}": ` + (err.message || err));
+    }
   }
   renderBarangAjuan();
 }
@@ -619,6 +696,9 @@ function escapeHtml(str) {
 }
 
 function dataUrlToUint8Array(dataUrl) {
+  if (typeof dataUrl !== 'string' || !dataUrl.includes(',')) {
+    throw new Error('Format data gambar tidak valid');
+  }
   const base64 = dataUrl.split(',')[1];
   const binary = atob(base64);
   const bytes = new Uint8Array(binary.length);
@@ -672,7 +752,7 @@ function exportPDF() {
 
     // Logo kop diperkecil agar proporsional (maks 15 x 15 mm)
     const logoBox = 15;
-    if (logoKiriObj && logoKiriObj.dataUrl) {
+    if (logoKiriObj && isSafeImageDataUrl(logoKiriObj.dataUrl)) {
       try {
         const s = fitSize(logoKiriObj.width, logoKiriObj.height, logoBox, logoBox);
         doc.addImage(
@@ -685,7 +765,7 @@ function exportPDF() {
         );
       } catch (_) {}
     }
-    if (logoKananObj && logoKananObj.dataUrl) {
+    if (logoKananObj && isSafeImageDataUrl(logoKananObj.dataUrl)) {
       try {
         const s = fitSize(logoKananObj.width, logoKananObj.height, logoBox, logoBox);
         doc.addImage(
@@ -714,14 +794,16 @@ function exportPDF() {
     doc.text(`Periode Laporan: ${periodeTeks}`, pageWidth / 2, 23.5, { align: 'center' });
     doc.setTextColor(15, 23, 42);
 
-    const tableBody = areas.map((a, i) => [
+    const exportAreas = areas.filter(Boolean);
+    const tableBody = exportAreas.map((a, i) => [
       String(i + 1),
-      a.personil.trim() || '-',
-      a.cakupan.trim() || '-',
-      a.keterangan.trim() || '-',
-      '',
-      ''
+      String(a.personil || '').trim() || '-',
+      String(a.cakupan || '').trim() || '-',
+      String(a.keterangan || '').trim() || '-',
+      { content: '', _areaIdx: i, _slot: 'sebelum' },
+      { content: '', _areaIdx: i, _slot: 'sesudah' }
     ]);
+    const drawnPhotoCells = new Set();
 
     // Total = 8 + 28 + 36 + 42 + 38 + 38 = 190mm (pas A4 Portrait)
     const colNo = 8;
@@ -733,6 +815,7 @@ function exportPDF() {
     doc.autoTable({
       startY: 30,
       margin: { top: 12, bottom: 12, left: margin, right: margin },
+      rowPageBreak: 'avoid',
       theme: 'grid',
       headStyles: {
         fillColor: [255, 255, 255],
@@ -772,10 +855,19 @@ function exportPDF() {
       body: tableBody,
       didDrawCell: (data) => {
         if (data.section === 'body' && (data.column.index === 4 || data.column.index === 5)) {
-          const areaObj = areas[data.row.index];
-          const photo = data.column.index === 4 ? areaObj.fotoSebelum : areaObj.fotoSesudah;
-          if (photo && photo.dataUrl) {
-            try {
+          try {
+            const rowIdx = resolveRowIndexFromHook(data, exportAreas.length);
+            if (rowIdx < 0) return;
+            const cellKey = `${rowIdx}-${data.column.index}`;
+            if (drawnPhotoCells.has(cellKey)) return;
+            drawnPhotoCells.add(cellKey);
+
+            const areaObj = exportAreas[rowIdx];
+            if (!areaObj) return;
+            const rawSlot = data.cell && data.cell.raw && typeof data.cell.raw === 'object' ? data.cell.raw._slot : null;
+            const isSebelum = rawSlot ? rawSlot === 'sebelum' : data.column.index === 4;
+            const photo = isSebelum ? areaObj.fotoSebelum : areaObj.fotoSesudah;
+            if (photo && isSafeImageDataUrl(photo.dataUrl)) {
               const s = fitSize(photo.width, photo.height, 33, 24);
               const imgX = data.cell.x + (data.cell.width - s.width) / 2;
               const imgY = data.cell.y + (data.cell.height - s.height) / 2;
@@ -787,12 +879,14 @@ function exportPDF() {
                 s.width,
                 s.height
               );
-            } catch (_) {}
-          } else {
-            doc.setFontSize(7.5);
-            doc.setTextColor(148, 163, 184);
-            doc.text('-', data.cell.x + data.cell.width / 2, data.cell.y + data.cell.height / 2 + 1.5, { align: 'center' });
-            doc.setTextColor(15, 23, 42);
+            } else {
+              doc.setFontSize(7.5);
+              doc.setTextColor(148, 163, 184);
+              doc.text('-', data.cell.x + data.cell.width / 2, data.cell.y + data.cell.height / 2 + 1.5, { align: 'center' });
+              doc.setTextColor(15, 23, 42);
+            }
+          } catch (cellErr) {
+            console.warn('Gagal menggambar sel foto PDF:', cellErr);
           }
         }
       }
@@ -931,14 +1025,16 @@ async function exportWord() {
 
     function buildPhotoCell(photoObj, colW) {
       const children = [];
-      if (photoObj && photoObj.dataUrl) {
+      if (photoObj && isSafeImageDataUrl(photoObj.dataUrl)) {
         try {
           const s = fitSize(photoObj.width, photoObj.height, 118, 86);
           children.push(new Paragraph({
             alignment: AlignmentType.CENTER,
-            children: [new ImageRun({ data: dataUrlToUint8Array(photoObj.dataUrl), transformation: { width: Math.round(s.width), height: Math.round(s.height) } })]
+            children: [new ImageRun({ data: dataUrlToUint8Array(photoObj.dataUrl), transformation: { width: Math.max(1, Math.round(s.width)), height: Math.max(1, Math.round(s.height)) } })]
           }));
-        } catch (_) {}
+        } catch (imgErr) {
+          console.warn('Gagal menyisipkan foto ke Word:', imgErr);
+        }
       }
       if (!children.length) {
         children.push(new Paragraph({
@@ -955,7 +1051,8 @@ async function exportWord() {
       });
     }
 
-    const dataRows = areas.map((a, i) => new TableRow({
+    const exportAreasWord = areas.filter(Boolean);
+    const dataRows = exportAreasWord.map((a, i) => new TableRow({
       cantSplit: true,
       children: [
         new TableCell({
@@ -970,21 +1067,21 @@ async function exportWord() {
           borders: cellBorders,
           margins: cellMargin,
           verticalAlign: VerticalAlign.CENTER,
-          children: [new Paragraph({ children: [new TextRun({ text: a.personil.trim() || '-', bold: true, size: 16 })] })]
+          children: [new Paragraph({ children: [new TextRun({ text: String(a.personil || '').trim() || '-', bold: true, size: 16 })] })]
         }),
         new TableCell({
           width: { size: colWidthsTwips[2], type: WidthType.DXA },
           borders: cellBorders,
           margins: cellMargin,
           verticalAlign: VerticalAlign.CENTER,
-          children: [new Paragraph({ children: [new TextRun({ text: a.cakupan.trim() || '-', size: 16 })] })]
+          children: [new Paragraph({ children: [new TextRun({ text: String(a.cakupan || '').trim() || '-', size: 16 })] })]
         }),
         new TableCell({
           width: { size: colWidthsTwips[3], type: WidthType.DXA },
           borders: cellBorders,
           margins: cellMargin,
           verticalAlign: VerticalAlign.CENTER,
-          children: [new Paragraph({ children: [new TextRun({ text: a.keterangan.trim() || '-', size: 16 })] })]
+          children: [new Paragraph({ children: [new TextRun({ text: String(a.keterangan || '').trim() || '-', size: 16 })] })]
         }),
         buildPhotoCell(a.fotoSebelum, colWidthsTwips[4]),
         buildPhotoCell(a.fotoSesudah, colWidthsTwips[5])
@@ -1071,7 +1168,7 @@ function buildWordKopTable(Table, TableRow, TableCell, Paragraph, TextRun, Image
   const kopBorders = { top: noBorder, left: noBorder, right: noBorder, bottom: bottomBorder };
 
   const leftCellChildren = [];
-  if (logoKiriObj && logoKiriObj.dataUrl) {
+  if (logoKiriObj && isSafeImageDataUrl(logoKiriObj.dataUrl)) {
     try {
       const s = fitSize(logoKiriObj.width, logoKiriObj.height, 46, 46);
       leftCellChildren.push(new Paragraph({
@@ -1083,7 +1180,7 @@ function buildWordKopTable(Table, TableRow, TableCell, Paragraph, TextRun, Image
   if (!leftCellChildren.length) leftCellChildren.push(new Paragraph(''));
 
   const rightCellChildren = [];
-  if (logoKananObj && logoKananObj.dataUrl) {
+  if (logoKananObj && isSafeImageDataUrl(logoKananObj.dataUrl)) {
     try {
       const s = fitSize(logoKananObj.width, logoKananObj.height, 46, 46);
       rightCellChildren.push(new Paragraph({
@@ -1153,13 +1250,13 @@ function exportSuratPengajuanPDF() {
     const mengetahui = document.getElementById('mengetahuiAjuan').value.trim();
 
     const logoBox = 16;
-    if (logoKiriObj && logoKiriObj.dataUrl) {
+    if (logoKiriObj && isSafeImageDataUrl(logoKiriObj.dataUrl)) {
       try {
         const s = fitSize(logoKiriObj.width, logoKiriObj.height, logoBox, logoBox);
         doc.addImage(logoKiriObj.dataUrl, getImageFormatForPdf(logoKiriObj.dataUrl, logoKiriObj.mimeType), margin + (logoBox - s.width) / 2, 10 + (logoBox - s.height) / 2, s.width, s.height);
       } catch (_) {}
     }
-    if (logoKananObj && logoKananObj.dataUrl) {
+    if (logoKananObj && isSafeImageDataUrl(logoKananObj.dataUrl)) {
       try {
         const s = fitSize(logoKananObj.width, logoKananObj.height, logoBox, logoBox);
         doc.addImage(logoKananObj.dataUrl, getImageFormatForPdf(logoKananObj.dataUrl, logoKananObj.mimeType), pageWidth - margin - logoBox + (logoBox - s.width) / 2, 10 + (logoBox - s.height) / 2, s.width, s.height);
@@ -1200,17 +1297,20 @@ function exportSuratPengajuanPDF() {
     doc.text(pembukaLines, margin, y);
     y += pembukaLines.length * 4.3 + 3;
 
-    const bodyRows = barangAjuan.map((b, i) => [
+    const exportBarang = barangAjuan.filter(Boolean);
+    const bodyRows = exportBarang.map((b, i) => [
       String(i + 1),
       b.nama || '-',
       `${b.jumlah} ${b.satuan}`,
       `${b.spesifikasi || '-'}\n(${b.keterangan || '-'})`,
-      ''
+      { content: '', _areaIdx: i }
     ]);
+    const drawnBarangCells = new Set();
 
     doc.autoTable({
       startY: y,
       margin: { left: margin, right: margin },
+      rowPageBreak: 'avoid',
       theme: 'grid',
       headStyles: {
         fillColor: [255, 255, 255],
@@ -1240,10 +1340,15 @@ function exportSuratPengajuanPDF() {
       body: bodyRows,
       didDrawCell: (data) => {
         if (data.section === 'body' && data.column.index === 4) {
-          const item = barangAjuan[data.row.index];
-          const firstPhoto = item && item.photos && item.photos[0];
-          if (firstPhoto && firstPhoto.dataUrl) {
-            try {
+          try {
+            const rowIdx = resolveRowIndexFromHook(data, exportBarang.length);
+            if (rowIdx < 0) return;
+            if (drawnBarangCells.has(rowIdx)) return;
+            drawnBarangCells.add(rowIdx);
+
+            const item = exportBarang[rowIdx];
+            const firstPhoto = item && item.photos && item.photos[0];
+            if (firstPhoto && isSafeImageDataUrl(firstPhoto.dataUrl)) {
               const s = fitSize(firstPhoto.width, firstPhoto.height, 28, 19);
               const imgX = data.cell.x + (data.cell.width - s.width) / 2;
               const imgY = data.cell.y + (data.cell.height - s.height) / 2;
@@ -1255,12 +1360,14 @@ function exportSuratPengajuanPDF() {
                 s.width,
                 s.height
               );
-            } catch (_) {}
-          } else {
-            doc.setFontSize(7.5);
-            doc.setTextColor(148, 163, 184);
-            doc.text('-', data.cell.x + data.cell.width / 2, data.cell.y + data.cell.height / 2 + 1.5, { align: 'center' });
-            doc.setTextColor(15, 23, 42);
+            } else {
+              doc.setFontSize(7.5);
+              doc.setTextColor(148, 163, 184);
+              doc.text('-', data.cell.x + data.cell.width / 2, data.cell.y + data.cell.height / 2 + 1.5, { align: 'center' });
+              doc.setTextColor(15, 23, 42);
+            }
+          } catch (cellErr) {
+            console.warn('Gagal menggambar foto barang PDF:', cellErr);
           }
         }
       }
@@ -1371,7 +1478,7 @@ async function exportSuratPengajuanWord() {
     const dataRows = barangAjuan.map((b, i) => {
       const photoChildren = [];
       const firstPhoto = b.photos && b.photos[0];
-      if (firstPhoto && firstPhoto.dataUrl) {
+      if (firstPhoto && isSafeImageDataUrl(firstPhoto.dataUrl)) {
         try {
           const s = fitSize(firstPhoto.width, firstPhoto.height, 98, 70);
           photoChildren.push(new Paragraph({
@@ -1472,6 +1579,7 @@ async function exportSuratPengajuanWord() {
         docChildren.push(new Paragraph({ children: [new TextRun({ text: `${idx + 1}. ${b.nama} (${b.jumlah} ${b.satuan})`, bold: true, size: 18 })] }));
         const imgRuns = [];
         b.photos.slice(1).forEach(p => {
+          if (!isSafeImageDataUrl(p.dataUrl)) return;
           try {
             const s = fitSize(p.width, p.height, 150, 115);
             imgRuns.push(new ImageRun({ data: dataUrlToUint8Array(p.dataUrl), transformation: { width: Math.round(s.width), height: Math.round(s.height) } }));
