@@ -93,6 +93,7 @@ let activeTab = 'laporan';
 
 let logoKiriObj = null;  // { dataUrl, width, height, mimeType }
 let logoKananObj = null; // { dataUrl, width, height, mimeType }
+let logoKananRemovedByUser = false;
 
 function init() {
   setTodayDate();
@@ -224,21 +225,132 @@ async function urlToDataUrl(url) {
   return { dataUrl, mimeType: blob.type || 'image/png' };
 }
 
+function handleWebHeaderLogoError() {
+  const img = document.getElementById('webHeaderLogo');
+  const fallback = document.getElementById('webHeaderLogoFallback');
+  if (img) img.style.display = 'none';
+  if (fallback) fallback.style.display = 'inline';
+}
+
+function handlePreviewLogoKananError() {
+  const img = document.getElementById('previewLogoKanan');
+  const empty = document.getElementById('previewLogoKananEmpty');
+  const slotDelBtn = document.getElementById('btnDelLogoKananSlot');
+  if (img) img.style.display = 'none';
+  if (empty) empty.style.display = 'inline';
+  if (slotDelBtn) slotDelBtn.style.display = 'none';
+}
+
+function syncLogoKananUI() {
+  const hasLogo = !!(logoKananObj && isSafeImageDataUrl(logoKananObj.dataUrl));
+
+  // Header atas aplikasi
+  const webImg = document.getElementById('webHeaderLogo');
+  const webFallback = document.getElementById('webHeaderLogoFallback');
+  if (webImg) {
+    if (hasLogo) {
+      webImg.src = logoKananObj.dataUrl;
+      webImg.style.display = 'block';
+    } else {
+      webImg.removeAttribute('src');
+      webImg.style.display = 'none';
+    }
+  }
+  if (webFallback) {
+    webFallback.style.display = hasLogo ? 'none' : 'inline';
+  }
+
+  // Slot preview Kop Tab 2
+  const previewImg = document.getElementById('previewLogoKanan');
+  const previewEmpty = document.getElementById('previewLogoKananEmpty');
+  const slotDelBtn = document.getElementById('btnDelLogoKananSlot');
+  if (previewImg) {
+    if (hasLogo) {
+      previewImg.src = logoKananObj.dataUrl;
+      previewImg.style.display = 'block';
+    } else {
+      previewImg.removeAttribute('src');
+      previewImg.style.display = 'none';
+    }
+  }
+  if (previewEmpty) previewEmpty.style.display = hasLogo ? 'none' : 'inline';
+  if (slotDelBtn) slotDelBtn.style.display = hasLogo ? 'flex' : 'none';
+
+  // Preview mini Tab 1
+  const miniImg = document.getElementById('miniPreviewLogoKanan');
+  const miniEmpty = document.getElementById('miniPreviewLogoKananEmpty');
+  const miniStatus = document.getElementById('miniStatusLogoKanan');
+  if (miniImg) {
+    if (hasLogo) {
+      miniImg.src = logoKananObj.dataUrl;
+      miniImg.style.display = 'block';
+    } else {
+      miniImg.removeAttribute('src');
+      miniImg.style.display = 'none';
+    }
+  }
+  if (miniEmpty) miniEmpty.style.display = hasLogo ? 'none' : 'inline';
+  if (miniStatus) {
+    if (hasLogo) {
+      miniStatus.innerHTML = `<b style="color:var(--success)">✓ ${escapeHtml(logoKananObj.name)}</b>`;
+    } else if (logoKananRemovedByUser) {
+      miniStatus.innerHTML = `<span style="color:var(--muted)">Dihapus (tidak muncul di PDF &amp; Word)</span>`;
+    } else {
+      miniStatus.innerHTML = `<span style="color:var(--danger)">Belum ada logo</span>`;
+    }
+  }
+
+  // Status bar Tab 2
+  const statusEl = document.getElementById('statusLogoKanan');
+  if (statusEl) {
+    if (hasLogo) {
+      statusEl.innerHTML = `Logo Kanan: <b style="color:var(--success)">✓ ${escapeHtml(logoKananObj.name)}</b>`;
+    } else if (logoKananRemovedByUser) {
+      statusEl.innerHTML = `Logo Kanan: <span style="color:var(--muted)">Dihapus (kosong)</span>`;
+    } else {
+      statusEl.innerHTML = `Logo Kanan: <span style="color:var(--danger)">Belum terbaca otomatis (klik + Tambah Logo)</span>`;
+    }
+  }
+
+  // Tombol Tambah/Ganti & Hapus (khusus Logo Kanan)
+  ['btnAddLogoKanan', 'btnAddLogoKananTab1'].forEach(id => {
+    const btn = document.getElementById(id);
+    if (btn) btn.textContent = hasLogo ? 'Ganti Logo' : '+ Tambah Logo';
+  });
+  ['btnRemoveLogoKanan', 'btnRemoveLogoKananTab1'].forEach(id => {
+    const btn = document.getElementById(id);
+    if (btn) btn.disabled = !hasLogo;
+  });
+}
+
+function triggerUploadLogoKanan() {
+  const input = document.getElementById('uploadLogoKanan');
+  if (input) input.click();
+}
+
+function removeLogoKanan() {
+  logoKananRemovedByUser = true;
+  logoKananObj = null;
+  const input = document.getElementById('uploadLogoKanan');
+  if (input) input.value = '';
+  syncLogoKananUI();
+}
+
 async function preloadRepoLogos() {
   const kananCandidates = ['Picsart_26-11-02_07-27-49-998.png'];
   for (const path of kananCandidates) {
+    if (logoKananRemovedByUser) break;
     try {
       const fetched = await urlToDataUrl(path);
-      logoKananObj = await prepareImageObject(fetched.dataUrl, fetched.mimeType, path);
-      document.getElementById('previewLogoKanan').src = logoKananObj.dataUrl;
-      document.getElementById('webHeaderLogo').src = logoKananObj.dataUrl;
-      document.getElementById('statusLogoKanan').innerHTML = `Logo Kanan: <b style="color:var(--success)">✓ ${escapeHtml(path)}</b>`;
-      break;
+      const prepared = await prepareImageObject(fetched.dataUrl, fetched.mimeType, path);
+      if (logoKananRemovedByUser) break;
+      if (prepared && isSafeImageDataUrl(prepared.dataUrl)) {
+        logoKananObj = prepared;
+        break;
+      }
     } catch (_) {}
   }
-  if (!logoKananObj) {
-    document.getElementById('statusLogoKanan').innerHTML = `Logo Kanan: <span style="color:var(--danger)">Belum terbaca otomatis (gunakan upload cadangan)</span>`;
-  }
+  syncLogoKananUI();
 
   const kiriCandidates = [
     'LOGO INKES PNG.png',
@@ -265,17 +377,30 @@ async function preloadRepoLogos() {
 async function handleManualLogo(side, fileList) {
   const file = (fileList || [])[0];
   if (!file) return;
-  const rawDataUrl = await fileToDataUrl(file);
-  const imgObj = await prepareImageObject(rawDataUrl, file.type || 'image/png', file.name);
-  if (side === 'kiri') {
-    logoKiriObj = imgObj;
-    document.getElementById('previewLogoKiri').src = imgObj.dataUrl;
-    document.getElementById('statusLogoKiri').innerHTML = `Logo Kiri: <b style="color:var(--success)">✓ ${escapeHtml(file.name)}</b>`;
-  } else {
-    logoKananObj = imgObj;
-    document.getElementById('previewLogoKanan').src = imgObj.dataUrl;
-    document.getElementById('webHeaderLogo').src = imgObj.dataUrl;
-    document.getElementById('statusLogoKanan').innerHTML = `Logo Kanan: <b style="color:var(--success)">✓ ${escapeHtml(file.name)}</b>`;
+  try {
+    const rawDataUrl = await fileToDataUrl(file);
+    const imgObj = await prepareImageObject(rawDataUrl, file.type || 'image/png', file.name);
+    if (!imgObj || !isSafeImageDataUrl(imgObj.dataUrl)) {
+      alert(`File "${file.name}" tidak dapat dipakai sebagai logo. Gunakan format PNG, JPG, atau WebP.`);
+      return;
+    }
+    if (side === 'kiri') {
+      logoKiriObj = imgObj;
+      document.getElementById('previewLogoKiri').src = imgObj.dataUrl;
+      document.getElementById('statusLogoKiri').innerHTML = `Logo Kiri: <b style="color:var(--success)">✓ ${escapeHtml(file.name)}</b>`;
+    } else {
+      logoKananRemovedByUser = false;
+      logoKananObj = imgObj;
+      syncLogoKananUI();
+    }
+  } catch (err) {
+    console.error(err);
+    alert(`Gagal memuat logo "${file.name}": ` + (err.message || err));
+  } finally {
+    if (side === 'kanan') {
+      const input = document.getElementById('uploadLogoKanan');
+      if (input) input.value = '';
+    }
   }
 }
 

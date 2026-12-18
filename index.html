@@ -17,7 +17,8 @@
   <div class="header-inner">
     <div class="header-top">
       <div class="logo-badge">
-        <img id="webHeaderLogo" src="Picsart_26-11-02_07-27-49-998.png" alt="Logo CS-INKES" onerror="this.style.display='none'; this.parentElement.textContent='CS-INKES';" />
+        <img id="webHeaderLogo" src="Picsart_26-11-02_07-27-49-998.png" alt="Logo CS-INKES" onerror="handleWebHeaderLogoError()" />
+        <span id="webHeaderLogoFallback" style="display:none;">CS-INKES</span>
       </div>
       <div class="header-title">
         <h1>Sistem Pelaporan Mingguan Kebersihan (CS-INKES)</h1>
@@ -69,6 +70,22 @@
         <div class="form-group">
           <label for="petugasPelapor">Nama Pelapor / Koordinator</label>
           <input type="text" id="petugasPelapor" value="Khusnul Adim" placeholder="Nama pelapor / koordinator" />
+        </div>
+      </div>
+      <div class="logo-kanan-bar">
+        <div class="logo-kanan-bar-left">
+          <div class="mini-logo-box" title="Logo Kanan Kop (Klik untuk tambah/ganti)" onclick="triggerUploadLogoKanan()">
+            <img id="miniPreviewLogoKanan" src="Picsart_26-11-02_07-27-49-998.png" alt="Logo Kanan" onerror="this.style.display='none'; document.getElementById('miniPreviewLogoKananEmpty').style.display='inline';" />
+            <span id="miniPreviewLogoKananEmpty" class="kop-logo-empty" style="display:none;">-</span>
+          </div>
+          <div class="logo-kanan-bar-info">
+            <div class="logo-kanan-bar-title">Logo Kanan Kop (CS-INKES &mdash; PDF &amp; Word)</div>
+            <div class="logo-kanan-bar-status" id="miniStatusLogoKanan">Memuat <b>Picsart_26-11-02_07-27-49-998.png</b>...</div>
+          </div>
+        </div>
+        <div class="logo-kanan-bar-actions">
+          <button type="button" id="btnAddLogoKananTab1" class="btn btn-primary btn-sm" onclick="triggerUploadLogoKanan()">+ Tambah Logo</button>
+          <button type="button" id="btnRemoveLogoKananTab1" class="btn btn-danger-outline btn-sm" onclick="removeLogoKanan()" disabled>Hapus Logo</button>
         </div>
       </div>
     </div>
@@ -126,8 +143,12 @@
             <p>Unit Kebersihan &amp; Sarana Prasarana (CS-INKES)</p>
             <p>Jl. Pajajaran No. 1, Pamulang, Kota Tangerang Selatan, Banten</p>
           </div>
-          <div class="kop-logo-slot" title="Logo Header Kanan (Picsart_26-11-02_07-27-49-998.png)">
-            <img id="previewLogoKanan" src="Picsart_26-11-02_07-27-49-998.png" alt="Logo CS-INKES" />
+          <div class="kop-logo-slot-wrap">
+            <div class="kop-logo-slot kop-logo-slot-interactive" id="slotLogoKanan" title="Logo Header Kanan (Klik untuk tambah/ganti)" onclick="triggerUploadLogoKanan()">
+              <img id="previewLogoKanan" src="Picsart_26-11-02_07-27-49-998.png" alt="Logo CS-INKES" onerror="handlePreviewLogoKananError()" />
+              <span id="previewLogoKananEmpty" class="kop-logo-empty" style="display:none;">+ Logo</span>
+            </div>
+            <button type="button" id="btnDelLogoKananSlot" class="del-photo kop-del-btn" style="display:none;" title="Hapus logo kanan" onclick="removeLogoKanan()">&times;</button>
           </div>
         </div>
         <div class="kop-status-bar">
@@ -143,9 +164,13 @@
           <span class="hint">Otomatis mencari <code>LOGO INKES PNG.png</code> / <code>LOGO INKES.png</code> di repositori.</span>
         </div>
         <div class="form-group">
-          <label for="uploadLogoKanan">Cadangan Upload Logo Kanan (CS-INKES)</label>
-          <input type="file" id="uploadLogoKanan" accept="image/*" onchange="handleManualLogo('kanan', this.files)" />
-          <span class="hint">Otomatis memuat <code>Picsart_26-11-02_07-27-49-998.png</code> dari repositori.</span>
+          <label>Logo Kanan (CS-INKES) &mdash; Opsional</label>
+          <input type="file" id="uploadLogoKanan" accept="image/*" hidden onchange="handleManualLogo('kanan', this.files)" />
+          <div class="logo-action-row">
+            <button type="button" id="btnAddLogoKanan" class="btn btn-primary btn-sm" onclick="triggerUploadLogoKanan()">+ Tambah Logo</button>
+            <button type="button" id="btnRemoveLogoKanan" class="btn btn-danger-outline btn-sm" onclick="removeLogoKanan()" disabled>Hapus Logo</button>
+          </div>
+          <span class="hint">Otomatis memuat <code>Picsart_26-11-02_07-27-49-998.png</code> dari repositori. Jika dihapus, logo kanan tidak ditampilkan di PDF &amp; Word (tersinkron di Tab 1 &amp; Tab 2).</span>
         </div>
       </div>
     </div>
