@@ -1052,6 +1052,82 @@ function exportPDF() {
   }
 }
 
+let includeWordPhotoPlaceholder = true;
+const wordPlaceholderCache = {};
+
+function syncWordPlaceholderOption(checked) {
+  includeWordPhotoPlaceholder = !!checked;
+  const cb1 = document.getElementById('wordPhotoPlaceholderTab1');
+  const cb2 = document.getElementById('wordPhotoPlaceholderTab2');
+  if (cb1) cb1.checked = includeWordPhotoPlaceholder;
+  if (cb2) cb2.checked = includeWordPhotoPlaceholder;
+}
+
+function shouldIncludeWordPhotoPlaceholder(tabId) {
+  const el = document.getElementById(tabId === 'tab2' ? 'wordPhotoPlaceholderTab2' : 'wordPhotoPlaceholderTab1');
+  return el ? !!el.checked : includeWordPhotoPlaceholder;
+}
+
+function createWordPhotoPlaceholderBytes(widthPx, heightPx, sizeLabel) {
+  const key = `${widthPx}x${heightPx}:${sizeLabel}`;
+  if (wordPlaceholderCache[key]) return wordPlaceholderCache[key];
+  try {
+    const scale = 3;
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(widthPx * scale);
+    canvas.height = Math.round(heightPx * scale);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    ctx.scale(scale, scale);
+
+    ctx.fillStyle = '#F8FAFC';
+    ctx.fillRect(0, 0, widthPx, heightPx);
+
+    ctx.strokeStyle = '#94A3B8';
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([4, 3]);
+    ctx.strokeRect(2, 2, widthPx - 4, heightPx - 4);
+    ctx.setLineDash([]);
+
+    const cx = widthPx / 2;
+    const compact = heightPx <= 74;
+    const iconW = compact ? 16 : 18;
+    const iconH = compact ? 12 : 14;
+    const iconX = cx - iconW / 2;
+    const iconY = Math.round(heightPx * 0.14);
+    ctx.strokeStyle = '#64748B';
+    ctx.lineWidth = 1.15;
+    ctx.strokeRect(iconX, iconY, iconW, iconH);
+    ctx.beginPath();
+    ctx.arc(iconX + iconW * 0.3, iconY + iconH * 0.33, compact ? 1.5 : 1.7, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(iconX + 1.5, iconY + iconH - 1.5);
+    ctx.lineTo(iconX + iconW * 0.38, iconY + iconH * 0.56);
+    ctx.lineTo(iconX + iconW * 0.62, iconY + iconH * 0.78);
+    ctx.lineTo(iconX + iconW * 0.76, iconY + iconH * 0.62);
+    ctx.lineTo(iconX + iconW - 1.5, iconY + iconH - 1.5);
+    ctx.stroke();
+
+    ctx.fillStyle = '#334155';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `bold ${compact ? 7 : 8}px Arial, sans-serif`;
+    ctx.fillText('Klik kanan \u2192', cx, heightPx * 0.53);
+    ctx.fillText('Ganti Gambar', cx, heightPx * 0.67);
+    ctx.fillStyle = '#64748B';
+    ctx.font = `${compact ? 6.5 : 7}px Arial, sans-serif`;
+    ctx.fillText(sizeLabel, cx, heightPx * 0.84);
+
+    const bytes = dataUrlToUint8Array(canvas.toDataURL('image/png'));
+    wordPlaceholderCache[key] = bytes;
+    return bytes;
+  } catch (e) {
+    console.warn('Gagal membuat bingkai panduan foto Word:', e);
+    return null;
+  }
+}
+
 async function exportWord() {
   if (!window.docx || !window.docx.Document) {
     alert('Library Word (docx) belum termuat. Pastikan koneksi internet aktif lalu refresh halaman.');
@@ -1060,8 +1136,12 @@ async function exportWord() {
   try {
     const {
       Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
-      WidthType, ImageRun, AlignmentType, BorderStyle, VerticalAlign, TableLayoutType
+      WidthType, ImageRun, AlignmentType, BorderStyle, VerticalAlign, TableLayoutType, HeightRule
     } = window.docx;
+    const tightSpacing = { before: 0, after: 0, line: 240 };
+    const rowHeightTab1 = HeightRule && HeightRule.ATLEAST ? { value: 1474, rule: HeightRule.ATLEAST } : undefined; // 2,6 cm
+    const usePhotoPlaceholder = shouldIncludeWordPhotoPlaceholder('tab1');
+    const placeholderBytesTab1 = usePhotoPlaceholder ? createWordPhotoPlaceholderBytes(117, 86, '3,1 \u00d7 2,3 cm') : null;
 
     const unit = document.getElementById('unitKerja').value.trim() || 'Institut Kesehatan Widya Dharma Husada Tangerang';
     const periodeTeks = document.getElementById('periodeLabel').value || '-';
@@ -1091,7 +1171,7 @@ async function exportWord() {
           borders: cellBorders,
           margins: cellMargin,
           verticalAlign: VerticalAlign.CENTER,
-          children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'No', bold: true, size: 17 })] })]
+          children: [new Paragraph({ alignment: AlignmentType.CENTER, spacing: tightSpacing, children: [new TextRun({ text: 'No', bold: true, size: 17 })] })]
         }),
         new TableCell({
           rowSpan: 2,
@@ -1099,7 +1179,7 @@ async function exportWord() {
           borders: cellBorders,
           margins: cellMargin,
           verticalAlign: VerticalAlign.CENTER,
-          children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'Nama Personil', bold: true, size: 17 })] })]
+          children: [new Paragraph({ alignment: AlignmentType.CENTER, spacing: tightSpacing, children: [new TextRun({ text: 'Nama Personil', bold: true, size: 17 })] })]
         }),
         new TableCell({
           rowSpan: 2,
@@ -1107,7 +1187,7 @@ async function exportWord() {
           borders: cellBorders,
           margins: cellMargin,
           verticalAlign: VerticalAlign.CENTER,
-          children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'Cakupan Area', bold: true, size: 17 })] })]
+          children: [new Paragraph({ alignment: AlignmentType.CENTER, spacing: tightSpacing, children: [new TextRun({ text: 'Cakupan Area', bold: true, size: 17 })] })]
         }),
         new TableCell({
           rowSpan: 2,
@@ -1115,7 +1195,7 @@ async function exportWord() {
           borders: cellBorders,
           margins: cellMargin,
           verticalAlign: VerticalAlign.CENTER,
-          children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'Keterangan', bold: true, size: 17 })] })]
+          children: [new Paragraph({ alignment: AlignmentType.CENTER, spacing: tightSpacing, children: [new TextRun({ text: 'Keterangan', bold: true, size: 17 })] })]
         }),
         new TableCell({
           columnSpan: 2,
@@ -1123,7 +1203,7 @@ async function exportWord() {
           borders: cellBorders,
           margins: cellMargin,
           verticalAlign: VerticalAlign.CENTER,
-          children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'Dokumentasi', bold: true, size: 17 })] })]
+          children: [new Paragraph({ alignment: AlignmentType.CENTER, spacing: tightSpacing, children: [new TextRun({ text: 'Dokumentasi', bold: true, size: 17 })] })]
         })
       ]
     });
@@ -1136,14 +1216,14 @@ async function exportWord() {
           borders: cellBorders,
           margins: cellMargin,
           verticalAlign: VerticalAlign.CENTER,
-          children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'Sebelum', bold: true, size: 17 })] })]
+          children: [new Paragraph({ alignment: AlignmentType.CENTER, spacing: tightSpacing, children: [new TextRun({ text: 'Sebelum', bold: true, size: 17 })] })]
         }),
         new TableCell({
           width: { size: colWidthsTwips[5], type: WidthType.DXA },
           borders: cellBorders,
           margins: cellMargin,
           verticalAlign: VerticalAlign.CENTER,
-          children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'Sesudah', bold: true, size: 17 })] })]
+          children: [new Paragraph({ alignment: AlignmentType.CENTER, spacing: tightSpacing, children: [new TextRun({ text: 'Sesudah', bold: true, size: 17 })] })]
         })
       ]
     });
@@ -1155,15 +1235,28 @@ async function exportWord() {
           const s = fitSize(photoObj.width, photoObj.height, 118, 86);
           children.push(new Paragraph({
             alignment: AlignmentType.CENTER,
+            spacing: tightSpacing,
             children: [new ImageRun({ data: dataUrlToUint8Array(photoObj.dataUrl), transformation: { width: Math.max(1, Math.round(s.width)), height: Math.max(1, Math.round(s.height)) } })]
           }));
         } catch (imgErr) {
           console.warn('Gagal menyisipkan foto ke Word:', imgErr);
         }
       }
+      if (!children.length && placeholderBytesTab1) {
+        try {
+          children.push(new Paragraph({
+            alignment: AlignmentType.CENTER,
+            spacing: tightSpacing,
+            children: [new ImageRun({ data: placeholderBytesTab1, transformation: { width: 117, height: 86 } })]
+          }));
+        } catch (phErr) {
+          console.warn('Gagal menyisipkan bingkai panduan foto Word:', phErr);
+        }
+      }
       if (!children.length) {
         children.push(new Paragraph({
           alignment: AlignmentType.CENTER,
+          spacing: tightSpacing,
           children: [new TextRun({ text: '-', size: 16, color: '94A3B8' })]
         }));
       }
@@ -1179,34 +1272,35 @@ async function exportWord() {
     const exportAreasWord = areas.filter(Boolean);
     const dataRows = exportAreasWord.map((a, i) => new TableRow({
       cantSplit: true,
+      ...(rowHeightTab1 ? { height: rowHeightTab1 } : {}),
       children: [
         new TableCell({
           width: { size: colWidthsTwips[0], type: WidthType.DXA },
           borders: cellBorders,
           margins: cellMargin,
           verticalAlign: VerticalAlign.CENTER,
-          children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: String(i + 1), size: 16 })] })]
+          children: [new Paragraph({ alignment: AlignmentType.CENTER, spacing: tightSpacing, children: [new TextRun({ text: String(i + 1), size: 16 })] })]
         }),
         new TableCell({
           width: { size: colWidthsTwips[1], type: WidthType.DXA },
           borders: cellBorders,
           margins: cellMargin,
           verticalAlign: VerticalAlign.CENTER,
-          children: [new Paragraph({ children: [new TextRun({ text: String(a.personil || '').trim() || '-', bold: true, size: 16 })] })]
+          children: [new Paragraph({ spacing: tightSpacing, children: [new TextRun({ text: String(a.personil || '').trim() || '-', bold: true, size: 16 })] })]
         }),
         new TableCell({
           width: { size: colWidthsTwips[2], type: WidthType.DXA },
           borders: cellBorders,
           margins: cellMargin,
           verticalAlign: VerticalAlign.CENTER,
-          children: [new Paragraph({ children: [new TextRun({ text: String(a.cakupan || '').trim() || '-', size: 16 })] })]
+          children: [new Paragraph({ spacing: tightSpacing, children: [new TextRun({ text: String(a.cakupan || '').trim() || '-', size: 16 })] })]
         }),
         new TableCell({
           width: { size: colWidthsTwips[3], type: WidthType.DXA },
           borders: cellBorders,
           margins: cellMargin,
           verticalAlign: VerticalAlign.CENTER,
-          children: [new Paragraph({ children: [new TextRun({ text: String(a.keterangan || '').trim() || '-', size: 16 })] })]
+          children: [new Paragraph({ spacing: tightSpacing, children: [new TextRun({ text: String(a.keterangan || '').trim() || '-', size: 16 })] })]
         }),
         buildPhotoCell(a.fotoSebelum, colWidthsTwips[4]),
         buildPhotoCell(a.fotoSesudah, colWidthsTwips[5])
@@ -1558,8 +1652,12 @@ async function exportSuratPengajuanWord() {
   try {
     const {
       Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
-      WidthType, ImageRun, AlignmentType, BorderStyle, VerticalAlign, TableLayoutType
+      WidthType, ImageRun, AlignmentType, BorderStyle, VerticalAlign, TableLayoutType, HeightRule
     } = window.docx;
+    const tightSpacing = { before: 0, after: 0, line: 240 };
+    const rowHeightTab2 = HeightRule && HeightRule.ATLEAST ? { value: 1247, rule: HeightRule.ATLEAST } : undefined; // 2,2 cm
+    const usePhotoPlaceholder = shouldIncludeWordPhotoPlaceholder('tab2');
+    const placeholderBytesTab2 = usePhotoPlaceholder ? createWordPhotoPlaceholderBytes(98, 70, '2,6 \u00d7 1,85 cm') : null;
 
     const nomor = document.getElementById('nomorSuratAjuan').value.trim();
     const lampiran = document.getElementById('lampiranAjuan').value.trim();
@@ -1594,6 +1692,7 @@ async function exportSuratPengajuanWord() {
           verticalAlign: VerticalAlign.CENTER,
           children: [new Paragraph({
             alignment: idx === 0 || idx === 2 || idx === 4 ? AlignmentType.CENTER : AlignmentType.LEFT,
+            spacing: tightSpacing,
             children: [new TextRun({ text: t, bold: true, size: 17 })]
           })]
         })
@@ -1608,13 +1707,24 @@ async function exportSuratPengajuanWord() {
           const s = fitSize(firstPhoto.width, firstPhoto.height, 98, 70);
           photoChildren.push(new Paragraph({
             alignment: AlignmentType.CENTER,
+            spacing: tightSpacing,
             children: [new ImageRun({ data: dataUrlToUint8Array(firstPhoto.dataUrl), transformation: { width: Math.round(s.width), height: Math.round(s.height) } })]
+          }));
+        } catch (_) {}
+      }
+      if (!photoChildren.length && placeholderBytesTab2) {
+        try {
+          photoChildren.push(new Paragraph({
+            alignment: AlignmentType.CENTER,
+            spacing: tightSpacing,
+            children: [new ImageRun({ data: placeholderBytesTab2, transformation: { width: 98, height: 70 } })]
           }));
         } catch (_) {}
       }
       if (!photoChildren.length) {
         photoChildren.push(new Paragraph({
           alignment: AlignmentType.CENTER,
+          spacing: tightSpacing,
           children: [new TextRun({ text: '-', size: 16, color: '94A3B8' })]
         }));
       }
@@ -1622,11 +1732,13 @@ async function exportSuratPengajuanWord() {
       const specKet = `${b.spesifikasi || '-'}${b.keterangan ? ` (${b.keterangan})` : ''}`;
 
       return new TableRow({
+        cantSplit: true,
+        ...(rowHeightTab2 ? { height: rowHeightTab2 } : {}),
         children: [
-          new TableCell({ width: { size: colWidthsTwips[0], type: WidthType.DXA }, borders: cellBorders, margins: cellMargin, verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: String(i + 1), size: 17 })] })] }),
-          new TableCell({ width: { size: colWidthsTwips[1], type: WidthType.DXA }, borders: cellBorders, margins: cellMargin, verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({ children: [new TextRun({ text: b.nama || '-', bold: true, size: 17 })] })] }),
-          new TableCell({ width: { size: colWidthsTwips[2], type: WidthType.DXA }, borders: cellBorders, margins: cellMargin, verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `${b.jumlah} ${b.satuan}`, size: 17 })] })] }),
-          new TableCell({ width: { size: colWidthsTwips[3], type: WidthType.DXA }, borders: cellBorders, margins: cellMargin, verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({ children: [new TextRun({ text: specKet, size: 17 })] })] }),
+          new TableCell({ width: { size: colWidthsTwips[0], type: WidthType.DXA }, borders: cellBorders, margins: cellMargin, verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({ alignment: AlignmentType.CENTER, spacing: tightSpacing, children: [new TextRun({ text: String(i + 1), size: 17 })] })] }),
+          new TableCell({ width: { size: colWidthsTwips[1], type: WidthType.DXA }, borders: cellBorders, margins: cellMargin, verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({ spacing: tightSpacing, children: [new TextRun({ text: b.nama || '-', bold: true, size: 17 })] })] }),
+          new TableCell({ width: { size: colWidthsTwips[2], type: WidthType.DXA }, borders: cellBorders, margins: cellMargin, verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({ alignment: AlignmentType.CENTER, spacing: tightSpacing, children: [new TextRun({ text: `${b.jumlah} ${b.satuan}`, size: 17 })] })] }),
+          new TableCell({ width: { size: colWidthsTwips[3], type: WidthType.DXA }, borders: cellBorders, margins: cellMargin, verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({ spacing: tightSpacing, children: [new TextRun({ text: specKet, size: 17 })] })] }),
           new TableCell({ width: { size: colWidthsTwips[4], type: WidthType.DXA }, borders: cellBorders, margins: { top: 60, bottom: 60, left: 60, right: 60 }, verticalAlign: VerticalAlign.CENTER, children: photoChildren })
         ]
       });
