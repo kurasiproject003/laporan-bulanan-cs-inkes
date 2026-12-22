@@ -50,6 +50,27 @@ const PERSONIL_GROUPS = [
 
 const ALL_PERSONIL_NAMES = PERSONIL_GROUPS.flatMap(g => g.names);
 
+const DEFAULT_CAKUPAN = 'Gedung InKes';
+const DEFAULT_KETERANGAN = 'Terkondisi';
+
+const CAKUPAN_AREA_OPTIONS = [
+  'Gedung InKes',
+  'Gedung RS',
+  'Gedung K',
+  'Halaman & Parkiran'
+];
+
+const KETERANGAN_OPTIONS = [
+  'Terkondisi',
+  'Area umum dalam',
+  'Area umum luar',
+  'Ruang kantor (Dosen/Staf)',
+  'Ruang khusus',
+  'Laboratorium',
+  'Event',
+  'General cleaning'
+];
+
 function getPersonilGroupMeta(name, isManual) {
   if (isManual) {
     return { badgeLabel: 'Manual', badgeClass: 'group-manual' };
@@ -72,8 +93,10 @@ function buildAreasFromPreset(presetId) {
   return groups.flatMap(g => g.names.map(name => ({
     personil: name,
     isManualPersonil: false,
-    cakupan: '',
-    keterangan: '',
+    cakupan: DEFAULT_CAKUPAN,
+    isManualCakupan: false,
+    keterangan: DEFAULT_KETERANGAN,
+    isManualKeterangan: false,
     photos: []
   })));
 }
@@ -513,12 +536,26 @@ function buildPersonilOptionsHtml(selectedVal) {
   return html;
 }
 
+function buildSelectOptionsHtml(options, selectedVal, emptyLabel, manualLabel) {
+  let html = `<option value=""${selectedVal === '' ? ' selected' : ''}>${escapeHtml(emptyLabel)}</option>`;
+  options.forEach(opt => {
+    const sel = selectedVal === opt ? ' selected' : '';
+    html += `<option value="${escapeHtml(opt)}"${sel}>${escapeHtml(opt)}</option>`;
+  });
+  html += `<option value="__MANUAL__"${selectedVal === '__MANUAL__' ? ' selected' : ''}>${escapeHtml(manualLabel)}</option>`;
+  return html;
+}
+
 function renderAreas() {
   const container = document.getElementById('areaList');
   container.innerHTML = '';
   areas.forEach((area, idx) => {
     const isManual = !!area.isManualPersonil || (area.personil.trim() !== '' && !ALL_PERSONIL_NAMES.includes(area.personil));
     const selectVal = isManual ? '__MANUAL__' : (ALL_PERSONIL_NAMES.includes(area.personil) ? area.personil : '');
+    const isManualCakupan = !!area.isManualCakupan || (area.cakupan.trim() !== '' && !CAKUPAN_AREA_OPTIONS.includes(area.cakupan));
+    const cakupanSelectVal = isManualCakupan ? '__MANUAL__' : (CAKUPAN_AREA_OPTIONS.includes(area.cakupan) ? area.cakupan : '');
+    const isManualKeterangan = !!area.isManualKeterangan || (area.keterangan.trim() !== '' && !KETERANGAN_OPTIONS.includes(area.keterangan));
+    const keteranganSelectVal = isManualKeterangan ? '__MANUAL__' : (KETERANGAN_OPTIONS.includes(area.keterangan) ? area.keterangan : '');
     const titlePersonil = area.personil.trim() || 'Nama';
     const titleCakupan = area.cakupan.trim() || 'Cakupan Area';
     const meta = getPersonilGroupMeta(area.personil, isManual);
@@ -563,12 +600,22 @@ function renderAreas() {
           </div>
         </div>
         <div class="form-group">
-          <label>Cakupan Area</label>
-          <input type="text" list="cakupanAreaList" placeholder="Contoh: Toilet Lt. 1, Koridor" value="${escapeHtml(area.cakupan)}" oninput="updateAreaField(${idx}, 'cakupan', this.value)" />
+          <label for="cakupanSelect-${idx}">Cakupan Area</label>
+          <select id="cakupanSelect-${idx}" onchange="onCakupanSelectChange(${idx}, this.value)">
+            ${buildSelectOptionsHtml(CAKUPAN_AREA_OPTIONS, cakupanSelectVal, '-- Pilih Area --', '✎ Isi Manual (Area Lain)...')}
+          </select>
+          <div id="manualCakupanWrap-${idx}" class="manual-personil-wrap" style="display:${isManualCakupan ? 'block' : 'none'};">
+            <input type="text" id="manualCakupanInput-${idx}" placeholder="Ketik cakupan area manual" value="${isManualCakupan ? escapeHtml(area.cakupan) : ''}" oninput="updateAreaField(${idx}, 'cakupan', this.value)" />
+          </div>
         </div>
         <div class="form-group">
-          <label>Keterangan</label>
-          <input type="text" placeholder="Isi keterangan aktivitas" value="${escapeHtml(area.keterangan)}" oninput="updateAreaField(${idx}, 'keterangan', this.value)" />
+          <label for="keteranganSelect-${idx}">Keterangan</label>
+          <select id="keteranganSelect-${idx}" onchange="onKeteranganSelectChange(${idx}, this.value)">
+            ${buildSelectOptionsHtml(KETERANGAN_OPTIONS, keteranganSelectVal, '-- Pilih Keterangan --', '✎ Isi Manual (Lainnya)...')}
+          </select>
+          <div id="manualKeteranganWrap-${idx}" class="manual-personil-wrap" style="display:${isManualKeterangan ? 'block' : 'none'};">
+            <input type="text" id="manualKeteranganInput-${idx}" placeholder="Ketik keterangan aktivitas manual" value="${isManualKeterangan ? escapeHtml(area.keterangan) : ''}" oninput="updateAreaField(${idx}, 'keterangan', this.value)" />
+          </div>
         </div>
       </div>
       <div class="doc-photo-section">
@@ -619,6 +666,47 @@ function onPersonilSelectChange(idx, val) {
   updateGroupBadgeDom(idx);
 }
 
+function onCakupanSelectChange(idx, val) {
+  const wrap = document.getElementById(`manualCakupanWrap-${idx}`);
+  const manualInput = document.getElementById(`manualCakupanInput-${idx}`);
+  const titleEl = document.getElementById(`areaTitleCakupan-${idx}`);
+  if (val === '__MANUAL__') {
+    areas[idx].isManualCakupan = true;
+    areas[idx].cakupan = '';
+    if (wrap) wrap.style.display = 'block';
+    if (manualInput) {
+      manualInput.value = '';
+      manualInput.focus();
+    }
+    if (titleEl) titleEl.textContent = 'Cakupan Area';
+  } else {
+    areas[idx].isManualCakupan = false;
+    areas[idx].cakupan = val;
+    if (wrap) wrap.style.display = 'none';
+    if (manualInput) manualInput.value = '';
+    if (titleEl) titleEl.textContent = val.trim() || 'Cakupan Area';
+  }
+}
+
+function onKeteranganSelectChange(idx, val) {
+  const wrap = document.getElementById(`manualKeteranganWrap-${idx}`);
+  const manualInput = document.getElementById(`manualKeteranganInput-${idx}`);
+  if (val === '__MANUAL__') {
+    areas[idx].isManualKeterangan = true;
+    areas[idx].keterangan = '';
+    if (wrap) wrap.style.display = 'block';
+    if (manualInput) {
+      manualInput.value = '';
+      manualInput.focus();
+    }
+  } else {
+    areas[idx].isManualKeterangan = false;
+    areas[idx].keterangan = val;
+    if (wrap) wrap.style.display = 'none';
+    if (manualInput) manualInput.value = '';
+  }
+}
+
 function updateAreaField(idx, field, value) {
   areas[idx][field] = value;
   if (field === 'personil') {
@@ -633,12 +721,14 @@ function updateAreaField(idx, field, value) {
 
 function loadPersonilPreset(presetId) {
   const hasFilledData = areas.some(a =>
-    a.cakupan.trim() !== '' ||
-    a.keterangan.trim() !== '' ||
+    a.cakupan.trim() !== DEFAULT_CAKUPAN ||
+    a.keterangan.trim() !== DEFAULT_KETERANGAN ||
+    !!a.isManualCakupan ||
+    !!a.isManualKeterangan ||
     (Array.isArray(a.photos) && a.photos.length > 0)
   );
   if (hasFilledData) {
-    if (!confirm('Mengganti template baris akan mengosongkan area, keterangan, dan foto yang sudah dimasukkan. Lanjutkan?')) {
+    if (!confirm('Mengganti template baris akan mereset perubahan area, keterangan, dan menghapus foto yang sudah dimasukkan. Lanjutkan?')) {
       return;
     }
   }
@@ -650,8 +740,10 @@ function addArea() {
   areas.push({
     personil: '',
     isManualPersonil: false,
-    cakupan: '',
-    keterangan: '',
+    cakupan: DEFAULT_CAKUPAN,
+    isManualCakupan: false,
+    keterangan: DEFAULT_KETERANGAN,
+    isManualKeterangan: false,
     photos: []
   });
   renderAreas();
