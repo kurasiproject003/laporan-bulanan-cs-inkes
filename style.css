@@ -118,19 +118,40 @@ input:focus, select:focus, textarea:focus {
 .area-name { font-weight: 700; font-size: 0.9rem; color: var(--primary-dark); flex: 1; min-width: 180px; }
 .area-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
-.photo-slot-grid {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px; margin-top: 10px;
+.doc-photo-section { margin-top: 10px; }
+.doc-photo-header {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; margin-bottom: 6px;
 }
-.photo-slot-box {
-  border: 1px solid var(--border); border-radius: 8px;
-  background: #fff; padding: 8px; text-align: center;
+.doc-photo-title {
+  font-size: 0.72rem; font-weight: 700; color: var(--primary-dark);
+  display: flex; align-items: center; gap: 6px;
 }
-.photo-slot-label {
-  font-size: 0.72rem; font-weight: 700; margin-bottom: 6px;
+.doc-photo-count {
+  font-size: 0.67rem; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+  background: #e2e8f0; color: #475569;
 }
-.photo-slot-label.sebelum { color: var(--primary-dark); }
-.photo-slot-label.sesudah { color: var(--success); }
+.doc-photo-count.has-photo { background: #e0ecff; color: #1e3a8a; }
+.doc-empty-box {
+  min-height: 82px; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 2px; border: 1px dashed var(--border);
+  border-radius: 8px; color: var(--muted); font-size: 0.76rem; font-weight: 600;
+  cursor: pointer; background: #f8fafc; padding: 10px; text-align: center;
+}
+.doc-empty-box:hover { border-color: var(--primary); color: var(--primary); background: #eff6ff; }
+.doc-empty-box small { font-size: 0.7rem; font-weight: 400; color: var(--muted); }
+.doc-add-tile {
+  min-height: 88px; border: 1px dashed var(--border); border-radius: 8px;
+  background: #f8fafc; color: var(--primary); font-size: 0.74rem; font-weight: 700;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  cursor: pointer; padding: 6px; text-align: center;
+}
+.doc-add-tile:hover { border-color: var(--primary); background: #eff6ff; }
+.word-layout-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+}
+.word-layout-label { font-size: 0.78rem; font-weight: 700; color: var(--text); }
+.word-layout-select { width: auto; min-width: 240px; padding: 6px 10px; font-size: 0.78rem; }
 
 .photo-preview-wrap {
   position: relative; width: 100%; border-radius: 6px; overflow: hidden;
@@ -295,4 +316,5 @@ input:focus, select:focus, textarea:focus {
   .logo-kanan-bar-status { max-width: 210px; }
   .logo-kanan-bar-actions { width: 100%; }
   .logo-kanan-bar-actions .btn { flex: 1; }
+  .word-layout-select { width: 100%; min-width: 0; }
 }

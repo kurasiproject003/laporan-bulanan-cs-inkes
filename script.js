@@ -74,8 +74,7 @@ function buildAreasFromPreset(presetId) {
     isManualPersonil: false,
     cakupan: '',
     keterangan: '',
-    fotoSebelum: null,
-    fotoSesudah: null
+    photos: []
   })));
 }
 
@@ -100,6 +99,7 @@ function init() {
   document.getElementById('tanggalSuratAjuan').value = document.getElementById('docDate').value;
   updateTanggalAjuanPreview();
   renderAreas();
+  updateDocPhotoLayoutHint();
   renderBarangAjuan();
   preloadRepoLogos();
 }
@@ -498,7 +498,7 @@ function exportActivePDF() {
   return exportPDF();
 }
 
-// ==================== TAB 1: AREA KEBERSIHAN (SEBELUM & SESUDAH) ====================
+// ==================== TAB 1: AREA KEBERSIHAN (DOKUMENTASI MULTI-FOTO) ====================
 function buildPersonilOptionsHtml(selectedVal) {
   let html = `<option value=""${selectedVal === '' ? ' selected' : ''}>-- Pilih Nama --</option>`;
   PERSONIL_GROUPS.forEach(group => {
@@ -522,6 +522,24 @@ function renderAreas() {
     const titlePersonil = area.personil.trim() || 'Nama';
     const titleCakupan = area.cakupan.trim() || 'Cakupan Area';
     const meta = getPersonilGroupMeta(area.personil, isManual);
+    const areaPhotos = Array.isArray(area.photos) ? area.photos : [];
+    const photoSectionHtml = areaPhotos.length > 0 ? `
+      <div class="photo-grid">
+        ${areaPhotos.map((p, pIdx) => `
+          <div class="photo-card">
+            <img src="${p.dataUrl}" alt="Foto Dokumentasi ${pIdx + 1}" />
+            <button type="button" class="del-photo" title="Hapus foto ini" onclick="removeAreaPhoto(${idx}, ${pIdx})">&times;</button>
+            <div class="photo-caption">${escapeHtml(p.name)}</div>
+          </div>
+        `).join('')}
+        <div class="doc-add-tile" onclick="document.getElementById('areaPhotoInput-${idx}').click()">+ Tambah Foto</div>
+      </div>
+    ` : `
+      <div class="doc-empty-box" onclick="document.getElementById('areaPhotoInput-${idx}').click()">
+        <span>Ketuk untuk upload satu atau banyak foto dokumentasi</span>
+        <small>Bisa pilih banyak foto sekaligus (JPG, PNG, atau WebP)</small>
+      </div>
+    `;
 
     const div = document.createElement('div');
     div.className = 'area-item';
@@ -529,10 +547,8 @@ function renderAreas() {
       <div class="area-top">
         <div class="area-name">${idx + 1}. <span id="areaTitlePersonil-${idx}">${escapeHtml(titlePersonil)}</span><span id="areaGroupBadge-${idx}" class="group-badge ${meta.badgeClass}">${escapeHtml(meta.badgeLabel)}</span> &mdash; <span id="areaTitleCakupan-${idx}">${escapeHtml(titleCakupan)}</span></div>
         <div class="area-actions">
-          <input type="file" id="fotoSebelumInput-${idx}" accept="image/*" hidden onchange="handleSlotPhoto(${idx}, 'sebelum', this.files)" />
-          <input type="file" id="fotoSesudahInput-${idx}" accept="image/*" hidden onchange="handleSlotPhoto(${idx}, 'sesudah', this.files)" />
-          <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('fotoSebelumInput-${idx}').click()">+ Sebelum</button>
-          <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('fotoSesudahInput-${idx}').click()">+ Sesudah</button>
+          <input type="file" id="areaPhotoInput-${idx}" accept="image/*" multiple hidden onchange="handleAreaPhotos(${idx}, this.files)" />
+          <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('areaPhotoInput-${idx}').click()">+ Upload Foto</button>
           <button type="button" class="btn btn-danger-outline btn-sm" onclick="removeArea(${idx})">Hapus</button>
         </div>
       </div>
@@ -555,35 +571,15 @@ function renderAreas() {
           <input type="text" placeholder="Isi keterangan aktivitas" value="${escapeHtml(area.keterangan)}" oninput="updateAreaField(${idx}, 'keterangan', this.value)" />
         </div>
       </div>
-      <div class="photo-slot-grid">
-        <div class="photo-slot-box">
-          <div class="photo-slot-label sebelum">FOTO SEBELUM</div>
-          ${area.fotoSebelum ? `
-            <div class="photo-preview-wrap">
-              <img src="${area.fotoSebelum.dataUrl}" alt="Foto Sebelum" />
-              <button type="button" class="del-photo" title="Hapus foto sebelum" onclick="removeSlotPhoto(${idx}, 'sebelum')">&times;</button>
-            </div>
-            <div class="photo-caption">${escapeHtml(area.fotoSebelum.name)}</div>
-          ` : `
-            <div class="photo-empty-box" onclick="document.getElementById('fotoSebelumInput-${idx}').click()">
-              <span>Ketuk untuk pilih<br/>foto sebelum</span>
-            </div>
-          `}
+      <div class="doc-photo-section">
+        <div class="doc-photo-header">
+          <div class="doc-photo-title">
+            FOTO DOKUMENTASI
+            <span class="doc-photo-count${areaPhotos.length > 0 ? ' has-photo' : ''}">${areaPhotos.length} foto</span>
+          </div>
+          ${areaPhotos.length >= 2 ? `<button type="button" class="btn btn-danger-outline btn-xs" onclick="clearAreaPhotos(${idx})">Kosongkan Foto</button>` : ''}
         </div>
-        <div class="photo-slot-box">
-          <div class="photo-slot-label sesudah">FOTO SESUDAH</div>
-          ${area.fotoSesudah ? `
-            <div class="photo-preview-wrap">
-              <img src="${area.fotoSesudah.dataUrl}" alt="Foto Sesudah" />
-              <button type="button" class="del-photo" title="Hapus foto sesudah" onclick="removeSlotPhoto(${idx}, 'sesudah')">&times;</button>
-            </div>
-            <div class="photo-caption">${escapeHtml(area.fotoSesudah.name)}</div>
-          ` : `
-            <div class="photo-empty-box" onclick="document.getElementById('fotoSesudahInput-${idx}').click()">
-              <span>Ketuk untuk pilih<br/>foto sesudah</span>
-            </div>
-          `}
-        </div>
+        ${photoSectionHtml}
       </div>
     `;
     container.appendChild(div);
@@ -639,8 +635,7 @@ function loadPersonilPreset(presetId) {
   const hasFilledData = areas.some(a =>
     a.cakupan.trim() !== '' ||
     a.keterangan.trim() !== '' ||
-    a.fotoSebelum ||
-    a.fotoSesudah
+    (Array.isArray(a.photos) && a.photos.length > 0)
   );
   if (hasFilledData) {
     if (!confirm('Mengganti template baris akan mengosongkan area, keterangan, dan foto yang sudah dimasukkan. Lanjutkan?')) {
@@ -657,8 +652,7 @@ function addArea() {
     isManualPersonil: false,
     cakupan: '',
     keterangan: '',
-    fotoSebelum: null,
-    fotoSesudah: null
+    photos: []
   });
   renderAreas();
 }
@@ -669,9 +663,16 @@ function removeArea(idx) {
   renderAreas();
 }
 
-function removeSlotPhoto(areaIdx, slot) {
-  if (slot === 'sebelum') areas[areaIdx].fotoSebelum = null;
-  if (slot === 'sesudah') areas[areaIdx].fotoSesudah = null;
+function removeAreaPhoto(areaIdx, photoIdx) {
+  if (!areas[areaIdx] || !Array.isArray(areas[areaIdx].photos)) return;
+  areas[areaIdx].photos.splice(photoIdx, 1);
+  renderAreas();
+}
+
+function clearAreaPhotos(areaIdx) {
+  if (!areas[areaIdx] || !Array.isArray(areas[areaIdx].photos) || !areas[areaIdx].photos.length) return;
+  if (!confirm(`Hapus semua (${areas[areaIdx].photos.length}) foto dokumentasi pada baris ini?`)) return;
+  areas[areaIdx].photos = [];
   renderAreas();
 }
 
@@ -684,27 +685,117 @@ function fileToDataUrl(file) {
   });
 }
 
-async function handleSlotPhoto(areaIdx, slot, fileList) {
-  const file = (fileList || [])[0];
-  if (!file || !areas[areaIdx]) return;
-  try {
-    const rawDataUrl = await fileToDataUrl(file);
-    const photoObj = await prepareReportPhoto(rawDataUrl, file.type || 'image/jpeg', file.name);
-    if (!photoObj) {
-      alert(`File "${file.name}" tidak dapat dibaca sebagai gambar. Gunakan format JPG, PNG, atau WebP.`);
-      return;
+async function handleAreaPhotos(areaIdx, fileList) {
+  const files = Array.from(fileList || []);
+  if (!files.length || !areas[areaIdx]) return;
+  if (!Array.isArray(areas[areaIdx].photos)) areas[areaIdx].photos = [];
+  let added = 0;
+  for (const file of files) {
+    try {
+      const rawDataUrl = await fileToDataUrl(file);
+      const photoObj = await prepareReportPhoto(rawDataUrl, file.type || 'image/jpeg', file.name);
+      if (!photoObj) {
+        alert(`File "${file.name}" tidak dapat dibaca sebagai gambar. Gunakan format JPG, PNG, atau WebP.`);
+        continue;
+      }
+      if (!areas[areaIdx]) return;
+      areas[areaIdx].photos.push(photoObj);
+      added += 1;
+    } catch (err) {
+      console.error(err);
+      alert(`Gagal memuat foto "${file.name}": ` + (err.message || err));
     }
-    if (!areas[areaIdx]) return;
-    if (slot === 'sebelum') {
-      areas[areaIdx].fotoSebelum = photoObj;
-    } else {
-      areas[areaIdx].fotoSesudah = photoObj;
-    }
-    renderAreas();
-  } catch (err) {
-    console.error(err);
-    alert(`Gagal memuat foto "${file.name}": ` + (err.message || err));
   }
+  if (added > 0) {
+    renderAreas();
+  } else {
+    const inputEl = document.getElementById(`areaPhotoInput-${areaIdx}`);
+    if (inputEl) inputEl.value = '';
+  }
+}
+
+function getDocPhotoColsMode() {
+  const el = document.getElementById('docPhotoCols');
+  return el ? el.value : 'auto';
+}
+
+function resolveDocGridCols(photoCount, mode) {
+  if (mode === '2' || mode === '3' || mode === '4') return Number(mode);
+  if (photoCount <= 2) return 2;
+  if (photoCount === 3) return 3;
+  if (photoCount === 4) return 2;
+  if (photoCount <= 9) return 3;
+  return 4;
+}
+
+function getWordDocGridSpec(photoCount, mode) {
+  const cols = resolveDocGridCols(photoCount, mode);
+  if (cols >= 4) {
+    return { cols: 4, slotW: 76, slotH: 57, gapText: '\u00A0', label: '2,0 \u00d7 1,5 cm', minRowTwips: 1020, minRowCm: '1,8 cm' };
+  }
+  if (cols === 3) {
+    return { cols: 3, slotW: 102, slotH: 77, gapText: '\u00A0\u00A0', label: '2,7 \u00d7 2,0 cm', minRowTwips: 1320, minRowCm: '2,3 cm' };
+  }
+  return { cols: 2, slotW: 152, slotH: 110, gapText: '\u00A0\u00A0', label: '4,0 \u00d7 2,9 cm', minRowTwips: 1814, minRowCm: '3,2 cm' };
+}
+
+function updateDocPhotoLayoutHint() {
+  const mode = getDocPhotoColsMode();
+  const spec = getWordDocGridSpec(mode === 'auto' ? 2 : Number(mode), mode);
+  const lbl = document.getElementById('wordPhotoPlaceholderLabelTab1');
+  const hint = document.getElementById('wordPhotoPlaceholderHintTab1');
+  if (lbl) {
+    lbl.innerHTML = `Sertakan bingkai panduan foto (<b>Klik kanan &rarr; Ganti Gambar</b>, ${spec.label}) pada sel Dokumentasi kosong di Word`;
+  }
+  if (hint) {
+    hint.textContent = `Satu kolom Dokumentasi mendukung banyak foto sekaligus per baris (otomatis tertata rapi di Word & PDF). Kunci lebar kolom, tinggi baris seragam (min. ${spec.minRowCm}), dan jarak paragraf rapat otomatis aktif. Hapus centang jika sel kosong hanya ingin menampilkan tanda (-).`;
+  }
+}
+
+function computePdfDocLayout(photos, mode, innerW = 86, padY = 2, maxPageH = 255) {
+  const validPhotos = (Array.isArray(photos) ? photos : []).filter(p => p && isSafeImageDataUrl(p.dataUrl));
+  if (!validPhotos.length) {
+    return { validPhotos: [], cols: 2, gapX: 3, gapY: 2.5, rowsData: [], totalGridH: 0, minCellHeight: 24 };
+  }
+  const presets = {
+    2: { gapX: 3.0, gapY: 2.5, slotH: 29.0 },
+    3: { gapX: 2.0, gapY: 2.0, slotH: 20.5 },
+    4: { gapX: 1.8, gapY: 1.8, slotH: 15.5 },
+    5: { gapX: 1.5, gapY: 1.5, slotH: 12.5 },
+    6: { gapX: 1.2, gapY: 1.2, slotH: 10.5 }
+  };
+  let cols = resolveDocGridCols(validPhotos.length, mode);
+
+  const calc = (c, scale = 1) => {
+    const p = presets[c] || presets[6];
+    const gapX = p.gapX * scale;
+    const gapY = p.gapY * scale;
+    const slotW = (innerW - gapX * (c - 1)) / c;
+    const slotH = p.slotH * scale;
+    const rowsData = [];
+    for (let i = 0; i < validPhotos.length; i += c) {
+      const items = validPhotos.slice(i, i + c).map(photo => ({
+        photo,
+        size: fitSize(photo.width, photo.height, slotW, slotH)
+      }));
+      const rowH = Math.max(...items.map(it => it.size.height));
+      rowsData.push({ items, rowH });
+    }
+    const totalGridH = rowsData.reduce((acc, r) => acc + r.rowH, 0) + gapY * Math.max(0, rowsData.length - 1);
+    return { validPhotos, cols: c, gapX, gapY, rowsData, totalGridH, minCellHeight: Math.max(24, totalGridH + padY * 2) };
+  };
+
+  let layout = calc(cols, 1);
+  while (layout.minCellHeight > maxPageH && cols < 6) {
+    cols += 1;
+    layout = calc(cols, 1);
+  }
+  if (layout.minCellHeight > maxPageH && layout.totalGridH > 0) {
+    const availH = Math.max(20, maxPageH - padY * 2);
+    layout = calc(cols, availH / layout.totalGridH);
+    layout.minCellHeight = Math.min(maxPageH, Math.max(24, layout.totalGridH + padY * 2));
+  }
+  return layout;
 }
 
 // ==================== TAB 2: SURAT PENGAJUAN PENGADAAN BARANG ====================
@@ -920,22 +1011,23 @@ function exportPDF() {
     doc.setTextColor(15, 23, 42);
 
     const exportAreas = areas.filter(Boolean);
+    const docColsMode = getDocPhotoColsMode();
+    const areaPdfLayouts = exportAreas.map(a => computePdfDocLayout(a.photos, docColsMode, 86, 2, 255));
     const tableBody = exportAreas.map((a, i) => [
       String(i + 1),
       String(a.personil || '').trim() || '-',
       String(a.cakupan || '').trim() || '-',
       String(a.keterangan || '').trim() || '-',
-      { content: '', _areaIdx: i, _slot: 'sebelum' },
-      { content: '', _areaIdx: i, _slot: 'sesudah' }
+      { content: '', _areaIdx: i }
     ]);
     const drawnPhotoCells = new Set();
 
-    // Total = 8 + 28 + 36 + 42 + 38 + 38 = 190mm (pas A4 Portrait)
+    // Total = 8 + 26 + 33 + 33 + 90 = 190mm (pas A4 Portrait)
     const colNo = 8;
-    const colPersonil = 28;
-    const colCakupan = 36;
-    const colFoto = 38;
-    const colKet = usableWidth - colNo - colPersonil - colCakupan - (colFoto * 2); // 42mm
+    const colPersonil = 26;
+    const colCakupan = 33;
+    const colDok = 90;
+    const colKet = usableWidth - colNo - colPersonil - colCakupan - colDok; // 33mm
 
     doc.autoTable({
       startY: 30,
@@ -955,7 +1047,7 @@ function exportPDF() {
         textColor: [15, 23, 42],
         lineColor: [30, 41, 59],
         lineWidth: 0.35,
-        minCellHeight: 28,
+        minCellHeight: 24,
         valign: 'middle'
       },
       styles: { fontSize: 7.8, cellPadding: 2, overflow: 'linebreak' },
@@ -964,46 +1056,45 @@ function exportPDF() {
         1: { cellWidth: colPersonil, fontStyle: 'bold' },
         2: { cellWidth: colCakupan },
         3: { cellWidth: colKet },
-        4: { cellWidth: colFoto, halign: 'center' },
-        5: { cellWidth: colFoto, halign: 'center' }
+        4: { cellWidth: colDok, halign: 'center' }
       },
-      head: [
-        [
-          { content: 'No', rowSpan: 2 },
-          { content: 'Nama Personil', rowSpan: 2 },
-          { content: 'Cakupan Area', rowSpan: 2 },
-          { content: 'Keterangan', rowSpan: 2 },
-          { content: 'Dokumentasi', colSpan: 2 }
-        ],
-        ['Sebelum', 'Sesudah']
-      ],
+      head: [['No', 'Nama Personil', 'Cakupan Area', 'Keterangan', 'Dokumentasi']],
       body: tableBody,
+      didParseCell: (data) => {
+        if (data.section === 'body' && data.column.index === 4) {
+          const rowIdx = resolveRowIndexFromHook(data, exportAreas.length);
+          if (rowIdx >= 0 && areaPdfLayouts[rowIdx]) {
+            data.cell.styles.minCellHeight = areaPdfLayouts[rowIdx].minCellHeight;
+          }
+        }
+      },
       didDrawCell: (data) => {
-        if (data.section === 'body' && (data.column.index === 4 || data.column.index === 5)) {
+        if (data.section === 'body' && data.column.index === 4) {
           try {
             const rowIdx = resolveRowIndexFromHook(data, exportAreas.length);
-            if (rowIdx < 0) return;
-            const cellKey = `${rowIdx}-${data.column.index}`;
-            if (drawnPhotoCells.has(cellKey)) return;
-            drawnPhotoCells.add(cellKey);
+            if (rowIdx < 0 || drawnPhotoCells.has(rowIdx)) return;
+            drawnPhotoCells.add(rowIdx);
 
-            const areaObj = exportAreas[rowIdx];
-            if (!areaObj) return;
-            const rawSlot = data.cell && data.cell.raw && typeof data.cell.raw === 'object' ? data.cell.raw._slot : null;
-            const isSebelum = rawSlot ? rawSlot === 'sebelum' : data.column.index === 4;
-            const photo = isSebelum ? areaObj.fotoSebelum : areaObj.fotoSesudah;
-            if (photo && isSafeImageDataUrl(photo.dataUrl)) {
-              const s = fitSize(photo.width, photo.height, 33, 24);
-              const imgX = data.cell.x + (data.cell.width - s.width) / 2;
-              const imgY = data.cell.y + (data.cell.height - s.height) / 2;
-              doc.addImage(
-                photo.dataUrl,
-                getImageFormatForPdf(photo.dataUrl, photo.mimeType),
-                imgX,
-                imgY,
-                s.width,
-                s.height
-              );
+            const layout = areaPdfLayouts[rowIdx];
+            if (layout && layout.validPhotos.length > 0) {
+              let curY = data.cell.y + (data.cell.height - layout.totalGridH) / 2;
+              layout.rowsData.forEach(rowObj => {
+                const rowTotalW = rowObj.items.reduce((s, it) => s + it.size.width, 0) + layout.gapX * Math.max(0, rowObj.items.length - 1);
+                let curX = data.cell.x + (data.cell.width - rowTotalW) / 2;
+                rowObj.items.forEach(({ photo, size }) => {
+                  const imgY = curY + (rowObj.rowH - size.height) / 2;
+                  doc.addImage(
+                    photo.dataUrl,
+                    getImageFormatForPdf(photo.dataUrl, photo.mimeType),
+                    curX,
+                    imgY,
+                    size.width,
+                    size.height
+                  );
+                  curX += size.width + layout.gapX;
+                });
+                curY += rowObj.rowH + layout.gapY;
+              });
             } else {
               doc.setFontSize(7.5);
               doc.setTextColor(148, 163, 184);
@@ -1139,9 +1230,12 @@ async function exportWord() {
       WidthType, ImageRun, AlignmentType, BorderStyle, VerticalAlign, TableLayoutType, HeightRule
     } = window.docx;
     const tightSpacing = { before: 0, after: 0, line: 240 };
-    const rowHeightTab1 = HeightRule && HeightRule.ATLEAST ? { value: 1474, rule: HeightRule.ATLEAST } : undefined; // 2,6 cm
+    const docColsMode = getDocPhotoColsMode();
+    const defaultWordSpec = getWordDocGridSpec(docColsMode === 'auto' ? 2 : Number(docColsMode), docColsMode);
     const usePhotoPlaceholder = shouldIncludeWordPhotoPlaceholder('tab1');
-    const placeholderBytesTab1 = usePhotoPlaceholder ? createWordPhotoPlaceholderBytes(117, 86, '3,1 \u00d7 2,3 cm') : null;
+    const placeholderBytesTab1 = usePhotoPlaceholder
+      ? createWordPhotoPlaceholderBytes(defaultWordSpec.slotW, defaultWordSpec.slotH, defaultWordSpec.label)
+      : null;
 
     const unit = document.getElementById('unitKerja').value.trim() || 'Institut Kesehatan Widya Dharma Husada Tangerang';
     const periodeTeks = document.getElementById('periodeLabel').value || '-';
@@ -1157,16 +1251,15 @@ async function exportWord() {
     );
 
     // Total A4 Portrait dengan margin 10mm (567 twips) = 190mm = 10773 twips
-    const colWidthsTwips = [454, 1587, 2041, 2381, 2155, 2155]; // total = 10773
+    const colWidthsTwips = [454, 1474, 1871, 1871, 5103]; // total = 10773
     const gridBorder = { style: BorderStyle.SINGLE, size: 4, color: '1E293B' };
     const cellBorders = { top: gridBorder, bottom: gridBorder, left: gridBorder, right: gridBorder };
     const cellMargin = { top: 80, bottom: 80, left: 80, right: 80 };
 
-    const headerRow1 = new TableRow({
+    const headerRow = new TableRow({
       tableHeader: true,
       children: [
         new TableCell({
-          rowSpan: 2,
           width: { size: colWidthsTwips[0], type: WidthType.DXA },
           borders: cellBorders,
           margins: cellMargin,
@@ -1174,7 +1267,6 @@ async function exportWord() {
           children: [new Paragraph({ alignment: AlignmentType.CENTER, spacing: tightSpacing, children: [new TextRun({ text: 'No', bold: true, size: 17 })] })]
         }),
         new TableCell({
-          rowSpan: 2,
           width: { size: colWidthsTwips[1], type: WidthType.DXA },
           borders: cellBorders,
           margins: cellMargin,
@@ -1182,7 +1274,6 @@ async function exportWord() {
           children: [new Paragraph({ alignment: AlignmentType.CENTER, spacing: tightSpacing, children: [new TextRun({ text: 'Nama Personil', bold: true, size: 17 })] })]
         }),
         new TableCell({
-          rowSpan: 2,
           width: { size: colWidthsTwips[2], type: WidthType.DXA },
           borders: cellBorders,
           margins: cellMargin,
@@ -1190,7 +1281,6 @@ async function exportWord() {
           children: [new Paragraph({ alignment: AlignmentType.CENTER, spacing: tightSpacing, children: [new TextRun({ text: 'Cakupan Area', bold: true, size: 17 })] })]
         }),
         new TableCell({
-          rowSpan: 2,
           width: { size: colWidthsTwips[3], type: WidthType.DXA },
           borders: cellBorders,
           margins: cellMargin,
@@ -1198,8 +1288,7 @@ async function exportWord() {
           children: [new Paragraph({ alignment: AlignmentType.CENTER, spacing: tightSpacing, children: [new TextRun({ text: 'Keterangan', bold: true, size: 17 })] })]
         }),
         new TableCell({
-          columnSpan: 2,
-          width: { size: colWidthsTwips[4] + colWidthsTwips[5], type: WidthType.DXA },
+          width: { size: colWidthsTwips[4], type: WidthType.DXA },
           borders: cellBorders,
           margins: cellMargin,
           verticalAlign: VerticalAlign.CENTER,
@@ -1208,47 +1297,45 @@ async function exportWord() {
       ]
     });
 
-    const headerRow2 = new TableRow({
-      tableHeader: true,
-      children: [
-        new TableCell({
-          width: { size: colWidthsTwips[4], type: WidthType.DXA },
-          borders: cellBorders,
-          margins: cellMargin,
-          verticalAlign: VerticalAlign.CENTER,
-          children: [new Paragraph({ alignment: AlignmentType.CENTER, spacing: tightSpacing, children: [new TextRun({ text: 'Sebelum', bold: true, size: 17 })] })]
-        }),
-        new TableCell({
-          width: { size: colWidthsTwips[5], type: WidthType.DXA },
-          borders: cellBorders,
-          margins: cellMargin,
-          verticalAlign: VerticalAlign.CENTER,
-          children: [new Paragraph({ alignment: AlignmentType.CENTER, spacing: tightSpacing, children: [new TextRun({ text: 'Sesudah', bold: true, size: 17 })] })]
-        })
-      ]
-    });
-
-    function buildPhotoCell(photoObj, colW) {
+    function buildDocsCell(photosArr, colW) {
+      const validPhotos = (Array.isArray(photosArr) ? photosArr : []).filter(p => p && isSafeImageDataUrl(p.dataUrl));
+      const spec = getWordDocGridSpec(validPhotos.length || 1, docColsMode);
       const children = [];
-      if (photoObj && isSafeImageDataUrl(photoObj.dataUrl)) {
-        try {
-          const s = fitSize(photoObj.width, photoObj.height, 118, 86);
+      let photoRowsCount = 0;
+
+      for (let i = 0; i < validPhotos.length; i += spec.cols) {
+        const chunk = validPhotos.slice(i, i + spec.cols);
+        const runs = [];
+        chunk.forEach((photoObj) => {
+          try {
+            const s = fitSize(photoObj.width, photoObj.height, spec.slotW, spec.slotH);
+            if (runs.length) runs.push(new TextRun({ text: spec.gapText, size: 12 }));
+            runs.push(new ImageRun({
+              data: dataUrlToUint8Array(photoObj.dataUrl),
+              transformation: { width: Math.max(1, Math.round(s.width)), height: Math.max(1, Math.round(s.height)) }
+            }));
+          } catch (imgErr) {
+            console.warn('Gagal menyisipkan foto ke Word:', imgErr);
+          }
+        });
+        if (runs.length) {
           children.push(new Paragraph({
             alignment: AlignmentType.CENTER,
-            spacing: tightSpacing,
-            children: [new ImageRun({ data: dataUrlToUint8Array(photoObj.dataUrl), transformation: { width: Math.max(1, Math.round(s.width)), height: Math.max(1, Math.round(s.height)) } })]
+            spacing: { before: photoRowsCount === 0 ? 0 : 60, after: 0, line: 240 },
+            children: runs
           }));
-        } catch (imgErr) {
-          console.warn('Gagal menyisipkan foto ke Word:', imgErr);
+          photoRowsCount += 1;
         }
       }
+
       if (!children.length && placeholderBytesTab1) {
         try {
           children.push(new Paragraph({
             alignment: AlignmentType.CENTER,
             spacing: tightSpacing,
-            children: [new ImageRun({ data: placeholderBytesTab1, transformation: { width: 117, height: 86 } })]
+            children: [new ImageRun({ data: placeholderBytesTab1, transformation: { width: defaultWordSpec.slotW, height: defaultWordSpec.slotH } })]
           }));
+          photoRowsCount = 1;
         } catch (phErr) {
           console.warn('Gagal menyisipkan bingkai panduan foto Word:', phErr);
         }
@@ -1260,52 +1347,61 @@ async function exportWord() {
           children: [new TextRun({ text: '-', size: 16, color: '94A3B8' })]
         }));
       }
-      return new TableCell({
-        width: { size: colW, type: WidthType.DXA },
-        borders: cellBorders,
-        margins: { top: 60, bottom: 60, left: 60, right: 60 },
-        verticalAlign: VerticalAlign.CENTER,
-        children
-      });
+      return {
+        photoRowsCount,
+        minRowTwips: validPhotos.length ? spec.minRowTwips : defaultWordSpec.minRowTwips,
+        cell: new TableCell({
+          width: { size: colW, type: WidthType.DXA },
+          borders: cellBorders,
+          margins: { top: 60, bottom: 60, left: 60, right: 60 },
+          verticalAlign: VerticalAlign.CENTER,
+          children
+        })
+      };
     }
 
     const exportAreasWord = areas.filter(Boolean);
-    const dataRows = exportAreasWord.map((a, i) => new TableRow({
-      cantSplit: true,
-      ...(rowHeightTab1 ? { height: rowHeightTab1 } : {}),
-      children: [
-        new TableCell({
-          width: { size: colWidthsTwips[0], type: WidthType.DXA },
-          borders: cellBorders,
-          margins: cellMargin,
-          verticalAlign: VerticalAlign.CENTER,
-          children: [new Paragraph({ alignment: AlignmentType.CENTER, spacing: tightSpacing, children: [new TextRun({ text: String(i + 1), size: 16 })] })]
-        }),
-        new TableCell({
-          width: { size: colWidthsTwips[1], type: WidthType.DXA },
-          borders: cellBorders,
-          margins: cellMargin,
-          verticalAlign: VerticalAlign.CENTER,
-          children: [new Paragraph({ spacing: tightSpacing, children: [new TextRun({ text: String(a.personil || '').trim() || '-', bold: true, size: 16 })] })]
-        }),
-        new TableCell({
-          width: { size: colWidthsTwips[2], type: WidthType.DXA },
-          borders: cellBorders,
-          margins: cellMargin,
-          verticalAlign: VerticalAlign.CENTER,
-          children: [new Paragraph({ spacing: tightSpacing, children: [new TextRun({ text: String(a.cakupan || '').trim() || '-', size: 16 })] })]
-        }),
-        new TableCell({
-          width: { size: colWidthsTwips[3], type: WidthType.DXA },
-          borders: cellBorders,
-          margins: cellMargin,
-          verticalAlign: VerticalAlign.CENTER,
-          children: [new Paragraph({ spacing: tightSpacing, children: [new TextRun({ text: String(a.keterangan || '').trim() || '-', size: 16 })] })]
-        }),
-        buildPhotoCell(a.fotoSebelum, colWidthsTwips[4]),
-        buildPhotoCell(a.fotoSesudah, colWidthsTwips[5])
-      ]
-    }));
+    const dataRows = exportAreasWord.map((a, i) => {
+      const docsCell = buildDocsCell(a.photos, colWidthsTwips[4]);
+      const rowHeight = HeightRule && HeightRule.ATLEAST
+        ? { value: docsCell.minRowTwips, rule: HeightRule.ATLEAST }
+        : undefined;
+      return new TableRow({
+        cantSplit: docsCell.photoRowsCount <= 6,
+        ...(rowHeight ? { height: rowHeight } : {}),
+        children: [
+          new TableCell({
+            width: { size: colWidthsTwips[0], type: WidthType.DXA },
+            borders: cellBorders,
+            margins: cellMargin,
+            verticalAlign: VerticalAlign.CENTER,
+            children: [new Paragraph({ alignment: AlignmentType.CENTER, spacing: tightSpacing, children: [new TextRun({ text: String(i + 1), size: 16 })] })]
+          }),
+          new TableCell({
+            width: { size: colWidthsTwips[1], type: WidthType.DXA },
+            borders: cellBorders,
+            margins: cellMargin,
+            verticalAlign: VerticalAlign.CENTER,
+            children: [new Paragraph({ spacing: tightSpacing, children: [new TextRun({ text: String(a.personil || '').trim() || '-', bold: true, size: 16 })] })]
+          }),
+          new TableCell({
+            width: { size: colWidthsTwips[2], type: WidthType.DXA },
+            borders: cellBorders,
+            margins: cellMargin,
+            verticalAlign: VerticalAlign.CENTER,
+            children: [new Paragraph({ spacing: tightSpacing, children: [new TextRun({ text: String(a.cakupan || '').trim() || '-', size: 16 })] })]
+          }),
+          new TableCell({
+            width: { size: colWidthsTwips[3], type: WidthType.DXA },
+            borders: cellBorders,
+            margins: cellMargin,
+            verticalAlign: VerticalAlign.CENTER,
+            children: [new Paragraph({ spacing: tightSpacing, children: [new TextRun({ text: String(a.keterangan || '').trim() || '-', size: 16 })] })]
+          }),
+          docsCell.cell
+        ]
+      });
+    });
 
     const noBorder = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' };
     const noBorders = { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder };
@@ -1363,7 +1459,7 @@ async function exportWord() {
             width: { size: 10773, type: WidthType.DXA },
             columnWidths: colWidthsTwips,
             layout: TableLayoutType.FIXED,
-            rows: [headerRow1, headerRow2, ...dataRows]
+            rows: [headerRow, ...dataRows]
           }),
           new Paragraph(''),
           new Paragraph(''),

@@ -90,12 +90,12 @@
       </div>
     </div>
 
-    <!-- LANGKAH 2: REKAPITULASI PERSONIL & FOTO SEBELUM/SESUDAH -->
+    <!-- LANGKAH 2: REKAPITULASI PERSONIL & DOKUMENTASI FOTO -->
     <div class="card">
       <div class="card-header" style="justify-content:space-between; flex-wrap:wrap;">
         <div style="display:flex; align-items:center; gap:10px;">
           <div class="step-badge">2</div>
-          <h2>Rekapitulasi Mingguan Personil &amp; Foto Sebelum/Sesudah</h2>
+          <h2>Rekapitulasi Mingguan Personil &amp; Dokumentasi Foto</h2>
         </div>
         <button type="button" class="btn btn-primary btn-sm" onclick="addArea()">+ Tambah Baris</button>
       </div>
@@ -118,11 +118,20 @@
         <button type="button" class="btn btn-primary btn-sm" onclick="addArea()">+ Tambah Baris</button>
       </div>
       <div class="word-template-opt">
-        <label class="word-opt-label">
+        <div class="word-layout-row">
+          <label for="docPhotoCols" class="word-layout-label">Susunan foto kolom Dokumentasi (Word &amp; PDF):</label>
+          <select id="docPhotoCols" class="word-layout-select" onchange="updateDocPhotoLayoutHint()">
+            <option value="auto" selected>Otomatis (menyesuaikan jumlah foto)</option>
+            <option value="2">2 foto per baris (lebih besar)</option>
+            <option value="3">3 foto per baris (ringkas)</option>
+            <option value="4">4 foto per baris (muat sangat banyak)</option>
+          </select>
+        </div>
+        <label class="word-opt-label" style="margin-top:8px;">
           <input type="checkbox" id="wordPhotoPlaceholderTab1" checked onchange="syncWordPlaceholderOption(this.checked)" />
-          <span>Sertakan bingkai panduan foto (<b>Klik kanan &rarr; Ganti Gambar</b>, 3,1 &times; 2,3 cm) pada sel foto kosong di Word</span>
+          <span id="wordPhotoPlaceholderLabelTab1">Sertakan bingkai panduan foto (<b>Klik kanan &rarr; Ganti Gambar</b>, 4,0 &times; 2,9 cm) pada sel Dokumentasi kosong di Word</span>
         </label>
-        <div class="word-opt-hint">Kunci lebar kolom, tinggi baris seragam (2,6 cm), dan jarak paragraf rapat otomatis aktif di setiap hasil Word. Hapus centang jika sel kosong hanya ingin menampilkan tanda (-).</div>
+        <div class="word-opt-hint" id="wordPhotoPlaceholderHintTab1">Satu kolom Dokumentasi mendukung banyak foto sekaligus per baris (otomatis tertata rapi di Word &amp; PDF). Kunci lebar kolom, tinggi baris seragam (min. 3,2 cm), dan jarak paragraf rapat otomatis aktif. Hapus centang jika sel kosong hanya ingin menampilkan tanda (-).</div>
       </div>
       <div class="bottom-export-bar">
         <button type="button" class="btn btn-word" onclick="exportWord()">Download Word (.docx)</button>
